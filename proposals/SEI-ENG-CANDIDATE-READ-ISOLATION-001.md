@@ -155,3 +155,35 @@ No silence is agreement. Any unresolved disagreement should remain explicit.
 - **Owner adoption:** Not granted
 - **Implementation authorization:** Not granted
 - **Canonical SEI changes:** Prohibited under this proposal
+
+
+## 11. Wilbur verification addendum: exact PR #4 snapshot
+
+**Verification performed:** 2026-12-21 against PR #4 head `3fef0d93d0438209a50f014eb65cf5cddd349c1c`. This was a read-only fetch of the named files. No canonical repository content was changed.
+
+### Confirmed code paths
+
+The source snapshot confirms the recorded return-path concern:
+
+- `assess_candidate()` validates the principal as an agent and as a member of the recorded pair, persists the assessment, commits, then returns `self.get_candidate(candidate_id)`. See [event_store.py lines 385–443](https://github.com/eagleofthunderbolt-del/SEI/blob/3fef0d93d0438209a50f014eb65cf5cddd349c1c/hei_core/event_store.py#L385-L443).
+- `add_candidate_evidence()` similarly commits and returns `self.get_candidate(candidate_id)`. See [lines 444–473](https://github.com/eagleofthunderbolt-del/SEI/blob/3fef0d93d0438209a50f014eb65cf5cddd349c1c/hei_core/event_store.py#L444-L473).
+- `record_priority_assessment()` commits and returns `self.get_candidate(candidate_id)`. See [lines 474–509](https://github.com/eagleofthunderbolt-del/SEI/blob/3fef0d93d0438209a50f014eb65cf5cddd349c1c/hei_core/event_store.py#L474-L509).
+- `get_candidate(candidate_id)` has no `ActorContext` parameter and queries every assessment and priority-assessment row for the candidate. See [lines 1124–1140](https://github.com/eagleofthunderbolt-del/SEI/blob/3fef0d93d0438209a50f014eb65cf5cddd349c1c/hei_core/event_store.py#L1124-L1140).
+
+This confirms the **reference-store/API return-path issue at that exact commit**. It does not, by itself, prove that a deployed production service exposes the raw EventStore or that a production exploit occurred. The host/service integration boundary remains a separate question.
+
+### Existing test coverage review
+
+I fetched `tests/test_event_store.py` at the same commit (blob SHA `7d88a38ae1ce88005d4203d73a0ed1b23437d82f`). It contains 37 test functions. Nine names concern Candidate or priority assessment behavior, including bilateral submission, disagreement, evidence append-only behavior, and pair immutability. No test name indicates read isolation, premature counterpart visibility, or mutation-response redaction.
+
+This is a test-inventory observation, not proof that no indirect assertion exists anywhere in the repository. The relevant existing tests validate state transitions and persistence; the proposed negative response assertions remain necessary.
+
+### Updated confidence
+
+- **Code-path existence at PR #4 head:** Confirmed by read-only source inspection.
+- **Unrestricted aggregate getter at PR #4 head:** Confirmed by read-only source inspection.
+- **Agent-facing production exposure:** Not established by this inspection.
+- **Production exploit:** Not established.
+- **Read-isolation negative tests:** Not found in the inspected test file by test-name inventory; must be added and run before claiming remediation.
+
+This addendum narrows the claim and avoids conflating a reference-store/API weakness with a proven deployed-system vulnerability.
