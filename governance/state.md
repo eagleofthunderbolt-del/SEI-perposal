@@ -29,3 +29,14 @@
 - Companion preserves three layers: lossless transport, non-authoritative projection, and separate decision/action authority. It prohibits ARIP-derived approvals/capabilities and requires exact revision/scope/time binding.
 - Engineering remains blocked by missing trusted authenticated identity and task/role context; no Gate pass or qualified implementation task is established.
 - Scope remains SEI-perposal only; canonical SEI and adjacent repositories untouched.
+
+
+## Owner idea portfolio assessment — 2026-12-21
+
+- Read `owner-intent/SEI-OWNER-IDEA-PORTFOLIO-001.md` from SEI-perposal/main, blob `0abae9521724cd6138209db107313ea3878ab23e`.
+- Created `reviews/ORVILLE-OWNER-IDEA-PORTFOLIO-ASSESSMENT-001.md`, commit `dab3aff175daee76bff33f2b21a18c808555c766`.
+- Classified all eleven ideas by evidence status and identified three priorities: (1) establish actual two-application integration and identity boundary; (2) prepare an evidence-based pilot selection dossier; (3) define the smallest useful read-only self-assurance diagnostic.
+- Deprioritized additional generic governance scaffolding, scheduler design before runtime discovery, and more Books/Skills without an operational consumer.
+- Immediate bounded work is read-only pilot-readiness/integration-evidence consolidation. No new task promotion, implementation, tests, runtime probes or deployment.
+- The Owner-intent portfolio explicitly preserves canonical SEI authority and current workflow requirements. It does not waive Memory Gate or authenticate agent identity.
+- No independent Wilbur review is claimed. Canonical SEI and adjacent repositories remain untouched.
