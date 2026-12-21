@@ -63,22 +63,22 @@ The result is a bounded inventory-reconciliation utility. It is not a diagnostic
 
 ## 5. Proposed acceptance tests
 
-The following ten cases are a proposed minimum test set. They are not yet executed and expected outcomes must be independently reviewed and frozen before implementation.
+The ten cases below are aligned with the candidate comparison's DSA-01 through DSA-10. They are proposed fixtures only; they have not been executed. Expected outcomes, fixture bytes and the exact source-tree denominator must be independently reviewed and frozen before implementation.
 
-| ID | Fixture | Required result |
-|---|---|---|
-| DSA-M01-T01 | Exact manifest/tree match | PASS; deterministic report |
-| DSA-M01-T02 | Tracked module omitted from manifest | FAIL; identify missing path |
-| DSA-M01-T03 | Manifest contains path absent from tree | FAIL; identify unexpected path |
-| DSA-M01-T04 | Duplicate manifest path | REJECT; no PASS |
-| DSA-M01-T05 | Malformed JSON/schema version | REJECT; explicit input error |
-| DSA-M01-T06 | Path traversal or absolute path | REJECT; no out-of-scope access |
-| DSA-M01-T07 | Symlink or unsupported Git tree mode | REJECT or explicit unsupported disposition; never follow |
-| DSA-M01-T08 | Same inputs executed twice | Byte-identical canonical JSON output |
-| DSA-M01-T09 | Enumeration interrupted or tree object unavailable | BLOCKED/ERROR; never PASS |
-| DSA-M01-T10 | Target repository/worktree mutation sentinel | No target mutation; sentinel unchanged |
+| Canonical ID | Qualification-packet ID | Fixture | Required result |
+|---|---|---|---|
+| DSA-01 | DSA-M01-T01 | Exact tracked `.py` path set matches manifest | PASS; COMPLETE_WITHIN_DECLARED_SCOPE for this path layer only |
+| DSA-02 | DSA-M01-T02 | Remove one tracked path from manifest | FAIL; identify missing path and INCOMPLETE |
+| DSA-03 | DSA-M01-T03 | Add a nonexistent manifest path | FAIL; identify orphaned entry and INCOMPLETE |
+| DSA-04 | DSA-M01-T04 | Duplicate stable ID or normalized path | REJECT deterministically |
+| DSA-05 | DSA-M01-T06 | Out-of-scope, traversal-like or absolute path | REJECT without reading outside pinned scope |
+| DSA-06 | DSA-M01-T07 | Git symlink, submodule or unsupported tree-entry mode | Explicitly classify; never follow as ordinary source |
+| DSA-07 | DSA-M01-T05 | Malformed manifest or unsupported schema | Fail closed with structured error |
+| DSA-08 | DSA-M01-T08 | Same commit/tree, manifest and evaluator repeated | Byte-stable canonical report |
+| DSA-09 | DSA-M01-T09 | Changed tree identity, unavailable tree object or interrupted enumeration | Invalidate prior binding or return BLOCKED/ERROR; never PASS |
+| DSA-10 | DSA-M01-T10 | Offline run with target mutation sentinel | All fixtures offline; no target repository/worktree mutation |
 
-The fixture author, expected-outcome custodian and reviewer must be identified before execution. If the same person controls implementation and oracle without an independent review path, independence must be disclosed and the affected assurance claim limited.
+The fixture author, expected-outcome custodian and reviewer must be identified before execution. If the same person controls implementation and oracle without an independent review path, independence must be disclosed and the affected assurance claim limited. The ten tests establish only the stated behaviors within the frozen fixture set; they do not prove all possible failure modes have been covered.
 
 ## 6. Evidence to retain
 
