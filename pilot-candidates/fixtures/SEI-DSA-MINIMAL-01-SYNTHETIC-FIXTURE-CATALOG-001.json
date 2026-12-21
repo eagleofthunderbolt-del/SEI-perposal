@@ -280,8 +280,8 @@
   ],
   "fixture_object_set": "pilot-candidates/fixtures/SEI-DSA-MINIMAL-01-GIT-FIXTURE-OBJECT-SET-001.json",
   "tree_readback_verification": {
-    "path": "pilot-candidates/reviews/SEI-DSA-MINIMAL-01-TREE-READBACK-VERIFICATION-001.json",
-    "blob_sha": "2fc2e3badf862208e7511ec9deecadd9f3f7ad0e",
+    "path": "pilot-candidates/reviews/SEI-DSA-MINIMAL-01-TREE-READBACK-VERIFICATION-002.json",
+    "blob_sha": "5d5881f3059fabb944773d513f297dac7ed9b354",
     "trees_verified": 7,
     "all_truncated_flags_false": true,
     "all_expected_leaf_path_sets_match": true,
