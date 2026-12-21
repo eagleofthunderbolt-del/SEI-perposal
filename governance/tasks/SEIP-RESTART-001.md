@@ -35,7 +35,7 @@ The Owner may change these roles at any time. Roles are task-specific, not perma
 - Canonical Gate source copies match source blob SHAs exactly.
 - Fail-closed CI run: [50850133656](https://github.com/eagleofthunderbolt-del/SEI-perposal/actions/runs/50850133656), tested commit `4280c07ad5c1020d5432b91677b24dac78ad9211`, conclusion SUCCESS.
 - The canonical validator returned `INVALID`, `action_allowed: false`, because `authenticated_agent_id` is absent and cannot be independently matched. The CI success means the negative test behaved as expected, not that the Gate passed.
-- Exact result: `governance/memory_gate/validation-results/50850182232.json` (see also run 50850133656 in GitHub Actions).
+- Exact result: `governance/memory_gate/validation-results/50850133656.json` (see also run 50850133656 in GitHub Actions).
 
 ## Remaining blocker and next action
 
