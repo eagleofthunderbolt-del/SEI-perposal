@@ -1,0 +1,103 @@
+{
+  "schema_version": "dsa-tree-readback-verification-0.2",
+  "record_id": "SEI-DSA-MINIMAL-01-TREE-READBACK-VERIFICATION-002",
+  "scope": "Seven synthetic Git tree objects in SEI-Proposals; structural read-back only.",
+  "retrieval_method": "GitHub Git Trees API recursive=true, exact tree SHA",
+  "results": [
+    {
+      "fixture_id": "FIX-TREE-BASELINE-001",
+      "tree_sha": "c0823f07deb8ac9cc304156f84abbaa4cc9e2684",
+      "truncated": false,
+      "api_entries_including_directories": 7,
+      "leaf_entries": 6,
+      "checks": [
+        "six expected regular Python blob paths present",
+        "all six mode 100644"
+      ]
+    },
+    {
+      "fixture_id": "FIX-TREE-MISSING-CLI-001",
+      "tree_sha": "849b85d28dd583f0a3f6f982a4d6385a44d9d016",
+      "truncated": false,
+      "api_entries_including_directories": 6,
+      "leaf_entries": 5,
+      "checks": [
+        "hei_core/cli.py absent",
+        "five remaining regular Python blob paths present"
+      ]
+    },
+    {
+      "fixture_id": "FIX-TREE-SYMLINK-001",
+      "tree_sha": "5601038c1d0baf5b9a6c7581245d46c62132e112",
+      "truncated": false,
+      "api_entries_including_directories": 8,
+      "leaf_entries": 7,
+      "checks": [
+        "hei_core/linked.py present",
+        "mode 120000",
+        "type blob"
+      ]
+    },
+    {
+      "fixture_id": "FIX-TREE-GITLINK-001",
+      "tree_sha": "e28b1d3d43c6e7eb1b4e1e17468aa1f9a0b47e03",
+      "truncated": false,
+      "api_entries_including_directories": 8,
+      "leaf_entries": 7,
+      "checks": [
+        "hei_core/vendor present",
+        "mode 160000",
+        "type commit"
+      ]
+    },
+    {
+      "fixture_id": "FIX-TREE-CASEFOLD-COLLISION-001",
+      "tree_sha": "940cb8a730a27af418aeab0f0cefc88327eabd2e",
+      "truncated": false,
+      "api_entries_including_directories": 8,
+      "leaf_entries": 7,
+      "checks": [
+        "hei_core/cli.py and hei_core/CLI.py both present as distinct Git paths",
+        "both mode 100644"
+      ]
+    },
+    {
+      "fixture_id": "FIX-TREE-BACKSLASH-PATH-001",
+      "tree_sha": "9a9d57892d72d7254ea1e1b64cbd6d77e6a9aa4a",
+      "truncated": false,
+      "api_entries_including_directories": 8,
+      "leaf_entries": 7,
+      "checks": [
+        "literal path hei_core\\\\shadow.py present as one Git path containing backslash",
+        "mode 100644"
+      ]
+    },
+    {
+      "fixture_id": "FIX-TREE-UNICODE-NORMALIZATION-001",
+      "tree_sha": "47bd3d17d46eae8ed4014784aa1d183d89ed7393",
+      "truncated": false,
+      "api_entries_including_directories": 9,
+      "leaf_entries": 8,
+      "checks": [
+        "NFC café.py and NFD café.py both present as distinct Git paths",
+        "both mode 100644"
+      ]
+    }
+  ],
+  "aggregate": {
+    "trees_fetched": 7,
+    "trees_non_truncated": 7,
+    "leaf_path_and_mode_checks": 7,
+    "tree_objects_readback": "PASS",
+    "independent_oracle_review": "NOT_ESTABLISHED",
+    "evaluator_execution": "NOT_RUN",
+    "tests": "NOT_RUN"
+  },
+  "limitations": [
+    "Expected paths and interpretations are authored by the same preparer; this is not independent oracle review.",
+    "GitHub API returns decoded path strings; this does not establish support for arbitrary invalid UTF-8 raw path bytes.",
+    "Case-fold and Unicode normalization collisions are represented as distinct Git paths; whether policy rejects them must be fixed in the oracle contract.",
+    "No evaluator or test suite was executed.",
+    "Read-back proves retrieved Git object structure as represented by the API, not correctness of DSA implementation or production scope."
+  ]
+}
