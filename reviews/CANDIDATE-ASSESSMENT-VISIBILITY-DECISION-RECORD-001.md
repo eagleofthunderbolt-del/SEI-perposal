@@ -145,3 +145,37 @@ Until the decision is recorded by the proper authority, implementation must not 
 6. Implement only in the authorized proposal workspace, then independently review and verify the exact commit.
 
 This record is preparatory documentation only. It does not unpause Phase 2, satisfy the Memory Gate, promote a Candidate, or authorize implementation.
+
+
+## 10. Additional source-boundary verification
+
+A further read of the same canonical source snapshot clarifies the intended trust boundary.
+
+In `hei_core/event_store.py`:
+- The module docstring describes the module as a single-host SQLite reference, not an application authentication system.
+- `ActorContext` is documented as opaque credential/session context supplied by the host application.
+- `EventStore.__init__` requires an injected identity verifier and agent-pair resolver.
+- The identity verifier is used by actor-aware mutation methods, but `get_candidate(candidate_id)` accepts no actor context and performs no identity or pair check.
+
+In `tests/test_event_store.py`:
+- The harness defines an `intruder` principal.
+- `test_candidate_requires_two_distinct_configured_agent_assessments` verifies that the intruder cannot submit an assessment.
+- The same test does not attempt an intruder call to `get_candidate()`.
+- The harness's own `qualify()` helper calls `get_candidate()` without actor context.
+
+This confirms an asymmetric test boundary: unauthorized mutation is covered; unauthorized aggregate retrieval is not covered by the inspected tests.
+
+It does **not** establish that an external host exposes the raw getter to an untrusted caller. The module documentation explicitly places authentication in the host-supplied verifier boundary, and the inspected PR #4 description states that actual AI application response/action entry points are not integrated. Therefore production reachability remains unproven.
+
+### Revised evidence classification
+
+| Question | Evidence-based status |
+|---|---|
+| Is the reference getter actor-scoped? | No |
+| Do mutation methods authenticate and check pair membership? | Yes, in the inspected methods |
+| Does the inspected test suite reject unauthorized aggregate reads? | No such test identified in the inspected test file |
+| Does the reference module claim to be the application authentication system? | No; its module docstring disclaims that role |
+| Is a production agent-facing route to the getter demonstrated? | No |
+| Is production exploitability established? | No |
+
+This additional finding sharpens the verification requirement: inspect the actual host integration when one exists, and test every reachable agent-facing route. A unit test that directly calls the reference getter cannot, by itself, establish either production exposure or production isolation.
