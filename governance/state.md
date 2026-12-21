@@ -379,3 +379,20 @@
 - Corrected framing preserved: SEI is Owner-confirmed as a workflow, not an app/runtime/repository. Reference code and CI do not establish production runtime enforcement.
 - Added minimum evidence requirements and resolution order; did not select a signing technology or invent a provider.
 - No tests/builds/deployments/device actions/live app interactions/permission changes/outbound messages. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
+
+
+## Runtime host discovery — Android accessibility candidates — 2026-12-22
+
+- Created `reviews/ORVILLE-RUNTIME-HOST-DISCOVERY-ANDROID-ACCESSIBILITY-001.md`, commit `bf3ca5a47d15fcc471b953b1b11237acf1ec8835`.
+- Procedural context check: PASS_WITH_LIMITATIONS for read-only source discovery and proposal-side reporting. Technical Memory Gate remains BLOCKED for gated engineering.
+- Directly inspected accessible repository trees and source at pinned default-branch commits:
+  - Shouter `0aa85d4306a6d90f83cf7aa82153c1320432b2b8`.
+  - Odin Chat Bridge `65d7814efa0c58ee87861cc69c5159a9db3ae3a2`.
+  - Odin Bridge Diagnostic `83ce2a388eddf4a9510b0466943226b931347cee`.
+- Key discovery: Shouter source contains one Android Accessibility Service with profiles for native ChatGPT (`com.openai.chatgpt`) and ChatGPT in Chrome on Android (`com.android.chrome`). It is a concrete two-surface Android UI adapter candidate. Its README says actual selectors, split-screen behavior and real-device operation remain unvalidated.
+- Critical boundary: Owner-confirmed SEI `PROJECT-IDENTITY.md` defines Shouter as a separate project, not part of SEI. No SEI Memory Gate, trusted agent principal, task/role resolver or protected-action enforcement integration was identified in inspected Shouter files.
+- Critical mismatch: Shouter default-branch source sets activation text then attempts Send; NotifyButContinue notifies then attempts activation; NotifyOwner notifies then calls Android `disableSelf()`. These conflict with later Owner-confirmed insertion-only/no-auto-submit and Master OFF/manual re-enable semantics. Shouter was not modified.
+- Odin Chat Bridge is user-triggered manual text transfer for ChatGPT Android, not a two-surface or SEI host. Odin Bridge Diagnostic is a ChatGPT Android device bridge, with no SEI Gate binding or Chrome profile identified in inspected files.
+- Repository inventory is limited to eight repositories visible to the connected Owner GitHub account; this does not prove no external/private/deployed runtime exists. Repository code-search indexes were unavailable, so direct Git tree/file retrieval was used.
+- Classifications: Shouter two-surface adapter source IDENTIFIED; Shouter as current Owner-contract-conforming implementation NOT ESTABLISHED; Shouter as SEI host NOT DEMONSTRATED; trusted identity/task-role issuer UNRESOLVED; protected-action enforcement NOT DEMONSTRATED; physical deployment UNKNOWN/NOT TESTED.
+- No tests/builds/deployments/device actions/permission changes/live app interactions/external messages. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
