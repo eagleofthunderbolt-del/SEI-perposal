@@ -1,6 +1,6 @@
 # SEI-perposal Workspace State
 
-**As of:** 2026-12-21 16:47 UTC  
+**As of:** 2026-12-21 17:02 UTC  
 **Repository:** `eagleofthunderbolt-del/SEI-perposal`  
 **Working branch:** `restart/memory-gate-preflight-001`  
 **Task:** `SEIP-RESTART-001`  
@@ -46,6 +46,13 @@
 2. Task ID and role must be supplied by a trusted workflow context, not merely read back from this workspace's local record.
 3. Wilbur's separate authenticated reviewer identity and independent review channel remain unverified.
 4. The retrieved canonical source is an open draft PR, not a merged canonical-main release.
+
+## New proposal work (design-only)
+
+- Drafted `proposals/SEIP-TRUSTED-GATE-CONTEXT-001.md`.
+- It specifies an external trusted identity/task/role/snapshot context provider, a Gate adapter and action enforcement boundary.
+- It rejects self-asserted JSON/environment values and repository credentials as identity proofs.
+- Status: draft for challenge; no implementation, tests, or Owner adoption.
 
 ## Work permitted while blocked
 
