@@ -179,3 +179,13 @@ Read-only inspection, governance documentation, source inventory, and non-execut
 - AI A/AI B labels in retrieved docs are not mapped to canonical product names, tenant IDs, runtime hosts or distinct authenticated principals. Orville onboarding marks actor/session identity NOT_CAPTURED and independence UNVERIFIED.
 - Notion agent-directory and past-session search tools returned entitlement-required (Business plan or higher). Ordinary page search/fetch worked. This limits further discovery via those indexes.
 - Conclusion: missing items are two external AI application/runtime identities and their host integration surfaces, not a missing SEI product. Shouter adapter targets are not proven to be SEI's two apps. No runtime architecture selected or implementation authorized.
+
+
+### Live collaboration and exact-head CI refresh — 2026-12-21
+
+- Refreshed SEI-perposal PR #1: open, draft, unmerged; head `818acfa459ab345e6848c6290acada82b84db36a`; 94 commits; 39 changed files; mergeable true at retrieval.
+- Exact-head GitHub Actions pull-request run #140 (run ID `50872341607`) completed SUCCESS. Its only job, `preflight`, completed SUCCESS; substantive step was `Run canonical Gate snapshot and missing-identity negative test`, also SUCCESS.
+- Interpretation: the workflow successfully verified fail-closed behavior when authenticated identity is missing. This is not a VALID Memory Gate result and does not authorize gated engineering.
+- Refreshed canonical SEI Issue #7: remains open; 13 comments; latest comment remains ID `7914618787` (2026-12-21T14:05:13Z). No later visible comment or new independently authenticated Wilbur activity was observed. Existing comments under the Owner's GitHub account remain self-attributed, not proof of a separate Wilbur session.
+- Task `SEIP-RESTART-001` remains ACTIVE — GOVERNANCE PREFLIGHT; engineering execution remains gated. Proposal-only investigation and documentation may continue in SEI-perposal under the Owner's explicit repository boundary.
+- No canonical SEI, Shouter, Odin or Hooker files changed; no outbound channel message, implementation, merge, deployment or task promotion occurred.
