@@ -263,3 +263,39 @@ This is a bounded test-file inspection, not a claim that no relevant test exists
 - Single-host write serialization: **confirmed via `BEGIN IMMEDIATE`**.
 - Confidentiality release barrier: **not implemented in the inspected raw EventStore API**.
 - Production host enforcement: **not established**.
+
+
+## 13. Addendum — supported application-boundary inventory
+
+**Verification:** read-only inspection of PR #4 head `3fef0d93d0438209a50f014eb65cf5cddd349c1c`. Files inspected: `README.md`, `AGENTS.md`, `docs/WORKFLOW-IMPLEMENTATION-CONTRACT.md`, `hei_core/cli.py`, `hei_core/__init__.py`, `tests/test_workflow_integration.py`, and `tests/test_operational_smoke.py`.
+
+### Confirmed repository facts
+
+1. The README explicitly states that neither AI application's actual response-generation nor tool/action entry point is integrated.
+2. It describes the Memory Gate as a library/CLI validator, not an enforced application gateway.
+3. `AGENTS.md` explicitly warns that its instructions are a protocol contract and runtime enforcement must not be claimed unless a trusted application gateway actually blocks non-compliant actions.
+4. The inspected CLI exposes a `validate-memory` command. It invokes the Memory Gate validator; it does not authenticate an agent session, mediate EventStore access, or act as an assessment-read/write facade.
+5. The inspected workflow integration and operational smoke tests instantiate `EventStore` directly and supply test identity-verifier, pair-resolver, and policy callbacks. They exercise a simulated/reference workflow, not a supported agent-facing gateway.
+6. The implementation contract assigns permission enforcement to a workflow service, while the README says live application integration is not yet implemented.
+
+### Conclusion and confidence boundary
+
+**Confirmed:** no implemented agent-facing facade or gateway was found in the inspected PR #4 repository snapshot. The repository's own documentation explicitly identifies live application integration as absent. The available integration/smoke tests bypass any gateway by constructing EventStore directly.
+
+**Not established:** whether a separate external host, outside this repository, provides an authenticated facade and prevents agents from reaching raw EventStore operations. The repository inspection cannot prove or disprove that external deployment property.
+
+This updates the Candidate proposal from “facade design must be verified” to the stronger repository-scoped statement: **the facade is not implemented in the inspected repository snapshot**. It must be treated as missing from this repository's deliverable, not as an existing control whose behavior is merely untested.
+
+### Revised acceptance criteria for a repository-contained remediation
+
+- Implement an explicit agent-facing service boundary with authenticated principal resolution; do not accept a caller-created ActorContext or actor ID as proof of identity.
+- Route Candidate assessment and priority writes and reads exclusively through that boundary.
+- Prevent supported agent adapters from obtaining raw EventStore references. Document the trusted internal-only access path.
+- Add integration tests that enter through the same public adapter used by the agent application; tests that instantiate EventStore directly are not evidence of gateway enforcement.
+- Add negative tests proving unauthenticated callers, wrong-pair actors, stale/revoked pair epochs, and direct raw-store access cannot retrieve counterpart assessment data.
+- Exercise every mutation response, direct read, nested aggregate, event payload, exception, and retry response through the boundary.
+- Retain the separate external-host question: if the production host remains outside this repository, obtain and review its concrete adapter and deployment evidence before making any production-exposure claim.
+
+### Scope correction
+
+The reference implementation currently demonstrates workflow-state mechanics and injected verifier seams. It does not demonstrate a complete two-agent application access boundary. A repository-contained facade would improve the reference implementation but would still not prove production integration until the actual AI applications use it.
