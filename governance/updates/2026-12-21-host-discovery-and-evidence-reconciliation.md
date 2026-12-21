@@ -147,3 +147,14 @@ A live refresh after the bounded host inventory found:
 - Interpretation remains strictly negative-test success: the harness succeeded because the canonical Gate rejected the missing trusted identity and failed closed. **This is not a VALID Memory Gate result and does not unblock engineering work.**
 
 The current PR description continues to state that Memory Gate has NOT passed. No implementation or tests beyond the fail-closed preflight were performed. Canonical SEI remains read-only; no adjacent repository was changed.
+
+
+### 10.1 Subsequent documentation commits and exact-head CI
+
+The two documentation updates in this record and `governance/state.md` created two later commits. The live PR refresh after those writes now reports:
+
+- Current PR head: `a906621e494c6bed7088e5610b45547cc3afb74a`.
+- PR remains OPEN, DRAFT and UNMERGED; 77 commits and 35 changed files; current GitHub mergeability assessment is `true`.
+- Exact-head workflow run #113 / ID `50869338299` was **QUEUED** when checked. No result is claimed yet.
+
+The preceding run #110 result remains valid for its exact predecessor head `90786c112684e5135693e79e6698fb10a81ca776`, not for the current head. The Memory Gate remains blocked unless a new trusted identity/task/role context is genuinely supplied and the canonical validator returns VALID.
