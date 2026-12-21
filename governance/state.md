@@ -226,3 +226,14 @@
 - Formal T-002 task closure/acceptance record not identified; authoritative task remains OPEN in reviewed material.
 - Next closure prerequisites: independent review of exact immutable final SHA, optional two test-only regressions under applicable gate, and explicit task-level acceptance/closure record. Do not inflate T-002 with downstream producer/transport/persistence/composer/device work.
 - No PR comments/messages, tests/builds/platform actions or writes to canonical SEI, Shouter, Odin or Notion. Memory Gate remains unresolved for gated engineering.
+
+
+## Live collaboration refresh — 2026-12-22 01:03 +0330
+
+- Created `governance/updates/2026-12-22-live-collaboration-refresh-001.md`, commit `a27f158bf865479b213f9e5cf9228f375d888bb8`.
+- Refreshed SEI-perposal PR #1: OPEN / DRAFT / UNMERGED; live head before this refresh `68c2b10f419ae37482f2598c20ca239be8b08c2a`; mergeable true. Corrected the prior conversational head reference `d9be02d...`.
+- Refreshed Shouter PR #20: OPEN / DRAFT / UNMERGED; exact head `fea2a0a79f4931d3b22389fb3929095111e86fe4`; mergeable true. Exact-head push run #454 / `50112409106` SUCCESS for JVM tests + debug assembly.
+- PR discussion review lineage: AI B ACCEPTED WITH LIMITATIONS applies only to earlier SHA `f87b6e53a344d26b4d10db499cf88cb9f0d8b071`; AI B NEEDS-CHANGES applies to `eb9412d79116871ff3ac5bd122d787b4530d954c` and `1a1efe4a69e6af92fe9756eb0eb04a57ad844066`. No AI B disposition for final SHA `fea2a0a...` was found. Current final-head review remains AI A self-review only.
+- Existing edge-test proposal is present, blob `265e64538f3676f5e13b9649222d00965c2955b8`, and remains NOT IMPLEMENTED / NOT EXECUTED.
+- Memory Gate remains BLOCKED; no independently trusted agent identity/task-role context or separate authenticated Wilbur runtime established.
+- No tests/builds/platform actions or external messages were performed. Canonical SEI, Shouter, Odin, Hooker and Notion remain untouched.
