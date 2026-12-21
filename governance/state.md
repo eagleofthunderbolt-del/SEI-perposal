@@ -269,3 +269,14 @@
 - Owner policy remains unresolved for access to already released historical rounds after pair replacement. Recommendation: always supersede unreleased rounds; require explicit Owner decision for historical visibility/revocation.
 - Evidence caveat: issue #7 comments are under the connected Owner account and do not establish independent Wilbur authentication or bilateral agreement. Canonical PR #4 source is an unmerged draft snapshot, not deployed production evidence.
 - No implementation or tests performed; no task promotion, role assignment, external comment, merge or deployment. Memory Gate remains blocked. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
+
+
+## Handoff artifact identity verification audit — 2026-12-22
+
+- Created `reviews/ORVILLE-HANDOFF-ARTIFACT-IDENTITY-VERIFICATION-AUDIT-001.md`, commit `e2826dee0d8f5a49d5adf50e615e7dfb62a6f563`.
+- Audited canonical SEI draft PR #4 exact head `3fef0d93d0438209a50f014eb65cf5cddd349c1c`; source is an unmerged draft snapshot, not deployed production evidence.
+- Source blobs: `hei_core/event_store.py` `1852868f123344449c6d95c0e8646181f022d183`; `tests/test_event_store.py` `7d88a38ae1ce88005d4203d73a0ed1b23437d82f`; workflow contract `6f95d056ce3a9d578389015b40a1c38c803d858a`.
+- Finding F-ART-01: `submit_handoff()` validates digest syntax and persists caller-supplied artifact reference/digest; it does not resolve artifact bytes or recompute the digest. Stage 1 host callback receives reference/digest and could verify them, but the inspected test callback checks only truthiness of fields and does not resolve or hash artifact content.
+- Contract requires Reviewer verification of exact immutable artifact identity. Production host verification remains unknown; this is a reference-store assurance gap, not a confirmed deployed exploit.
+- Audit proposes 12 negative/conformance tests and a host-facing ArtifactResolver/ArtifactAttestor contract. No tests or implementation performed.
+- Memory Gate remains blocked for gated engineering. No canonical SEI, Shouter, Odin, Hooker or Notion writes; no external comments/messages, task promotion, merge or deployment.
