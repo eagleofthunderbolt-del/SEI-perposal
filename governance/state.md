@@ -1,6 +1,6 @@
 # SEI-perposal Workspace State
 
-**As of:** 2026-12-21 16:46 UTC  
+**As of:** 2026-12-21 16:47 UTC  
 **Repository:** `eagleofthunderbolt-del/SEI-perposal`  
 **Working branch:** `restart/memory-gate-preflight-001`  
 **Task:** `SEIP-RESTART-001`  
@@ -33,8 +33,8 @@
 
 - Canonical implementation source commit: `3fef0d93d0438209a50f014eb65cf5cddd349c1c`.
 - Canonical validator and CLI copied byte-for-byte by Git blob SHA into `governance/memory_gate/vendor/`.
-- Workflow run: [50849782232](https://github.com/eagleofthunderbolt-del/SEI-perposal/actions/runs/50849782232).
-- Tested SEI-perposal commit: `d21089bb3893be603803819e920ea9143468e3fb`.
+- Workflow run: [50850133656](https://github.com/eagleofthunderbolt-del/SEI-perposal/actions/runs/50850133656).
+- Tested SEI-perposal commit: `4280c07ad5c1020d5432b91677b24dac78ad9211`.
 - CI conclusion: SUCCESS.
 - Canonical validator result: `INVALID`, with `authenticated_agent_id is required` and identity mismatch.
 - `action_allowed: false`.
