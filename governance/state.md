@@ -63,9 +63,9 @@
 ## Current PR #1 status
 
 - Draft PR #1 remains open and unmerged.
-- Latest live PR metadata at head `cbb3b2f5b6dac778c1c4ed299c8fe8d261d2c69b` reports `mergeable: false`; cause not established. Treat this as a fresh live observation, not a diagnosis.
-- The latest completed CI evidence is run #34 on commit `2cba138756dc9470d008aed359e8adc3421395ba`. Newer documentation heads have not yet returned workflow runs.
-- At the same check: 50 commits, 27 changed files, 2,188 additions, 0 deletions. Recheck live metadata before relying on these volatile counts.
+- Latest live PR metadata at head `640542a620544b5e222bb9b32412da0aed650164` reports `mergeable: true` (checked 2026-12-21). Mergeability is a transient GitHub assessment, not an approval to merge.
+- Latest-head CI is run #63 / ID `50854637577` on commit `640542a620544b5e222bb9b32412da0aed650164`; job `preflight` completed SUCCESS. Its sole substantive step, `Run canonical Gate snapshot and missing-identity negative test`, completed SUCCESS. This confirms the fail-closed negative test behaves as expected; it does NOT mean Memory Gate status VALID. No CI run was returned for the subsequent state-only commit yet.
+- At the same check: 51 commits, 27 changed files, 2,191 additions, 0 deletions. Recheck live metadata before relying on these volatile counts.
 
 ## Remaining blockers
 
