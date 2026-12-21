@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/SEIP-DMSC-FIXTURE-PACK-001.schema.json",
+  "$id": "urn:sei-perposal:SEIP-DMSC-FIXTURE-PACK-001:schema:1.0.0",
   "title": "SEIP-DMSC-FIXTURE-PACK-001",
   "description": "Structural schema for the current synthetic-only DMSC fixture pack. This schema does not qualify a live provider.",
   "type": "object",
