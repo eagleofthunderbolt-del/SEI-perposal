@@ -72,3 +72,30 @@ To resume integration design, the Owner or an authorized application administrat
 ## 7. Non-actions
 
 Discovery/proposal documentation only. Canonical SEI and adjacent repositories were not modified. No tests, deployments, runtime probes or application actions were performed. No task was promoted/assigned. No Memory Gate pass is claimed. No Internal Collaboration message was posted. No independent Wilbur authentication or review is claimed.
+
+
+## 8. Clarification from workflow contract and role-consolidation records — 2026-12-21
+
+A second source pass resolves two possible category errors and adds one search limitation.
+
+### 8.1 SEI is not the applications
+
+The retrieved **HEI-MVP-WORKFLOW-CONTRACT.md** (Notion page `43756164-cab4-8184-b810-f2a0a8908c06`, edited 2026-12-15; verification unverified) explicitly defines HEI/SEI as a workflow and governance framework, not a software product, application, repository, runtime, transport bridge, test executor, scheduler or diagnostic service. It describes the MVP as a repeatable workflow between two AI applications. This is consistent with the newer workflow-centred architecture and clarifies that the two AI applications are external participants, not SEI itself.
+
+### 8.2 Shouter role consolidation is not an SEI-wide role change
+
+The retrieved **SHOUTER — Owner Decision: Implementer and Reviewer Role Consolidation — 2026-12-17** (page `43956164-cab4-811c-a683-cc0ca47b5e20`, edited 2026-12-17; verification unverified) records a direct Owner instruction assigning ChatGPT/AI A both Implementer and Reviewer roles for the **Shouter project only**. It expressly states this is a Shouter-specific exception and does not amend the default two-agent rule for other projects.
+
+Therefore this record cannot be used to infer that SEI's Implementer and Reviewer are the same application/session, or to identify the two SEI application products. It also cannot be used to waive SEI's task-specific role separation or independence requirements.
+
+### 8.3 AI A / AI B labels do not identify products
+
+The retrieved architecture, MVP specification/status and onboarding records use functional roles or labels such as Implementer, Reviewer, AI A and AI B. The fetched sources do not map both labels to canonical product names, tenant IDs, runtime hosts or distinct authenticated platform principals. The Orville onboarding report explicitly marks authenticated actor/session identity NOT_CAPTURED and independence UNVERIFIED. Display labels are not runtime identity evidence.
+
+### 8.4 Notion agent/session index access limitation
+
+Attempts to use Notion's agent-directory and past-session search functions were rejected with an entitlement-required response: those discovery functions require a Notion Business plan or higher. Ordinary page search/fetch remains available and was used. This does not invalidate the page findings, but it limits further discovery of agent definitions and historical sessions through those two indexes.
+
+### 8.5 Updated conclusion
+
+The evidence is now stronger that the missing items are **two external AI application/runtime identities and their host integration surfaces**, not a missing SEI software product. Shouter's ChatGPT Web/Chrome and Android adapter targets are still not proven to be those two applications. The Shouter-only role-consolidation directive does not generalize to SEI. No supported evidence currently identifies the two SEI applications or their runtime hooks.
