@@ -289,3 +289,12 @@
 - Defines required host-issued attestation fields, explicit digest domains, immutable review lineage, conditional state transitions and 16 proposed conformance tests.
 - Important limit: digest equality is not proof of origin, authorization, completeness, correctness or reviewer independence. External resolver/host trust and enforcement remain unidentified.
 - No implementation, tests, builds or live integrations. Memory Gate remains blocked. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
+
+
+## Provider-neutral ArtifactResolver/ArtifactAttestor interface contract — 2026-12-22
+
+- Created `proposals/SEIP-ARTIFACT-RESOLVER-ATTESTOR-INTERFACE-CONTRACT-001.md`, commit `86b0253843465ba2a0a1d317c0288486fa1a7804`.
+- Defines conceptual ArtifactReference, ResolvedArtifact, ArtifactAttestation and VerificationProvenance records; logical resolver, issuer, verifier, consumer and revocation interfaces; immutable lineage invariants; failure taxonomy; distributed-system boundary; and future conformance requirements.
+- Explicitly proposal-only and not adopted. Does not select provider, issuer, key system, digest domain, canonicalization, deployment host or historical revocation policy.
+- Identifies ten decisions that require actual provider/host evidence and Owner policy before implementation.
+- No code, tests, builds, integrations, external messages or review requests. Memory Gate remains blocked. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
