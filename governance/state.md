@@ -160,3 +160,13 @@ Read-only inspection, governance documentation, source inventory, and non-execut
 - Notion Owner Decision Record D-01–D-08 (ID `43756164-cab4-81b8-bb0a-f43d51e4bd21`) is D-01 through D-08; no D-09 entry in retrieved page. Internal Collaboration operating channel and parent channel also searched/fetched; no exact D-0009 source record found in returned content. Search is not proof of workspace-wide absence.
 - PR #5 head still contains SEI-D-0009 marked CONFIRMED BY OWNER (2026-12-19), but Notion evidence located directly confirms only the narrower rename, not the broader workflow/not-software distinction. Notion pages have verification state unverified. PR #5 remains draft/unmerged; default branch adoption unverified.
 - Correct disposition: HEI→SEI rename is directly supported by Notion Owner-direction text. Broader SEI-D-0009 wording exists in PR #5 head, but originating Owner source/record ID not independently located. Keep provenance gap explicit; no canonical changes.
+
+
+## Two-AI application/runtime discovery — 2026-12-21
+
+- Created `governance/updates/2026-12-21-two-ai-application-runtime-discovery.md` after fresh owner-scoped GitHub inventory and Notion architecture/Shouter/Odin/MVP status cross-check.
+- Actual Implementer and Reviewer application product identities, runtime repositories, response-generation hooks, tool/action dispatch hooks, authenticated principals, task/role authority and production host remain unidentified in connected evidence.
+- Eight connected owner repositories were inventoried. HERMES/Odin agent-runtime search did not identify a separate general runtime; HERMES search only returned `oden-bridge-diagnostic` as a lexical match. Bounded inventory is not proof no external/private/unconnected host exists.
+- Notion workflow architecture says two existing AI apps perform work and actual integration points must be inspected before choosing topology. Historical MVP status says actual app integration remains required and separate Odin/HERMES runtime repo unavailable in connected list.
+- Shouter Notion page identifies ChatGPT Web/Chrome and ChatGPT Android as Shouter integration targets, but Shouter is a separate narrow notification/reactivation mechanism. Odin is a command-listener architecture, not a general reasoning/orchestration runtime. Do not conflate these targets with the two SEI agent applications without explicit evidence.
+- Memory Gate remains blocked for operational integration. No architecture chosen, runtime probes/tests/deployments, task promotion, canonical or adjacent repository writes, or outbound collaboration messages.
