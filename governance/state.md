@@ -63,3 +63,15 @@
 - Review was document-level only. No code, tests, schema compilation, runtime probes or deployment occurred.
 - No task promotion or assignment; no Memory Gate VALID result; no independent authenticated Wilbur review.
 - Canonical SEI and adjacent repositories remain unchanged.
+
+
+## Pilot candidate reality check — 2026-12-21
+
+- Inspected HEI-PILOT-002 (Notion page `43756164-cab4-81a0-af58-c7f2d1711c6b`), Platformer research dossier (Notion page `43a56164-cab4-81a0-9096-d1a9ebbe5388`), Software Factory Fit-Gap assessment (Notion page `43956164-cab4-811a-9d46-c31c591da246`), and Owner Idea Portfolio (main blob `0abae9521724cd6138209db107313ea3878ab23e`).
+- Created `reviews/ORVILLE-PILOT-CANDIDATE-REALITY-CHECK-001.md`, commit `308234d500c1968276d1006dfb224cbe49d3b3bf`.
+- Conclusion: NO PILOT TASK SELECTED; HEI-PILOT-002 remains not ready for promotion. Its own gates require an existing authorized R0/R1 task, concrete deliverable, predeclared tests, working environment, verified identities/handoff/review and diagnostic access.
+- The EventStore read-isolation/security gap is explicitly R2 in the candidate discovery record; it cannot be relabelled R1.
+- Platformer dossier is research only: Godot remains candidate, no project/task/engine/spec adopted, no build. A new platformer project does not satisfy the current existing-task requirement.
+- Historical HEI PRs are draft/unmerged candidates, not an unassigned pilot task. SEI-perposal is a proposal/review workspace, not a substitute for a real product engineering pilot.
+- Updated immediate execution emphasis: close the external application/runtime identity and handoff evidence gap, and identify an actual existing eligible R0/R1 task. No task created/promoted/assigned, no project initialized, no tests/builds/probes/deployment.
+- No Memory Gate VALID result; no independent Wilbur authentication/agreement; canonical SEI and adjacent repositories unchanged.
