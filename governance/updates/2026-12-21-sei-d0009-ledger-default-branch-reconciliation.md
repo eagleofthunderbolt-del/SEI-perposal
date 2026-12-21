@@ -55,3 +55,13 @@ To close the adoption question, retrieve the authoritative Owner decision record
 - PR #5 CI lookup for exact head a8389bd5270b3be5ebd6ef3b68c534a2a2612f5e returned no workflow runs.
 - No outbound collaboration messages were posted.
 - No independent Wilbur authentication or review is claimed.
+
+
+## 7. Notion authority cross-check addendum
+
+- Searched Notion for “SEI-D-0009 current project identity Owner decision”; results included the SEI System | Teamspace Entry, the HEI Owner Decision Record D-01 through D-08, and the Internal Collaboration — HEI Operating Channel.
+- Directly fetched the Teamspace Entry (page 43756164-cab4-81ea-ae0a-d57785b9bd54; page last edited 2026-12-18; verification state unverified). It contains an explicit section “Official system name — Owner direction — 2026-12-18” stating the former Hooker Engineering Intelligence (HEI) system is renamed Shouter Engineering Intelligence (SEI), and that this is a naming change only: architecture, Owner decisions, authority boundaries, workflow requirements, evidence, validation status and unresolved issues remain unchanged. Historical records/IDs/snapshots retain HEI labels where they identify what was recorded at the time.
+- Directly fetched the Internal Collaboration — HEI Operating Channel (page 43856164-cab4-81ea-8b58-f007a31f1b06? No: canonical page ID 43856164-cab4-811c-bcf9-d0f50c1e8455; page last edited 2026-12-18; verification state unverified). The retrieved content did not contain SEI-D-0009 or a 2026-12-19 D-0009 adoption receipt. This is bounded to the fetched page content, which may be incomplete or unindexed; it does not prove no other receipt exists.
+- Directly fetched the HEI Owner Decision Record D-01 through D-08 (page 43756164-cab4-81b8-bb0a-f43d51e4bd21; page last edited 2026-12-18; verification state unverified). It contains D-01 through D-08 and the OD-01 through OD-06 adoption reference, but not D-09.
+- These Notion sources independently support the Owner-directed HEI→SEI naming change as of 2026-12-18, but they describe it as naming-only and do not support the broader workflow-nature text of SEI-D-0009 verbatim. The PR #5 ledger entry is therefore a repository-side elaboration/recording in a draft branch; its Owner-confirmed status is stated in that PR, but the Notion decision receipt for that exact entry was not found in the fetched sources.
+- All three Notion pages report verification state unverified. Treat them as documentary evidence, not cryptographically authenticated platform records.
