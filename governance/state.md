@@ -114,3 +114,10 @@ Read-only inspection, governance documentation, source inventory, and non-execut
 - Exact-head workflow run #110 / ID `50869084676` completed SUCCESS. The only substantive preflight step, `Run canonical Gate snapshot and missing-identity negative test`, completed SUCCESS. This is a successful fail-closed negative test, **not** Memory Gate VALID; engineering remains blocked.
 - The refreshed adjacent-repository documentation is consistent with the existing host discovery report: Oden Bridge Diagnostic is device-side, Odin Chat Bridge is user-controlled transfer, Hooker is read-only diagnostics, and Shouter-the-second is Android command handling. None establishes SEI host identity/task authority or artifact resolution.
 - No new implementation, tests, outbound messages, or canonical/adjacent repository writes occurred.
+
+
+### Exact-head follow-up
+
+- The two documentation commits advanced PR #1 to head `a906621e494c6bed7088e5610b45547cc3afb74a` (77 commits, 35 changed files). PR remains OPEN, DRAFT, UNMERGED; GitHub's latest mergeability assessment is `true`.
+- Exact-head workflow run #113 / ID `50869338299` was QUEUED at the time of lookup. Run #110's SUCCESS belongs to predecessor `90786c112684e5135693e79e6698fb10a81ca776` only and must not be attributed to the current head.
+- Memory Gate remains BLOCKED; the prior SUCCESS is a fail-closed negative-test result, not a Gate pass.
