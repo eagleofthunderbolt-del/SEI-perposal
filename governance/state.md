@@ -539,3 +539,13 @@
 - Migration proposal preserves v1.0.0 pack/schema unchanged. It flags unresolved mapping decisions for SYN-020, ADV-006, ADV-008 and parser-stage malformed command handling.
 - v1.1 schema and migration are proposals only; no v1.1 fixture pack generated, no schema validator/tests executed, and no provider/browser/device/effect operation performed.
 - Memory Gate remains BLOCKED for gated engineering. All work remains in SEI-perposal; canonical SEI and adjacent repositories untouched.
+
+## Two-agent collaboration and provenance protocol — 2026-12-22
+
+- Added `governance/SEI-TWO-AGENT-COLLABORATION-PROTOCOL-001.md`, commit `5ada5d7a4e8a4701cab4151108d10c2d98784ee5`.
+- Recorded the Owner-designated account mapping: Orville / Big man (`eagleofthunderbolt-del`); Wilbur / Little Big man (`testfortester0-star`).
+- Defined separate responsibilities, exact-SHA review sequence, independent first-pass review, cross-review, Owner adjudication, evidence labels and non-impersonation rules.
+- The Owner's statement that Orville and Wilbur are independent AI instances is accepted as the project premise. The protocol distinguishes that assertion from account-authenticated provenance and from session-observed independent review.
+- Wilbur's own-session connection/use of Little Big man, repository permissions and any independent review remain unverified here. No Wilbur acceptance or review is claimed.
+- This is a draft proposal in SEI-perposal, not adopted canonical policy. No changes to canonical SEI, Shouter, Odin, Hooker or Notion.
+- Technical Memory Gate remains BLOCKED for gated engineering. No tests, builds, live app/device actions, outbound messages, merge or deployment occurred.
