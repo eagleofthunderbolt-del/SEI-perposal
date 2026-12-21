@@ -3,7 +3,7 @@ name: Memory Gate preflight (fail-closed)
 on:
   push:
     branches:
-      - "restart/memory-gate-preflight-001"
+      - "restart/SEIP-RESTART-001-clean-baseline-v2"
   pull_request:
     branches:
       - main
