@@ -575,3 +575,13 @@
 - Ledger accounts for all 43 IDs individually. It identifies semantic conflation in SYN-031/032, contradictory parser status in SYN-033, unclear capture-vs-effect freshness in SYN-020, and missing accepted snapshot/parser prerequisites in ADV-008.
 - Found that a strict normalized stage graph may require more than 43 target records; one-to-one END_TO_END mapping is an alternative. Owner/design decision required before generation.
 - No v1.1 pack generation, schema validation, validator, tests, builds, provider/browser/device access, or effect operation. Memory Gate remains BLOCKED for gated engineering. Canonical SEI remains untouched.
+
+
+## DMSC v1.1 reason registry and migration decision matrix — 2026-12-22
+
+- Added `reviews/ORVILLE-DMSC-V11-REASON-REGISTRY-AND-DECISION-MATRIX-001.md`, commit `d19bc4bec22b511ad51632e549f362f82d7bfc6c`; read-back blob SHA `d5a697c5dc3b829824d2519ed515f6ae873077a0`.
+- Proposed separate snapshot, parser, and effect-authorization reason vocabularies, including distinct `NOT_RUN` and `NOT_APPLICABLE` semantics and cross-stage consistency rules.
+- Added explicit decision matrix for SYN-020, SYN-031, SYN-032, SYN-033, ADV-006 and ADV-008. Owner decisions remain open for SYN-020, SYN-033, ADV-008 and reason-code distinctions.
+- Recommended a hybrid migration model: acquisition-only SNAPSHOT records, END_TO_END where source cases assert multiple stages, and linked PARSER/EFFECT_AUTHORIZATION records only with explicit immutable prerequisites. Target count may exceed 43.
+- Static review also records remaining v1.1 schema gaps: closed reason enums, dependency cardinality/existence/stage/cycle checks, complete stage/result constraints, and synthetic-only ALLOW semantics.
+- No v1.1 pack generated; no schema or referential validator executed; no tests/builds/provider/browser/device/effect operation. Memory Gate remains BLOCKED for gated engineering. Canonical SEI and adjacent repositories remain untouched.
