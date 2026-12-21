@@ -128,3 +128,14 @@
 - Created `reviews/ORVILLE-SHOUTER-PR46-CONTROLLING-CONTRACT-AUDIT-001.md`, commit `7b92f627b6704aca117216031d460aaa3b48b940`.
 - PR #46 remains OPEN/DRAFT/UNMERGED. Its branch-added paths return 404 on default-branch fetch; no conclusion is drawn about all current default-branch code. No tests/CI/build/emulator/device/live-app actions were performed.
 - No changes to Shouter/Odin/canonical SEI; no outbound comments; no independent authenticated Wilbur review. SEIP-RESTART-001 remains proposal-only with Memory Gate BLOCKED for gated engineering.
+
+
+## Shouter repository topology and current-contract reconciliation — 2026-12-21
+
+- Shouter `main` is plugin-only at `0aa85d4306a6d90f83cf7aa82153c1320432b2b8`; Android code/qualification is distributed across many unmerged branches and draft PRs. Default-branch-only inspection is insufficient.
+- Later 2026-12-17 Owner records supersede earlier register wording: no response-completion/generation-finality prerequisite; Owner selected Option B (standalone command line anywhere in designated assistant-authored message); NotifyOwner sends payload then Master OFF until manual ON; NotifyButContinue notifies and stays ON; ImDeactivating inserts exact `Wake up and read`; Auto Follow is separate toggle; automatic submission is not approved.
+- T-002 core has scoped acceptance lineage at PR #8 implementation commit `a2328be9c07e3e356a7beef6b09a58dab2ed832d`; PR #10 removed completion/finality but retained parser placement and pause semantics later superseded by Owner decisions. Neither PR is merged; core acceptance is not end-to-end product acceptance.
+- PR #16 contains the Option B qualification candidate but remains open/draft/unmerged and qualification-only. Retrieved records do not establish promotion, assignment or task start for downstream TC-005/006.
+- PR #46 remains open/draft/unmerged and conflicts with later Owner decisions on completion/finality, final-line-only placement and old pause/clearance semantics. The `shouter-contract-v1.2` branch document also encodes those stale requirements plus automatic-submission switch semantics; its self-label “Owner-approved” does not override later dated Owner corrections.
+- Created `reviews/ORVILLE-SHOUTER-REPOSITORY-LINEAGE-AND-CONTRACT-RECONCILIATION-001.md`, commit `cfe2da32594b6637431f2df5873a74f19697913f`.
+- Read-only review only. No Shouter/Odin/canonical SEI writes, comments, tests, builds, emulator/device actions or live platform interactions. No downstream task promotion/start, R2 authorization or Memory Gate pass. No independent authenticated Wilbur review.
