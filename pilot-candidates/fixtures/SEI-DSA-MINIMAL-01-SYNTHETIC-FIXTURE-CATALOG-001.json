@@ -160,7 +160,7 @@
       "fixture_id": "unknown_schema",
       "mutation": "Manifest schema_version is unsupported",
       "expected_result": "REJECT",
-      "expected_coverage": "UNKNOWN",
+      "expected_coverage": "NOT_APPLICABLE",
       "assertion": "explicit unsupported-schema error; no silent compatibility fallback",
       "fixture_bytes_status": "NOT_CREATED",
       "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
@@ -170,7 +170,7 @@
       "fixture_id": "invalid_fields",
       "mutation": "Missing required field, wrong JSON type or duplicate JSON key",
       "expected_result": "REJECT",
-      "expected_coverage": "UNKNOWN",
+      "expected_coverage": "NOT_APPLICABLE",
       "assertion": "stable schema-validation error",
       "fixture_bytes_status": "NOT_CREATED",
       "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
@@ -272,5 +272,6 @@
     "all_expected_leaf_path_sets_match": true,
     "status": "FOUR_TREES_READ_BACK_AND_RECONCILED",
     "oracle_review": "NOT_INDEPENDENTLY_APPROVED"
-  }
+  },
+  "consistency_note": "REJECT dispositions occur before conformance evaluation and therefore use NOT_APPLICABLE coverage, consistent with the atomic test contract. ERROR during parsing remains UNKNOWN because evaluation could not establish a disposition."
 }
