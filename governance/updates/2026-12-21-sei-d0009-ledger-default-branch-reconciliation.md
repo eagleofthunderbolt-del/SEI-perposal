@@ -65,3 +65,30 @@ To close the adoption question, retrieve the authoritative Owner decision record
 - Directly fetched the HEI Owner Decision Record D-01 through D-08 (page 43756164-cab4-81b8-bb0a-f43d51e4bd21; page last edited 2026-12-18; verification state unverified). It contains D-01 through D-08 and the OD-01 through OD-06 adoption reference, but not D-09.
 - These Notion sources independently support the Owner-directed HEI→SEI naming change as of 2026-12-18, but they describe it as naming-only and do not support the broader workflow-nature text of SEI-D-0009 verbatim. The PR #5 ledger entry is therefore a repository-side elaboration/recording in a draft branch; its Owner-confirmed status is stated in that PR, but the Notion decision receipt for that exact entry was not found in the fetched sources.
 - All three Notion pages report verification state unverified. Treat them as documentary evidence, not cryptographically authenticated platform records.
+
+
+## 7. Notion Owner-source cross-check (2026-12-21)
+
+A follow-up search/fetch was performed against the connected Notion workspace, including the canonical SEI System teamspace entry, Owner Decision Record D-01 through D-08, the Internal Collaboration channel and its parent channel.
+
+### 7.1 Direct Owner-direction record found
+
+The page **SEI System | Teamspace Entry** (page ID `43756164-cab4-81ea-ae0a-d57785b9bd54`, last edited 2026-12-18T09:05:27Z; page verification state `unverified`) contains the explicit section **“Official system name — Owner direction — 2026-12-18”**. It states that the system formerly named Hooker Engineering Intelligence (HEI) is renamed Shouter Engineering Intelligence (SEI), SEI is the current system name/acronym, and the change is naming-only: architecture, Owner decisions, authority boundaries, workflow requirements, evidence, validation status and unresolved issues remain unchanged. Historical records, IDs and snapshots retain original HEI labels; current references should use SEI.
+
+This is direct Notion evidence of Owner-directed renaming. It does NOT contain the broader SEI-D-0009 statement that SEI is a workflow and not itself software, an app, runtime, scheduler or repository.
+
+### 7.2 Notion decision ledger and collaboration-channel search
+
+- The fetched **HEI Owner Decision Record — D-01 through D-08** (page ID `43756164-cab4-81b8-bb0a-f43d51e4bd21`, last edited 2026-12-18T06:55:09Z, verification state `unverified`) is explicitly D-01 through D-08; no D-09/D-0009 entry was found in the retrieved content.
+- The **Internal Collaboration — HEI Operating Channel** (page ID `43856164-cab4-811c-bcf9-d0f50c1e8455`, last edited 2026-12-18T20:48:37Z, verification state `unverified`) and parent **Internal Collaboration — Channel** (page ID `43956164-cab4-814c-8a8b-f932d3674f16`, last edited 2026-12-17T20:22:04Z, verification state `unverified`) were searched/fetched. Their retrieved content contains extensive historical operating records but no exact D-0009 record or a separate Owner-direction statement matching D-0009's workflow-versus-software distinction.
+- Notion search for `SEI-D-0009` returned several broad semantic matches, but no dedicated decision record titled or identified as D-0009. Search results alone do not prove absence across the entire workspace.
+- Notion page verification states are `unverified`; content read-back establishes what the connector returned, not cryptographic authorship or immutable integrity.
+
+### 7.3 Revised confidence and exact open question
+
+- **Confirmed by direct Owner-direction text:** project rename HEI → SEI on 2026-12-18; naming-only; other architecture/governance status unchanged.
+- **Present in repository PR #5 head:** SEI-D-0009, marked CONFIRMED BY OWNER, 2026-12-19, with the broader workflow/not-software distinction.
+- **Not independently corroborated in retrieved Notion Owner decision records:** the broader D-0009 wording and its exact Owner source/record ID.
+- **Not adopted on default branch:** PR #5 remains draft/unmerged; no default-branch ledger file was retrievable.
+
+Thus the correct status is not simply “D-0009 adopted” or “D-0009 invalid.” The narrower rename is directly supported by a Notion Owner-direction record. The broader workflow-vs-repository distinction is recorded as Owner-confirmed in PR #5 head but its originating Owner instruction/Notion decision record has not been located. Preserve that provenance gap; do not silently promote the PR entry to default-branch authority or downgrade the separately confirmed rename.
