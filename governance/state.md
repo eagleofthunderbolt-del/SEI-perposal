@@ -298,3 +298,13 @@
 - Explicitly proposal-only and not adopted. Does not select provider, issuer, key system, digest domain, canonicalization, deployment host or historical revocation policy.
 - Identifies ten decisions that require actual provider/host evidence and Owner policy before implementation.
 - No code, tests, builds, integrations, external messages or review requests. Memory Gate remains blocked. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
+
+
+## Artifact attestation workflow integration map — 2026-12-22
+
+- Created `reviews/ORVILLE-ARTIFACT-ATTESTATION-WORKFLOW-INTEGRATION-MAP-001.md`, commit `0020fead56af01cebdc4f2728827deff14b91b91`.
+- Maps ten lifecycle points from trusted task activation through artifact resolution, Handoff persistence, Stage 1, Reviewer inspection, verification, Stage 2, read/cache projection and revocation/replacement.
+- Distinguishes observed PR #4 reference-store behavior from proposed host integrations and unknown production behavior. The reviewed source is unmerged PR #4 at `3fef0d93d0438209a50f014eb65cf5cddd349c1c`; it is not evidence of deployed production integration.
+- Highlights critical enforcement seams: pre-Handoff acceptance, Stage 1 packet creation, every artifact consumer, Stage 2 decision and read/projection boundaries. A verifier callback that is not bound to the subsequent operation is a decorative check.
+- Identifies unresolved owners for workflow host, artifact provider, attestation issuer, EventStore adapter, Stage 1 generator, Reviewer workspace, verification runner, Stage 2 writer and read/cache layer.
+- No implementation, tests, builds, migrations, live provider calls or external messages. Memory Gate remains blocked. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
