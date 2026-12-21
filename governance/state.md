@@ -1,10 +1,10 @@
 # SEI-perposal Workspace State
 
-**As of:** 2026-12-21 17:02 UTC  
+**As of:** 2026-12-21  
 **Repository:** `eagleofthunderbolt-del/SEI-perposal`  
 **Working branch:** `restart/memory-gate-preflight-001`  
 **Task:** `SEIP-RESTART-001`  
-**Overall status:** Governance preflight established; dependent engineering work remains blocked by unavailable trusted agent authentication and independently trusted workflow role context.
+**Overall status:** Governance preflight and source reconciliation progressing; dependent engineering work remains blocked by unavailable trusted agent authentication and independently trusted workflow role context.
 
 ## Workspace boundary
 
@@ -12,11 +12,13 @@
 - Canonical SEI was inspected read-only.
 - No changes were made to canonical SEI, Shouter, Odin, or Hooker.
 
-## Roles
+## Roles and collaboration
 
 - Orville: local task role IMPLEMENTER, under the Owner's delegation to reorganize roles.
 - Wilbur: provisional REVIEWER; independent session/authentication not established.
 - The local role record is not an external trusted workflow credential.
+- Canonical Issue #7 remains open. Its instructions require the agents to self-organize and agree on a bounded task; no bilateral task agreement is established.
+- Shared-account Issue comments attributed to Wilbur are treated as Wilbur-attributed input, not independently authenticated review.
 
 ## Authoritative source candidate
 
@@ -26,34 +28,50 @@
 - Exact commit: `3fef0d93d0438209a50f014eb65cf5cddd349c1c`
 - Frozen source files: `decisions.md`, `state.md`, `failed.md`
 - Source Git blob SHAs and SHA-256 values are preserved in `governance/source-snapshots/SEI-PR4-3fef0d93d043/manifest.json`.
-- Snapshot tree SHA: `861d08b86753c7c5d3d4bb4d9b4e88e4da8bf3da`.
-- The source is the latest retrieved draft workflow candidate, not a merged canonical-main release.
+- Snapshot tree SHA: `861d08b86753c7c5d3d4bb9d4b4e88e4da8bf3da`.
+- The source is an open draft workflow candidate, not a merged canonical-main release.
 
 ## Memory Gate preflight
 
 - Canonical implementation source commit: `3fef0d93d0438209a50f014eb65cf5cddd349c1c`.
 - Canonical validator and CLI copied byte-for-byte by Git blob SHA into `governance/memory_gate/vendor/`.
-- Workflow run: [50850133656](https://github.com/eagleofthunderbolt-del/SEI-perposal/actions/runs/50850133656).
-- Tested SEI-perposal commit: `4280c07ad5c1020d5432b91677b24dac78ad9211`.
-- CI conclusion: SUCCESS.
-- Canonical validator result: `INVALID`, with `authenticated_agent_id is required` and identity mismatch.
-- `action_allowed: false`.
-- Interpretation: the negative test passed because the Gate correctly failed closed. **The Memory Gate has not passed for Orville's engineering actions.**
+- Latest completed fail-closed run: [50851864266](https://github.com/eagleofthunderbolt-del/SEI-perposal/actions/runs/50851864266).
+- Run #34 tested commit: `2cba138756dc9470d008aed359e8adc3421395ba`.
+- CI conclusion: SUCCESS; the negative-test step and job completed successfully.
+- Interpretation: the preflight negative test passed because the Gate correctly failed closed. **The Memory Gate has not passed for Orville's engineering actions.**
+- A subsequent commit `73fd44f3a5973a3eb2d415a68680d7d95111167b` adds an Owner decision brief. No workflow run was returned for that exact commit at the time of this update.
+
+## Source and proposal work completed
+
+1. Frozen canonical PR #4 workflow source and recorded provenance.
+2. Vendored and exercised the canonical Memory Gate in a fail-closed negative preflight.
+3. Drafted `proposals/SEIP-TRUSTED-GATE-CONTEXT-001.md` defining an external trusted identity/task/role/snapshot provider, Gate adapter and action enforcement boundary. Design-only; implementation and tests not started.
+4. Drafted `proposals/SEI-ENG-CANDIDATE-READ-ISOLATION-001.md` and `reviews/CANDIDATE-READ-ISOLATION-THREAT-MODEL-001.md`.
+5. Reconciled exact-source observations for Candidate getters, mutation return values and event payloads. The raw reference-store APIs are unscoped, but production host exposure is unknown.
+6. Corrected the Candidate threat model: the workflow contract requires separate assessments and explicit agreement, but does not expressly require pre-submission confidentiality of Candidate assessments. Policy violation remains unresolved pending Owner decision.
+7. Inspected connected adjacent repository trees (Shouter, Shouter-the-second-, Odin Bridge Diagnostic, Odin Chat Bridge and Hooker). No SEI EventStore adapter or application gateway was identified. This does not prove that no separate private/deployed host exists.
+8. Verified Shouter-the-second- command documentation, JavaScript parser, Kotlin parser and parser test source. The suffix-free UUIDv4 `ImDeactivating` form is consistent across the inspected sources. Tests were not run.
+9. Inspected `submit_handoff()` at canonical PR #4 head. It validates digest syntax and stores caller-supplied artifact reference/digest; no artifact resolver or digest-verifier callback was found in the inspected EventStore source. A trusted external host may exist, but was not identified.
+10. Created `governance/updates/2026-12-21-external-host-and-shouter-protocol-reconciliation.md`.
+11. Created `governance/decisions/OWNER-DECISION-CANDIDATE-VISIBILITY-AND-ENGINEERING-PRIORITY-001.md`. This brief presents visibility options and provisionally ranks artifact verification as more directly anchored in explicit workflow requirements. It does not choose policy or create a Task.
+
+## Current PR #1 status
+
+- Draft PR #1 remains open and unmerged.
+- Latest observed head: `73fd44f3a5973a3eb2d415a68680d7d95111167b`.
+- PR #1 currently reports 37 commits, 25 changed files, 1,885 additions and 0 deletions.
+- GitHub reports `mergeable: false`; the cause has not been established.
+- CI run #34 on predecessor head `2cba138...` passed the fail-closed negative test. No workflow run was returned for the newest head at the time of this update.
 
 ## Remaining blockers
 
-1. A trusted authentication layer must provide an agent identity for the executing AI. The connected GitHub account authenticates the Owner's repository operation, not an independent Orville agent identity.
+1. A trusted authentication layer must provide an agent identity for the executing AI. The connected GitHub account authenticates repository operations as the Owner's account, not an independent Orville agent identity.
 2. Task ID and role must be supplied by a trusted workflow context, not merely read back from this workspace's local record.
 3. Wilbur's separate authenticated reviewer identity and independent review channel remain unverified.
-4. The retrieved canonical source is an open draft PR, not a merged canonical-main release.
-
-## New proposal work (design-only)
-
-- Drafted `proposals/SEIP-TRUSTED-GATE-CONTEXT-001.md`.
-- It specifies an external trusted identity/task/role/snapshot context provider, a Gate adapter and action enforcement boundary.
-- It rejects self-asserted JSON/environment values and repository credentials as identity proofs.
-- Status: draft for challenge; no implementation, tests, or Owner adoption.
+4. The actual application host and EventStore adapter, if any, have not been identified.
+5. Owner decision is needed on Candidate assessment visibility before any confidentiality-specific remediation is treated as required.
+6. The artifact resolver/verifier trust boundary needs investigation before artifact integrity remediation is scoped.
 
 ## Work permitted while blocked
 
-Read-only inspection, governance documentation, source inventory, and non-executing proposal preparation may continue in SEI-perposal. Engineering implementation, tests that depend on the Gate, formal review verdicts, and claims of operational enforcement remain blocked until the trusted prerequisites are genuinely available.
+Read-only inspection, governance documentation, source inventory, and non-executing proposal preparation may continue in SEI-perposal. Engineering implementation, tests that depend on the Gate, formal review verdicts, outbound collaboration messages, and claims of operational enforcement remain blocked until the trusted prerequisites are genuinely available.
