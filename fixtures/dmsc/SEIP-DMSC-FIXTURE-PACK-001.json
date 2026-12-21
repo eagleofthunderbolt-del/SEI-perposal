@@ -774,10 +774,10 @@
       "source_version": "fixture-schema-1",
       "fixture_definition": "Page changes text after digest calculation; parser consumes immutable captured bytes only",
       "expected_scope_count": 1,
-      "expected_text": null,
+      "expected_text": "Immutable captured bytes from generation 7.",
       "expected_disposition": "ACCEPT",
       "expected_reason": "NONE",
-      "expected_parser_result": "NOT_RUN",
+      "expected_parser_result": "NO_COMMAND",
       "expected_effect": "NONE",
       "provenance": {
         "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
