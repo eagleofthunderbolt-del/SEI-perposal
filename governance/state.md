@@ -75,3 +75,14 @@
 - Historical HEI PRs are draft/unmerged candidates, not an unassigned pilot task. SEI-perposal is a proposal/review workspace, not a substitute for a real product engineering pilot.
 - Updated immediate execution emphasis: close the external application/runtime identity and handoff evidence gap, and identify an actual existing eligible R0/R1 task. No task created/promoted/assigned, no project initialized, no tests/builds/probes/deployment.
 - No Memory Gate VALID result; no independent Wilbur authentication/agreement; canonical SEI and adjacent repositories unchanged.
+
+
+## Accessible task-candidate inventory — 2026-12-21
+
+- Queried open issues separately in canonical `eagleofthunderbolt-del/SEI` and `eagleofthunderbolt-del/SEI-perposal`.
+- Canonical SEI returned one open issue: #7, the broad dual-AI collaboration umbrella assignment. Its own instructions require independent inspection and selection of a concrete bounded engineering objective; it does not itself assign a specific deliverable, task risk class or task-specific roles.
+- SEI-perposal returned no open issues. Current proposal/review records do not constitute an existing product engineering task.
+- Created `governance/updates/2026-12-21-task-candidate-inventory-001.md`, commit `1949d62a06a65831c2fc88dcb1b61857c7a958a6`.
+- Scope limitation: this is a connected-account issue-tracker snapshot, not proof no task exists in Notion, other private systems or other repositories.
+- Conclusion: no existing R0/R1 task identified in the two accessible issue trackers. Candidate read isolation remains R2 under prior D-01 assessment; handoff verification lacks a qualified host/resolver task; platformer remains research-only; DSA remains design-only.
+- No issue/task/role/risk classification was created or changed. No implementation, tests, builds, runtime probes or deployments. No Memory Gate VALID result. No independent Wilbur authentication/agreement. Canonical SEI and adjacent repositories unchanged.
