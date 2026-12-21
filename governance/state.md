@@ -169,3 +169,14 @@
 - Key scope boundary: general response/event/identity ledger, tombstones, ledger migrations, ledger deduplication and request/capacity ceilings are explicitly rejected. Do not revive them under “durable state”.
 - Durable Master OFF state and migration are recorded in the separate TC-010 qualification candidate, which remains not promoted/assigned/started. PR #24's fake harness is not production persistence or process-death evidence. Reconcile T-002 vs TC-010 ownership before proposing any state-store implementation.
 - No tests/builds/platform actions were executed. All CI references are historical exact-head results. No Memory Gate pass, new task promotion/start, R2 authorization, merge or release is claimed. Owner-directed Shouter role consolidation means any current review by this assistant is self-review, not independent review.
+
+
+## SHOUTER-T-002 authoritative scope correction — 2026-12-21
+
+- Created `reviews/ORVILLE-SHOUTER-T002-AUTHORITATIVE-SCOPE-RECONCILIATION-001.md`, commit `8a292b5aba3fc473ded0f8bafe6e5d5ab02af3d7`.
+- This corrects the earlier acceptance-gap matrix where durable Master state was framed as a possible T-002 gap. The authoritative T-002 scope amendment explicitly transfers production pause durability/crash consistency to TC-004; TC-010 is a separate qualification-only Android control-shell candidate with its own persistence obligations.
+- Current T-002 scope: platform-neutral deterministic command parser/processor/ingress; amended terminal-observation data contract; adapter interfaces/contracts and test fakes only; deterministic JVM tests.
+- General normalized-event schema, response/event/command identity ledger, deduplication, SQLite reservation transactions, tombstones, migrations, ledger reconciliation and capacity ceilings are superseded/excluded. Do not revive under a different name.
+- Later Owner product behavior supersedes the historical PR #13/#14 Resume Shouter/D2 authentication premise: NotifyOwner -> Master OFF until manual Owner ON. Historical review of those narrow old artifacts remains historical, not current product policy.
+- PR #11/#20 are narrow core references; PR #24 is TC-010 qualification-only. None establishes full product acceptance or live platform integration.
+- No tests/builds/platform actions executed; no writes to canonical SEI, Shouter, Odin or Notion. No downstream task promotion/start, Memory Gate pass, R2/R3 authorization, merge or release claimed.
