@@ -1,0 +1,102 @@
+{
+  "schema_version": "dsa-minimal-01-tree-readback-verification-0.1",
+  "record_id": "SEI-DSA-MINIMAL-01-TREE-READBACK-VERIFICATION-001",
+  "status": "FOUR_SYNTHETIC_TREES_READ_BACK_AND_RECONCILED",
+  "verification_method": "GitHub REST GET /git/trees/{sha}?recursive=1; response parsed as JSON; truncated flag checked; leaf entries reconciled against expected paths and modes.",
+  "source_repository": "eagleofthunderbolt-del/SEI-perposal",
+  "trees": [
+    {
+      "fixture_id": "FIX-TREE-BASELINE-001",
+      "tree_sha": "c0823f07deb8ac9cc304156f84abbaa4cc9e2684",
+      "truncated": false,
+      "entry_count": 6,
+      "expected_paths": [
+        "hei_core/__init__.py",
+        "hei_core/cli.py",
+        "hei_core/diagnostics.py",
+        "hei_core/event_store.py",
+        "hei_core/memory_gate.py",
+        "hei_core/review_packet.py"
+      ],
+      "path_set_match": true,
+      "all_modes": "100644",
+      "expected_disposition": "BASELINE_PATH_SET_MATCH"
+    },
+    {
+      "fixture_id": "FIX-TREE-MISSING-CLI-001",
+      "tree_sha": "849b85d28dd583f0a3f6f982a4d6385a44d9d016",
+      "truncated": false,
+      "entry_count": 5,
+      "expected_paths": [
+        "hei_core/__init__.py",
+        "hei_core/diagnostics.py",
+        "hei_core/event_store.py",
+        "hei_core/memory_gate.py",
+        "hei_core/review_packet.py"
+      ],
+      "path_set_match": true,
+      "expected_disposition": "MISSING_CLI_PATH_CONFIRMED"
+    },
+    {
+      "fixture_id": "FIX-TREE-SYMLINK-001",
+      "tree_sha": "5601038c1d0baf5b9a6c7581245d46c62132e112",
+      "truncated": false,
+      "entry_count": 7,
+      "expected_paths": [
+        "hei_core/__init__.py",
+        "hei_core/cli.py",
+        "hei_core/diagnostics.py",
+        "hei_core/event_store.py",
+        "hei_core/linked.py",
+        "hei_core/memory_gate.py",
+        "hei_core/review_packet.py"
+      ],
+      "path_set_match": true,
+      "mode_assertion": {
+        "path": "hei_core/linked.py",
+        "mode": "120000",
+        "type": "blob",
+        "target_followed": false
+      },
+      "expected_disposition": "SYMLINK_ENTRY_CONFIRMED"
+    },
+    {
+      "fixture_id": "FIX-TREE-GITLINK-001",
+      "tree_sha": "e28b1d3d43c6e7eb1b4e1e17468aa1f9a0b47e03",
+      "truncated": false,
+      "entry_count": 7,
+      "expected_paths": [
+        "hei_core/__init__.py",
+        "hei_core/cli.py",
+        "hei_core/diagnostics.py",
+        "hei_core/event_store.py",
+        "hei_core/memory_gate.py",
+        "hei_core/review_packet.py",
+        "hei_core/vendor"
+      ],
+      "path_set_match": true,
+      "mode_assertion": {
+        "path": "hei_core/vendor",
+        "mode": "160000",
+        "type": "commit",
+        "sha": "3fef0d93d0438209a50f014eb65cf5cddd349c1c",
+        "submodule_traversed": false
+      },
+      "expected_disposition": "GITLINK_ENTRY_CONFIRMED"
+    }
+  ],
+  "claims": [
+    "All four Git tree objects were retrievable by exact SHA.",
+    "All four responses reported truncated=false.",
+    "All four leaf-entry path sets matched the independently written expected path lists in this verification record.",
+    "Symlink mode 120000 and gitlink mode 160000/type commit were present exactly as intended.",
+    "The tree inspection is structural fixture verification only; it is not execution of DSA evaluator tests."
+  ],
+  "limitations": [
+    "Expected path lists and fixture intent were authored by the same preparer; no independent oracle review.",
+    "No evaluator implementation was exercised against these trees.",
+    "This does not validate production DSA behavior, path normalization, arbitrary malformed raw path bytes, unsupported modes beyond the represented examples, or no-write behavior.",
+    "The gitlink references an existing commit SHA but no submodule content was fetched or traversed.",
+    "No branch/ref or canonical SEI repository was modified."
+  ]
+}
