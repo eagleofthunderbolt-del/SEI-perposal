@@ -121,3 +121,12 @@ Read-only inspection, governance documentation, source inventory, and non-execut
 - The two documentation commits advanced PR #1 to head `a906621e494c6bed7088e5610b45547cc3afb74a` (77 commits, 35 changed files). PR remains OPEN, DRAFT, UNMERGED; GitHub's latest mergeability assessment is `true`.
 - Exact-head workflow run #113 / ID `50869338299` was QUEUED at the time of lookup. Run #110's SUCCESS belongs to predecessor `90786c112684e5135693e79e6698fb10a81ca776` only and must not be attributed to the current head.
 - Memory Gate remains BLOCKED; the prior SUCCESS is a fail-closed negative-test result, not a Gate pass.
+
+
+## Notion architecture cross-check — 2026-12-21
+
+- Created `governance/updates/2026-12-21-notion-architecture-runtime-cross-check.md` after read-only retrieval of the SEI Teamspace Entry, Operational Architecture v0.1, Memory Gate operational-readiness assessment, C6 Owner Decision Package, Odin architecture, Odin source-inspection addendum, software-factory fit-gap probe and Orville onboarding report.
+- The Notion architecture independently confirms SEI is methodology/governance, not the orchestration runtime. Supporting infrastructure must integrate with two existing AI applications; actual entry points and deployment topology must be inspected before choosing an architecture. The historical design explicitly says the connected repo inventory did not expose actual runtime repos or application integration code.
+- Historical design names `eagleofthunderbolt-del/HEI` as implementation repository with divergent PR #1/#2 snapshots. That repo is absent from the current eight-repository inventory; current private `SEI` is not proven to be a rename/equivalent. No equivalence or migration is inferred.
+- C6 Owner Decision Package remains NO OPTION SELECTED / BLOCKED; no Task promotion, task roles or R2 authorization. This does not cancel the user's explicit permission to create proposals/docs in SEI-perposal, but formal gated engineering remains blocked.
+- All retrieved Notion pages report verification state `unverified`; documentary evidence only, not authenticated deployment telemetry. No Notion writes, tests, implementation, outbound messages or canonical/adjacent repo writes occurred.
