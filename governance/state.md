@@ -152,3 +152,11 @@ Read-only inspection, governance documentation, source inventory, and non-execut
 - Corrected conclusion: identity is Owner-directed and strongly evidenced; SEI-D-0009 exists on PR #5 head; formal default-branch adoption/merge remains unverified. No canonical changes, tests, implementation or outbound messages.
 
 - Notion cross-check addendum: Teamspace Entry explicitly records Owner direction on 2026-12-18 to rename HEI to SEI, naming change only, preserving architecture/authority/workflow/validation status; Notion page verification is unverified. Fetched Internal Collaboration channel and D-01..D-08 decision record did not contain D-0009 or a 2026-12-19 D-0009 receipt. The exact Owner adoption receipt for the expanded D-0009 text remains unlocated; the draft PR #5 ledger is the only retrieved source for that full text and its “CONFIRMED BY OWNER” status.
+
+
+### Notion Owner-source cross-check for SEI-D-0009 — 2026-12-21
+
+- Follow-up retrieved the Notion **SEI System | Teamspace Entry** (ID `43756164-cab4-81ea-ae0a-d57785b9bd54`, edited 2026-12-18; verification unverified). It contains explicit “Official system name — Owner direction — 2026-12-18”: HEI renamed to Shouter Engineering Intelligence (SEI), naming-only; architecture, authority, workflow requirements, evidence and validation status unchanged; historical HEI IDs retained.
+- Notion Owner Decision Record D-01–D-08 (ID `43756164-cab4-81b8-bb0a-f43d51e4bd21`) is D-01 through D-08; no D-09 entry in retrieved page. Internal Collaboration operating channel and parent channel also searched/fetched; no exact D-0009 source record found in returned content. Search is not proof of workspace-wide absence.
+- PR #5 head still contains SEI-D-0009 marked CONFIRMED BY OWNER (2026-12-19), but Notion evidence located directly confirms only the narrower rename, not the broader workflow/not-software distinction. Notion pages have verification state unverified. PR #5 remains draft/unmerged; default branch adoption unverified.
+- Correct disposition: HEI→SEI rename is directly supported by Notion Owner-direction text. Broader SEI-D-0009 wording exists in PR #5 head, but originating Owner source/record ID not independently located. Keep provenance gap explicit; no canonical changes.
