@@ -159,3 +159,13 @@
 - Do not interpret the original “local durable state layer” objective as authorization to revive the rejected general response ledger. Distinguish product preference/state persistence from a response/event ledger.
 - TC-010's Master/Auto Follow persistence and process-death obligations remain a separate qualification candidate, not promoted/assigned/started.
 - Appended a scope correction to `reviews/ORVILLE-SHOUTER-REUSABLE-CORE-AND-QUALIFICATION-BOUNDARY-001.md`; latest report content SHA `45189e18679e69f30a46f7d15f5f91784081a806`, commit `a3186bf43bef81aca0e856faa95bd9382ff9d34b`.
+
+
+## SHOUTER-T-002 acceptance-gap matrix — 2026-12-21
+
+- Created `reviews/ORVILLE-SHOUTER-T002-ACCEPTANCE-GAP-MATRIX-001.md`, commit `567e5e7e71e1761a938e55bcd287db9fa434d62a`.
+- Matrix reconciles PR #11 narrow accepted adapter contracts/fakes; PR #12 rejected/closed ledger implementation; PR #13/#14 historical explicit Resume/D2 flow; PR #20 current parser/typed-request increment; PR #24 qualification-only harness; and stale PR #16/#17/#46/v1.2 branches.
+- Key correction: PR #13/#14's explicit Resume Shouter authentication premise predates later Owner direction: NotifyOwner -> Master OFF until manual Owner ON. Historical reviews remain valid only for the old narrow artifact; do not treat Resume/D2 as current required behavior.
+- Key scope boundary: general response/event/identity ledger, tombstones, ledger migrations, ledger deduplication and request/capacity ceilings are explicitly rejected. Do not revive them under “durable state”.
+- Durable Master OFF state and migration are recorded in the separate TC-010 qualification candidate, which remains not promoted/assigned/started. PR #24's fake harness is not production persistence or process-death evidence. Reconcile T-002 vs TC-010 ownership before proposing any state-store implementation.
+- No tests/builds/platform actions were executed. All CI references are historical exact-head results. No Memory Gate pass, new task promotion/start, R2 authorization, merge or release is claimed. Owner-directed Shouter role consolidation means any current review by this assistant is self-review, not independent review.
