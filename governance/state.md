@@ -18,3 +18,14 @@
 - Review is static/document-level only. No schemas compiled, tests executed, implementation started, or policy adopted.
 - Existing gate boundary remains unchanged: authenticated agent identity and independently trusted task/role context are not established. No engineering execution authorized.
 - Canonical SEI, Shouter, Odin, Hooker and connected applications remain untouched.
+
+
+## ARIP conformance companion — 2026-12-21
+
+- Created `proposals/SEI-ENG-ASSURANCE-ARIP-CONFORMANCE-001.md`, commit `3c666895f73dbf831f3aba2b4313578c256dbb48`.
+- Companion pins source ARIP 0.1 proposal blob `f57e3f9e75c2a34a5a6e1d30a4f5815c18be8c08`.
+- Defines a 40-case conformance matrix, four worked cross-domain examples (RAICM/CIAC, ESCCR/DGCR, evidence revision mismatch, technical projection vs operational authority), ten property-test requirements, and layered acceptance gates.
+- Test cases are proposed only; no adapter exists in this workstream and no tests/schema compilation were run.
+- Companion preserves three layers: lossless transport, non-authoritative projection, and separate decision/action authority. It prohibits ARIP-derived approvals/capabilities and requires exact revision/scope/time binding.
+- Engineering remains blocked by missing trusted authenticated identity and task/role context; no Gate pass or qualified implementation task is established.
+- Scope remains SEI-perposal only; canonical SEI and adjacent repositories untouched.
