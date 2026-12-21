@@ -27,9 +27,16 @@ The Owner may change these roles at any time. Roles are task-specific, not perma
 - **Authenticated agent identity:** UNAVAILABLE. The connected GitHub account authenticates repository operations as the Owner's account; it does not authenticate ChatGPT/Orville as an independent HEI agent.
 - **Gate result:** BLOCKED pending trusted agent identity and independently supplied task/role context. No VALID header is asserted.
 
-## Immediate next actions
+## Completed preflight evidence
 
-1. Complete snapshot manifest with SHA-256, Git blob and snapshot-tree hashes.
-2. Run the exact canonical Memory Gate implementation against this snapshot with trusted inputs only.
-3. Preserve a BLOCKED result if trusted identity cannot be supplied.
-4. Resume proposal-only implementation once the precondition is genuinely satisfied; do not manufacture a passing result.
+- Frozen source snapshot and manifest: `governance/source-snapshots/SEI-PR4-3fef0d93d043/`.
+- Snapshot tree SHA: `861d08b86753c7c5d3d4bb4d9b4e88e4da8bf3da`.
+- Exact source blob SHAs and SHA-256 values are in the manifest.
+- Canonical Gate source copies match source blob SHAs exactly.
+- Fail-closed CI run: [50850133656](https://github.com/eagleofthunderbolt-del/SEI-perposal/actions/runs/50850133656), tested commit `4280c07ad5c1020d5432b91677b24dac78ad9211`, conclusion SUCCESS.
+- The canonical validator returned `INVALID`, `action_allowed: false`, because `authenticated_agent_id` is absent and cannot be independently matched. The CI success means the negative test behaved as expected, not that the Gate passed.
+- Exact result: `governance/memory_gate/validation-results/50850182232.json` (see also run 50850133656 in GitHub Actions).
+
+## Remaining blocker and next action
+
+A trusted authentication layer must supply an agent identity independently of the event manifest, and trusted workflow context must supply the active task ID and role. The current connected GitHub account authenticates Owner repository actions, not ChatGPT/Orville as an agent. Until those inputs exist, do not claim a VALID header or perform gated engineering work. Proposal-only documentation and source inventory may continue within SEI-perposal.
