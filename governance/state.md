@@ -170,3 +170,12 @@ Read-only inspection, governance documentation, source inventory, and non-execut
 - Notion workflow architecture says two existing AI apps perform work and actual integration points must be inspected before choosing topology. Historical MVP status says actual app integration remains required and separate Odin/HERMES runtime repo unavailable in connected list.
 - Shouter Notion page identifies ChatGPT Web/Chrome and ChatGPT Android as Shouter integration targets, but Shouter is a separate narrow notification/reactivation mechanism. Odin is a command-listener architecture, not a general reasoning/orchestration runtime. Do not conflate these targets with the two SEI agent applications without explicit evidence.
 - Memory Gate remains blocked for operational integration. No architecture chosen, runtime probes/tests/deployments, task promotion, canonical or adjacent repository writes, or outbound collaboration messages.
+
+
+### Runtime discovery clarification — workflow contract and Shouter role scope — 2026-12-21
+
+- Read **HEI-MVP-WORKFLOW-CONTRACT.md** (Notion page `43756164-cab4-8184-b810-f2a0a8908c06`, edited 2026-12-15, verification unverified): HEI/SEI is a workflow/governance framework, not software/application/repository/runtime/bridge/executor/scheduler/diagnostic service; MVP is a workflow between two external AI applications.
+- Read **SHOUTER — Owner Decision: Implementer and Reviewer Role Consolidation** (Notion page `43956164-cab4-811c-a683-cc0ca47b5e20`, edited 2026-12-17, verification unverified): ChatGPT/AI A holds both roles for Shouter only; expressly does not amend default two-agent rule for other projects. Do not apply to SEI.
+- AI A/AI B labels in retrieved docs are not mapped to canonical product names, tenant IDs, runtime hosts or distinct authenticated principals. Orville onboarding marks actor/session identity NOT_CAPTURED and independence UNVERIFIED.
+- Notion agent-directory and past-session search tools returned entitlement-required (Business plan or higher). Ordinary page search/fetch worked. This limits further discovery via those indexes.
+- Conclusion: missing items are two external AI application/runtime identities and their host integration surfaces, not a missing SEI product. Shouter adapter targets are not proven to be SEI's two apps. No runtime architecture selected or implementation authorized.
