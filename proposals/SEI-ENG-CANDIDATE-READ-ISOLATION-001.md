@@ -299,3 +299,46 @@ This updates the Candidate proposal from “facade design must be verified” to
 ### Scope correction
 
 The reference implementation currently demonstrates workflow-state mechanics and injected verifier seams. It does not demonstrate a complete two-agent application access boundary. A repository-contained facade would improve the reference implementation but would still not prove production integration until the actual AI applications use it.
+
+
+## 14. Addendum — adjacent Android application inventory; no external SEI facade identified
+
+**Purpose:** test the remaining hypothesis that an external Android application repository supplies the missing agent-facing SEI facade or trusted EventStore adapter.
+
+### Repositories inspected
+
+1. **Shouter** — main head `0aa85d4306a6d90f83cf7aa82153c1320432b2b8`.
+   - Its README and architecture describe an Android Accessibility Service watching ChatGPT Android and ChatGPT in Chrome for three Shouter commands.
+   - Its command action inserts and sends the fixed activation text `Wake up and read` in the originating app, or notifies/disables the plugin.
+   - The Kotlin parser validates the three command forms and UUIDv4 syntax. The app tracks handled IDs in memory for the service session.
+   - The inspected source is an activation/notification plugin. It contains no EventStore, Candidate, assessment, or SEI service integration and is not an agent-facing SEI data facade.
+
+2. **Odin Bridge Diagnostic** — main head `83ce2a388eddf4a9510b0466943226b931347cee`.
+   - The complete repository tree is an Android/Kotlin app, accessibility service, allowlisted action registry, tests, and operational documentation.
+   - The registry explicitly states it is **not an authorization layer**.
+   - The service scans visible, non-editable accessibility fragments in the ChatGPT package, reconstructs allowlisted action markers, and passes the captured text to the action parser. The inspected path does not establish a message-speaker/assistant-role check before parsing.
+   - Supported actions are a small fixed device-action set (read-only status/time/network/diagnostics, self-update, and constrained not-sent recovery). It does not expose EventStore or Candidate APIs and contains no SEI integration in the inspected repository tree.
+   - This is a device-side action bridge, not the missing SEI facade. Its marker-source attribution is a separate application trust-boundary question and is not treated here as a demonstrated exploit.
+
+3. **Odin Chat Bridge** — main head `65d7814efa0c58ee87861cc69c5159a9db3ae3a2`.
+   - README describes user-triggered, bounded visible-text capture, user review/edit, manual destination selection, insertion into a focused empty composer, and manual user send.
+   - It explicitly does not automatically send messages or provide a server-side delivery receipt.
+   - It is a user-controlled text-transfer utility, not an SEI host/facade.
+
+4. **Hooker** — main head `4f577ca21e2ff292d72f7fedf854854a005434b3`.
+   - README describes a read-only accessibility diagnostics app. Functional extraction, insertion, sending, HTTP communication, and automated loops are not implemented in that diagnostic build.
+   - It is not an SEI host/facade.
+
+### Result and limits
+
+**No external SEI application gateway or EventStore adapter was identified in the connected repositories inspected.** The adjacent Android projects serve activation/notification, device-action, user-controlled text-transfer, or read-only diagnostics functions. None demonstrates authenticated agent identity, actor-scoped Candidate/Task reads, or an EventStore trust boundary.
+
+This is a repository inventory, not proof that no separate private, unconnected, or deployed host exists. The external-host question therefore remains **UNKNOWN**, not “absent.” To close it, the Owner or Orville must identify the actual deployed host/repository and its adapter entry point, or provide deployment/configuration evidence.
+
+### Updated disposition
+
+- Repository-contained SEI facade: **not implemented in inspected PR #4 snapshot**.
+- External SEI facade among connected adjacent repositories: **not identified**.
+- External production exposure: **not established**.
+- Shouter/Odin apps: **not substitutes for an SEI authorization boundary**.
+- No changes were made to Shouter, Odin, Hooker, or canonical SEI. This addendum is evidence documentation only.
