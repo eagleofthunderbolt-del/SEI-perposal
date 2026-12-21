@@ -100,3 +100,14 @@ The first appears more directly anchored in explicit workflow requirements. The 
 - No bilateral task agreement exists.
 - No tests were run in this investigation cycle.
 - No canonical SEI, Shouter, Odin or Hooker files were modified.
+
+
+## 6. Source precision addendum — Stage 1 verifier interface
+
+A deeper exact-source pass refines the artifact finding. `EventStore.__init__()` accepts an injected `stage1_access_verifier`. During Stage 1, the EventStore passes that callback an attestation containing the stored `artifact_ref` and `artifact_sha256`, along with the packet and isolation fields. Therefore it would be inaccurate to say that the EventStore has no verifier callback of any kind.
+
+The callback is an external host integration point and could independently resolve the artifact and recompute its digest. Its production implementation was not found in the connected repository inventory. The test harness callback only checks that the artifact digest field is truthy; it does not fetch content or recompute the digest. The handoff submission method itself still performs only digest-format validation and does not resolve or verify artifact bytes.
+
+The finding is therefore narrowed to: **the reference EventStore does not itself establish reference-to-content binding at handoff submission; a later Stage 1 host callback could establish it, but the inspected test callback does not and production callback behavior remains unknown.**
+
+The dedicated proposal `proposals/SEIP-ARTIFACT-VERIFY-001.md` records source locations, trust-boundary options and proposed acceptance tests. No implementation or tests were run.
