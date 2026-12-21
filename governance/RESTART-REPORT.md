@@ -23,6 +23,10 @@
 5. Created a snapshot manifest with SHA-256 values, Git blob hashes, file sizes, modes, and snapshot tree SHA `861d08b86753c7c5d3d4bb4d9b4e88e4da8bf3da`.
 6. Added a preflight runner and GitHub Actions workflow. The runner verifies the checked-in manifest/event envelope and exercises the canonical validator's fail-closed identity path.
 
+## Additional design work
+
+Created `proposals/SEIP-TRUSTED-GATE-CONTEXT-001.md`, a design-only proposal for an independently authenticated identity/task/role/snapshot context provider. It explicitly rejects self-asserted identity strings and does not claim that a suitable provider currently exists. No implementation or tests were performed for this proposal.
+
 ## Validation result
 
 - GitHub Actions run [50850133656](https://github.com/eagleofthunderbolt-del/SEI-perposal/actions/runs/50850133656): **SUCCESS**.
