@@ -462,3 +462,152 @@ The design must be adapted to the actual host. It must not invent a provider or 
 The top five host-boundary findings now have explicit proposed invariants and test cases. The contract is more precise but **still not implementation-ready**: actual provider choices, revocation guarantees, trust boundaries, policy decisions and deployment topology are not established.
 
 The next review should verify that these invariants can be implemented by the identified host without hidden trust assumptions. No implementation or tests are authorized by this proposal.
+
+
+## 17. Secondary host-boundary controls — HBC-F06 through HBC-F10
+
+This section addresses the remaining medium-priority findings from the adversarial review. These controls are also proposed and depend on Owner decisions about the threat model, administration and retention.
+
+### 17.1 Audit integrity and tamper evidence (HBC-F06)
+
+First define the audit threat model. “Append-only” at the application API is not tamper evidence against a database administrator, host administrator or compromised service account with direct storage access.
+
+Minimum baseline:
+- Audit records are written transactionally with the state transition they describe.
+- Application identities cannot update or delete prior audit records through ordinary APIs.
+- Audit read and export permissions are separate from agent workflow permissions.
+- Corrections are appended as new events referencing the superseded record; prior entries are not silently rewritten.
+- Audit timestamps include a trusted time source and monotonic sequence/version within the aggregate.
+
+If privileged-operator tampering is in scope, add independent tamper evidence:
+- canonical, versioned audit-event serialization;
+- hash chaining or Merkle batching with explicit domain separation;
+- signed checkpoints exported to a separately administered append-only destination;
+- signing keys held outside the EventStore host and unavailable to the database administrator;
+- checkpoint sequence, covered event range, prior checkpoint hash, key ID and timestamp;
+- independent verification tooling and documented key-rotation/recovery procedure.
+
+Hash chaining inside the same database alone does not protect against an attacker who can rewrite the entire database and recompute the chain. The external checkpoint destination and signing-key separation are what provide an independent trust anchor.
+
+If privileged-operator tampering is explicitly out of scope, the assurance statement must say so. Do not call the log tamper-proof.
+
+### 17.2 Break-glass and administrative access (HBC-F07)
+
+Administrative access must be explicit, bounded and distinguishable from agent identity.
+
+Required controls:
+- Enumerate administrative actions and their minimum privilege.
+- Require strong independent authentication and a separate administrative principal.
+- Use just-in-time, time-bounded elevation with automatic expiry.
+- Require a reason and incident/ticket reference for each elevation.
+- Require dual authorization for destructive or confidentiality-impacting actions where operationally feasible.
+- Record grant, use, denied use, expiry and revocation as protected audit events.
+- Prohibit silent impersonation of an Implementer, Reviewer or other agent.
+- If emergency impersonation is ever adopted, it must be visibly marked as delegated/break-glass activity and preserve both administrator and represented-principal attribution.
+- Review break-glass sessions after the incident and revoke temporary credentials.
+
+Emergency recovery must not create an unlogged bypass around workflow state or audit requirements. Where a system outage prevents normal audit writes, record a signed local emergency journal and reconcile it into the authoritative audit stream before normal operation resumes.
+
+### 17.3 Migration and policy rollback (HBC-F08)
+
+Database schema version and workflow-policy version are distinct version axes.
+
+Migration requirements:
+- Each migration has an immutable identifier, checksum, precondition and postcondition.
+- Migration execution is serialized by one authoritative migration lock.
+- A migration is restart-safe or has a documented compensating recovery procedure.
+- Backups and restore points are taken according to the adopted recovery objective before destructive migrations.
+- Migration state is recorded independently enough to detect partial application.
+- Migrations must preserve open/partially submitted/released round identities, accepted submissions, idempotency records, audit references and outbox sequence.
+- A migration must not silently convert an unknown state into a default state.
+- Rollback is a new forward migration or controlled restore, not an unreviewed mutation of historical rows.
+
+Policy rollback creates a new immutable policy artifact/version that may restore prior behavior. It does not rewrite the policy version pinned to an existing Candidate round or prior review. The workflow must explicitly decide whether open rounds continue under their pinned policy or are superseded; released records remain historically bound to their original policy.
+
+Outbox replay after migration/restore must be idempotent and preserve immutable event IDs. A migration must not dispatch duplicate logical notifications or lose undelivered outbox records.
+
+### 17.4 Object enumeration and uniform authorization (HBC-F09)
+
+Object-level authorization applies consistently to:
+- direct object reads;
+- list and search endpoints;
+- pagination cursors;
+- bulk operations;
+- exports and downloads;
+- event history;
+- count/summary endpoints;
+- existence checks and error responses.
+
+Where object existence is sensitive, unauthorized and nonexistent object references must have the same externally observable status, response shape and materially similar timing behavior. Internally, protected logs may retain distinct reason codes.
+
+Pagination cursors must be opaque, integrity-protected and bound to the authenticated principal, task, query, projection-policy version and expiry. A cursor from one principal or authorization version cannot be replayed by another. Bulk operations must authorize each object, and the response must not reveal which unauthorized IDs exist.
+
+Rate limiting and anomaly detection should cover sequential ID probing, broad search patterns and repeated denied exports without logging protected payloads.
+
+### 17.5 Trusted time and expiry (HBC-F10)
+
+The deployment must identify its trusted time source and maximum tolerated clock skew.
+
+Requirements:
+- Use UTC timestamps for interoperable audit fields and a monotonic clock for in-process elapsed-time decisions.
+- Define capability/retrieval-grant validity as a half-open interval, for example `issued_at <= now < expires_at`.
+- Reject tokens with expiry before issue time, implausible lifetime, unknown issuer/key, or timestamps outside the allowed skew window.
+- Define maximum clock skew and synchronization health thresholds.
+- If wall-clock integrity or synchronization health is unavailable, fail closed for capability issuance and sensitive operations that depend on expiry.
+- Never extend an expired capability because a client clock disagrees.
+- Use monotonic assignment/policy versions for revocation and supersession; timestamps alone are not ordering authority.
+- Record both event time and server acceptance time where useful, without treating client-supplied time as authoritative.
+
+### 17.6 Additional acceptance tests
+
+Add the following to the existing HB-01 through HB-50 matrix:
+
+- **HB-51:** ordinary service identity cannot update or delete prior audit records.
+- **HB-52:** alteration of an exported audit batch is detected by independent checkpoint verification, if tamper evidence is in scope.
+- **HB-53:** full-database rewrite without a matching external signed checkpoint is detected, if tamper evidence is in scope.
+- **HB-54:** audit signing-key rotation preserves verification of historical checkpoints.
+- **HB-55:** break-glass elevation expires automatically and cannot be reused.
+- **HB-56:** emergency administrative action preserves administrator identity and cannot silently impersonate an agent.
+- **HB-57:** destructive break-glass action requires the adopted dual-approval rule.
+- **HB-58:** crash during migration resumes or recovers without losing/duplicating accepted submissions, audit or outbox records.
+- **HB-59:** migration rejects unknown or inconsistent round states rather than defaulting them.
+- **HB-60:** policy rollback creates a new immutable version and does not rewrite prior round references.
+- **HB-61:** pagination cursor replay by another principal or after assignment-version change is rejected.
+- **HB-62:** bulk/export/search endpoints enforce object-level authorization for every returned object.
+- **HB-63:** unauthorized and nonexistent object IDs follow the same adopted external response behavior.
+- **HB-64:** capability and retrieval-grant expiry boundaries follow the documented half-open interval.
+- **HB-65:** clock skew beyond threshold blocks sensitive operations and capability issuance.
+- **HB-66:** clock rollback does not resurrect expired grants or reorder authorization versions.
+- **HB-67:** outbox replay after restore/migration is idempotent and does not duplicate logical side effects.
+
+These tests remain proposed and unexecuted.
+
+## 18. Consolidated readiness gate
+
+The host contract should not be declared implementation-ready until all of the following evidence exists:
+
+1. Named actual host/runtime owner and deployment architecture.
+2. Named trusted identity issuer and authoritative task/role source.
+3. Demonstrated complete mediation and no raw-store/database bypass from agent runtimes.
+4. Defined authorization linearization and accepted revocation bound.
+5. Capability schema, issuer, key lifecycle, replay and delegation semantics.
+6. Service-to-service workload identity and delegated-caller enforcement.
+7. Immutable artifact resolver with verified retrieval binding.
+8. Owner-adopted Candidate visibility, pair, cancellation and stage-access policies.
+9. Cache freshness and invalidation guarantees.
+10. Audit threat model, retention, integrity and break-glass procedures.
+11. Migration, restore and policy rollback semantics.
+12. Trusted time and expiry assumptions.
+13. Supported database topology and concurrency guarantees.
+14. Passing persistence, domain, host integration and deployment test suites, reported separately.
+15. Independent review by an actually authenticated reviewer, not a self-attributed second role in the same account.
+
+A missing provider or unknown deployment is a blocker, not a field to fill with an assumed implementation.
+
+## 19. Final revised disposition
+
+The contract now records proposed controls for all ten findings in `ORVILLE-HOST-BOUNDARY-CHALLENGE-001.md` and expands the acceptance matrix to HB-01 through HB-67.
+
+This remains a design artifact only. The acceptance matrix has not been executed. No host provider, identity issuer, artifact resolver or deployment boundary has been verified. No policy option has been adopted by the Owner. No Memory Gate pass or independent reviewer authentication exists.
+
+**Status: proposed, not adopted, not implementation-ready, not tested.** Canonical SEI and adjacent repositories remain unchanged.
