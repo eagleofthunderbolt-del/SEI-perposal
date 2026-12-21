@@ -472,3 +472,16 @@
 - Added 22 proposed conformance cases. No tests executed.
 - No extension code, tests, builds, installation, browser/device interactions, permission changes, notifications, sends, or external messages. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
 - Technical Memory Gate remains BLOCKED for gated engineering.
+
+
+## Desktop Chrome document-binding and DOM trust-boundary audit — 2026-12-22
+
+- Created `reviews/ORVILLE-DESKTOP-CHROME-DOCUMENT-BINDING-AND-DOM-TRUST-AUDIT-001.md`, commit `25344468b789bd319ef6a1689898b5b8f199b24f`.
+- Audited official Chrome Tabs, Runtime MessageSender, WebNavigation, content-script and extension security documentation alongside the existing DMSC and WEB-001 assessment.
+- Browser-managed tabId, frameId, documentId, sender origin and navigation lifecycle provide a strong candidate for desktop tab/document binding. They do not prove message semantics or content completeness.
+- Chrome security guidance warns that hostile pages can manipulate DOM relied on by content scripts, and content scripts execute in the same renderer process as the page. Isolated-world JavaScript separation does not make the DOM immutable or server-authenticated.
+- Proposed a service-worker-owned context tuple, browser-supplied sender metadata validation, navigation invalidation, short-lived request correlation and same-document effect revalidation.
+- Added 16 proposed WEB-BIND conformance cases covering tab/frame/document mismatch, navigation races, sender metadata, DOM decoys, hidden/collapsed content, service-worker restart and stale effects.
+- Qualification remains NOT ESTABLISHED: no ChatGPT DOM selectors or complete-message extraction were tested; no extension code, installation, browser interaction, or live app action occurred.
+- Recommendation: before implementation, require an explicit desktop target decision, controlled ordinary/adversarial DOM corpus, versioned message-boundary specification, and provider evidence for complete snapshot capture. Do not treat desktop Chrome as a substitute for Chrome Android.
+- Technical Memory Gate remains BLOCKED for gated engineering. This was proposal/review work only; no tests/builds/deployments or outbound messages. Only SEI-perposal modified.
