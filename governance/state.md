@@ -280,3 +280,12 @@
 - Contract requires Reviewer verification of exact immutable artifact identity. Production host verification remains unknown; this is a reference-store assurance gap, not a confirmed deployed exploit.
 - Audit proposes 12 negative/conformance tests and a host-facing ArtifactResolver/ArtifactAttestor contract. No tests or implementation performed.
 - Memory Gate remains blocked for gated engineering. No canonical SEI, Shouter, Odin, Hooker or Notion writes; no external comments/messages, task promotion, merge or deployment.
+
+
+## Artifact attestation TOCTOU threat model — 2026-12-22
+
+- Created `reviews/ORVILLE-ARTIFACT-ATTESTATION-TOCTOU-THREAT-MODEL-001.md`, commit `d26da31b089d293a33fa12f785badb7b5afdef45`.
+- Extends F-ART-01 with six substitution/rebinding paths: mutable-ref movement, verify-then-fetch, packet/artifact mismatch, test/review mismatch, stale Handoff rebinding, and cache acceptance inheritance.
+- Defines required host-issued attestation fields, explicit digest domains, immutable review lineage, conditional state transitions and 16 proposed conformance tests.
+- Important limit: digest equality is not proof of origin, authorization, completeness, correctness or reviewer independence. External resolver/host trust and enforcement remain unidentified.
+- No implementation, tests, builds or live integrations. Memory Gate remains blocked. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
