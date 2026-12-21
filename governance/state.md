@@ -566,3 +566,12 @@
 - Separated structural JSON Schema validation from referential validation; schema PASS alone must not imply whole-pack validity.
 - Proposed stage-specific reason vocabularies and a 43-row migration ledger. Tokens remain proposals, not adopted policy.
 - No schema revision, fixture migration/generation, validator, tests, builds, provider/browser/device access, or effect operation performed. Memory Gate remains BLOCKED for gated engineering. Canonical SEI and adjacent repositories remain untouched.
+
+
+## DMSC v1.0-to-v1.1 43-case migration ledger — 2026-12-22
+
+- Added `reviews/ORVILLE-DMSC-V1-0-TO-V1-1-43-CASE-MIGRATION-LEDGER-001.md`, commit 2caa93c7f299d3c95ed27b005371bc59f5ab6317.
+- Reviewed the immutable v1.0.0 fixture pack (blob `b45d121a17663b333828f09e809f3877f5626f53`) and controlled corpus protocol (blob `241388c52dfa3c1840826dc5a78cb453b27a6b44`).
+- Ledger accounts for all 43 IDs individually. It identifies semantic conflation in SYN-031/032, contradictory parser status in SYN-033, unclear capture-vs-effect freshness in SYN-020, and missing accepted snapshot/parser prerequisites in ADV-008.
+- Found that a strict normalized stage graph may require more than 43 target records; one-to-one END_TO_END mapping is an alternative. Owner/design decision required before generation.
+- No v1.1 pack generation, schema validation, validator, tests, builds, provider/browser/device access, or effect operation. Memory Gate remains BLOCKED for gated engineering. Canonical SEI remains untouched.
