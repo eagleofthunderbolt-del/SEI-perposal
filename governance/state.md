@@ -443,3 +443,18 @@
 - Proposal is design-only, not adopted; no code, tests, builds, app/device interactions, permission changes, notifications, sends, or external messages.
 - Procedural context check remains PASS_WITH_LIMITATIONS for proposal-only work; technical Memory Gate remains BLOCKED for gated engineering.
 - Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion remain untouched.
+
+
+## Android Accessibility provider capability assessment — 2026-12-22
+
+- Created `reviews/ORVILLE-ANDROID-ACCESSIBILITY-PROVIDER-CAPABILITY-ASSESSMENT-001.md`, commit `05476d6bcec16beceae4842c11a9062c216f2cf7`.
+- Reviewed official Android AccessibilityService, AccessibilityEvent, and service-guide documentation alongside exact Shouter PR #37/#40/#43 source findings.
+- Android APIs expose useful event/package/window/source-node/window-tree/focus primitives, but generic API documentation does not guarantee a complete semantic message snapshot. Android explicitly warns node data may be outdated, services may miss hierarchy changes when subscribed to subsets of event types, and event source can be null when originating window is no longer active.
+- Event window ID is stronger than package-only checks but does not identify a semantic message or browser tab/document; embedded SurfaceView events may report the embedding window ID.
+- Native ChatGPT Android: plausible observation/effect adapter, but designated-message boundary and complete capture remain NOT DEMONSTRATED; NOT QUALIFIED for command-triggered effects under DMSC.
+- ChatGPT Web in Chrome: Chrome package/window metadata does not establish ChatGPT origin or tab identity; NOT QUALIFIED for command-triggered effects under DMSC.
+- Evaluated candidate acquisition strategies (event node, event text, hierarchy traversal, window enumeration, repeated reads, OCR, address-bar inspection, browser extension). None is currently demonstrated to satisfy all DMSC requirements.
+- Defined minimum evidence dossier and separate NativeChatGPTSnapshotProvider / ChatGPTWebSnapshotProvider interfaces. No implementation or tests.
+- Official sources: Android AccessibilityService API, AccessibilityEvent API, Accessibility service guide, and Views service guide; URLs are recorded in the report.
+- No code/tests/builds/emulator/device actions/live app interactions/permission changes/notifications/sends/external messages. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
+- Technical Memory Gate remains BLOCKED for gated engineering.
