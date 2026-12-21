@@ -189,3 +189,14 @@ Read-only inspection, governance documentation, source inventory, and non-execut
 - Refreshed canonical SEI Issue #7: remains open; 13 comments; latest comment remains ID `7914618787` (2026-12-21T14:05:13Z). No later visible comment or new independently authenticated Wilbur activity was observed. Existing comments under the Owner's GitHub account remain self-attributed, not proof of a separate Wilbur session.
 - Task `SEIP-RESTART-001` remains ACTIVE — GOVERNANCE PREFLIGHT; engineering execution remains gated. Proposal-only investigation and documentation may continue in SEI-perposal under the Owner's explicit repository boundary.
 - No canonical SEI, Shouter, Odin or Hooker files changed; no outbound channel message, implementation, merge, deployment or task promotion occurred.
+
+
+### Assurance Role Independence Matrix challenge — 2026-12-21
+
+- Reviewed `proposals/SEI-ENG-ASSURANCE-ROLE-INDEPENDENCE-AUTHORITY-COMPATIBILITY-001.md` on SEI-perposal `main`, source commit `ef0c6b108a9c97ac23f963787938eed26dd295b5`, blob SHA `550825cb4daad2dda7e458c17668635de7d7e5dd`.
+- Recorded `reviews/ORVILLE-ROLE-INDEPENDENCE-MATRIX-CHALLENGE-001.md` in the restart branch.
+- Six findings: (1) incomplete 19-role pair matrix has no explicit default for unlisted pairs; (2) distinct accountable principal is not defined against shared human/operator; (3) pairwise rules do not catch multi-role circular dependency; (4) conditional compatibility lacks a bounded mitigation and residual-risk acceptance contract; (5) role assignment needs exact task/object/revision/action/policy/time binding; (6) independence-vector aggregation needs claim-profile-specific mandatory dimensions.
+- Positive assessment: the proposal correctly separates identity, attribution, authority, competence, independence, integrity and correctness; uses a vector rather than score; and avoids claiming current Orville/Wilbur identity separation.
+- Static document review only; no tests or implementation. This is Orville's challenge, not an independently authenticated Wilbur review or Owner decision.
+- Reconfirmed from main-branch Task Snapshot 30 that active jointly qualified engineering Task is NOT ESTABLISHED; DSA Candidate only; baseline assembled but not frozen; operational entry blocked; Phase 2 paused; Memory Gate C6 Owner decision unresolved. This does not invalidate local task `SEIP-RESTART-001` for governance preflight/proposal work; it prevents treating that local task as engineering authorization.
+- Canonical SEI and adjacent repositories remain unchanged.
