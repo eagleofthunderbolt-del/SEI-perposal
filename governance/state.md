@@ -319,3 +319,17 @@
 - Priority order: identify host/identity/Gate, provider, issuer and enforcement points before implementing digest/manifest and downstream review controls.
 - Evidence caveat remains: source findings are from unmerged canonical SEI PR #4 exact head `3fef0d93d0438209a50f014eb65cf5cddd349c1c`, not deployed production behavior.
 - No implementation, tests, builds, migrations, live integrations or external messages. Memory Gate remains blocked. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
+
+
+## SEI runtime reality and enforcement architecture audit — 2026-12-22
+
+- Created `reviews/ORVILLE-SEI-RUNTIME-REALITY-AND-ENFORCEMENT-ARCHITECTURE-AUDIT-001.md`, commit `cd7a494565154ff37441913e7667ce02dcdae6f0`.
+- Read-only inspected canonical SEI main at `e8d858dba2fa399dd68f009e06d682d034995aa0`; its tracked tree contains only repository-transfer and Owner-facing Shouter protocol documentation, not the historical HEI EventStore/Memory Gate implementation.
+- Inspected HEI MVP, technical-foundation, operational-smoke, workflow-identity, integration and evidence branches at their exact recorded heads.
+- Owner-confirmed identity record on the unmerged PR #5 branch describes SEI as a workflow, not software/runtime/repository; the GitHub repository is supporting workspace and HEI code is experimental/reference.
+- Reference Memory Gate is local validator/CLI/CI; actual AI response/action entry points and blocking gateway are not present in inspected repository evidence.
+- EventStore relies on injected identity/policy/Stage 1/Stage 2 callbacks; smoke test supplies fake in-process credentials and SQLite temp database. SQLite is documented single-host only.
+- Successful CI runs #49585468810, #49585640007 and #49607494915 validate branch-local tests/fixtures only, not live application enforcement. Workflow-identity branch head `a8389bd5270b3be5ebd6ef3b68c534a2a2612f5e` has failed runs #50527316889 and #50526951569; step-level failure cause unavailable.
+- External/private deployments not represented in connected repository evidence remain UNKNOWN. No claim that none exist.
+- Recommendation: stop expanding abstract ArtifactResolver/Attestor designs until an actual host/runtime, trusted identity/task provider and protected-action enforcement point are identified.
+- No canonical SEI writes, tests, builds, deployments, device actions, live app interactions or external messages. Only SEI-perposal modified; Memory Gate remains blocked for gated engineering.
