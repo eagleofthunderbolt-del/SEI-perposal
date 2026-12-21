@@ -268,7 +268,7 @@ The following Notion records were retrieved for this synthesis. Their statuses a
 6. [SEI Knowledge Library — Initial Capability Architecture v0.1](https://app.notion.com/p/43956164cab481859d80c988aeb70718) — Books, embedded Skills, provenance, evaluation, and lifecycle.
 7. [HEI Track A — Knowledge and Architecture Consolidation v0.1](https://app.notion.com/p/43956164cab4817da9d7e855d84d9656) — consolidated working design; not approved policy or runtime implementation.
 8. [Creativity, Brainstorming and Collaborative Ideation — Book Draft v0.2](https://app.notion.com/p/43956164cab481158d93f8cfcf3139bc) — unfinalized capability candidate.
-9. [Creativity Research Evidence Map](https://app.notion.com/p/43956164cab4811e99bfc829f4e3) — research update; evidence remains partial.
+9. [Creativity Research Evidence Map](https://app.notion.com/p/43956164cab4811e99bfc829f8eef4e3) — research update; evidence remains partial.
 10. [SEI Diagnostic Self-Assurance v0.1 — Independent Candidate Challenge](https://app.notion.com/p/43a56164cab481a99fb7e3b8771a5e8f) — diagnostic self-assurance task candidate.
 11. [HEI-PILOT-002 — Pilot Task Candidate](https://app.notion.com/p/43756164cab481a0af58c7f2d1711c6b) — real two-agent operational engineering pilot candidate.
 12. [Game Development Research for the SEI Platformer Pilot](https://app.notion.com/p/43a56164cab481a09096d1a9ebbe5388) — proposed small game-development experiment.
