@@ -34,6 +34,46 @@ def main() -> int:
             snapshot_id="sei-pr4-3fef0d93d043-required-memory-v1",
         )
 
+        # Verify the checked-in manifest and event envelope against this exact
+        # source snapshot. The checked-in event deliberately has no identity.
+        persisted_manifest = json.loads(
+            (SNAPSHOT_SOURCE / "manifest.json").read_text(encoding="utf-8")
+        )
+        for field in ("manifest_version", "snapshot_id", "commit_sha", "tree_sha", "files"):
+            if persisted_manifest.get(field) != manifest.get(field):
+                raise RuntimeError(f"checked-in snapshot manifest mismatch: {field}")
+        persisted_event_path = (
+            ROOT / "governance" / "memory_gate" / "events" /
+            "SEIP-RESTART-001-PREFLIGHT.json"
+        )
+        persisted_event = json.loads(persisted_event_path.read_text(encoding="utf-8"))
+        if persisted_event.get("authenticated_agent_id") is not None:
+            raise RuntimeError("preflight event must not invent an authenticated agent identity")
+        if persisted_event.get("task_id") != TASK_ID or persisted_event.get("role") != ROLE:
+            raise RuntimeError("checked-in event task/role differs from the local task record")
+        if persisted_event.get("snapshot_id") != manifest["snapshot_id"]:
+            raise RuntimeError("checked-in event is bound to a different source snapshot")
+        if persisted_event.get("sources") != {
+            key: {
+                "path": f"{key}.md",
+                "sha256": next(item["sha256"] for item in manifest["files"] if item["path"] == f"{key}.md"),
+                "quote": quote,
+            }
+            for key, quote in {
+                "decisions": (
+                    "Relevant persistent memory and prior decisions must be checked "
+                    "before responding or acting on HEI engineering work."
+                ),
+                "state": (
+                    "No formal HEI Task ID has been created for this branch-reconciliation activity."
+                ),
+                "failed": (
+                    "MEMORY_GATE: BLOCKED: state: source snapshot hash mismatch; memory is stale"
+                ),
+            }.items()
+        }:
+            raise RuntimeError("checked-in event source hashes or exact quotations do not match")
+
         source_quotes = {
             "decisions": (
                 "Relevant persistent memory and prior decisions must be checked "
@@ -82,6 +122,7 @@ def main() -> int:
             "preflight": "BLOCKED_AS_EXPECTED" if result.status != "VALID" else "UNEXPECTED_VALID",
             "validator": result.as_dict(),
             "trusted_identity_source": "UNAVAILABLE",
+            "checked_in_manifest_and_event_verified": True,
             "task_id_source": "Owner-authorized SEI-perposal task record",
             "role_source": "Local task-role assignment; not independently authenticated by a trusted workflow service",
             "canonical_source_commit": CANONICAL_COMMIT,
