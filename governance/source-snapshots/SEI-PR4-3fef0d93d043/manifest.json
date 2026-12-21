@@ -1,0 +1,30 @@
+{
+  "manifest_version": "2.0",
+  "snapshot_id": "sei-pr4-3fef0d93d043-required-memory-v1",
+  "commit_sha": "3fef0d93d0438209a50f014eb65cf5cddd349c1c",
+  "tree_sha": "861d08b86753c7c5d3d4bb4d9b4e88e4da8bf3da",
+  "generated_at": "2026-12-21T16:46:08.4464425Z",
+  "files": [
+    {
+      "path": "decisions.md",
+      "sha256": "5acce46a789a6ef105e9aa0d71f7634af1621220ed67566079809c3790c2db98",
+      "git_blob_sha": "2587f8c7680902ab4be7ab290fb846e97bdcb20b",
+      "size": 4031,
+      "mode": "100644"
+    },
+    {
+      "path": "failed.md",
+      "sha256": "604322d2aea449db0d21d32d97a3193c86e792166aa00423aa55170a85bbe5a9",
+      "git_blob_sha": "7c78a816475700f22d0dfdd5c45787158e281823",
+      "size": 7754,
+      "mode": "100644"
+    },
+    {
+      "path": "state.md",
+      "sha256": "89ffece1adc9ccae07d53cf959e7335b09a952d2c8ef3752b7222f57f46b51db",
+      "git_blob_sha": "782d11784687b9be6ce86a9541d02c050b193abe",
+      "size": 6722,
+      "mode": "100644"
+    }
+  ]
+}
