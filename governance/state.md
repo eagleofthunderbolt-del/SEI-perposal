@@ -258,3 +258,14 @@
 - Memory Gate remains BLOCKED. No identity/provider was invented; no Gate pass claimed.
 - Recommendation: stop duplicating generic provider-design documents until an actual provider/host candidate is supplied. Continue only bounded governance work pending operational evidence.
 - No tests/builds/platform actions or external messages. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
+
+
+## Candidate pair reconfiguration race assessment — 2026-12-22
+
+- Created `reviews/ORVILLE-CANDIDATE-PAIR-RECONFIGURATION-RACE-ASSESSMENT-001.md`, commit `8bb8688000729fb304b5aa4b6b5f962a2429a723`.
+- Assessment formalizes a versioned pair-epoch invariant and proposes serialization of pair reconfiguration and second-assessment submission under one transactional authority.
+- Key boundary: local SQLite transaction is sufficient only if pair configuration, round state and assessment records share that transactional authority. External pair configuration requires a trusted conditional-write/lease or transaction-coordination design; a pre-transaction read is racy.
+- Proposed negative tests cover both commit orders, concurrent submissions, ABA pair changes, idempotency, counterpart reads, priority rounds and stale cache.
+- Owner policy remains unresolved for access to already released historical rounds after pair replacement. Recommendation: always supersede unreleased rounds; require explicit Owner decision for historical visibility/revocation.
+- Evidence caveat: issue #7 comments are under the connected Owner account and do not establish independent Wilbur authentication or bilateral agreement. Canonical PR #4 source is an unmerged draft snapshot, not deployed production evidence.
+- No implementation or tests performed; no task promotion, role assignment, external comment, merge or deployment. Memory Gate remains blocked. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
