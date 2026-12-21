@@ -130,3 +130,13 @@ Read-only inspection, governance documentation, source inventory, and non-execut
 - Historical design names `eagleofthunderbolt-del/HEI` as implementation repository with divergent PR #1/#2 snapshots. That repo is absent from the current eight-repository inventory; current private `SEI` is not proven to be a rename/equivalent. No equivalence or migration is inferred.
 - C6 Owner Decision Package remains NO OPTION SELECTED / BLOCKED; no Task promotion, task roles or R2 authorization. This does not cancel the user's explicit permission to create proposals/docs in SEI-perposal, but formal gated engineering remains blocked.
 - All retrieved Notion pages report verification state `unverified`; documentary evidence only, not authenticated deployment telemetry. No Notion writes, tests, implementation, outbound messages or canonical/adjacent repo writes occurred.
+
+
+## HEI-to-SEI repository provenance reconciliation — 2026-12-21
+
+- Created `governance/updates/2026-12-21-hei-to-sei-repository-provenance.md` after read-only inspection of current `eagleofthunderbolt-del/SEI` repository metadata, commit history, PR #5 and PR lineage #1–#6.
+- Corrects the previous inference that historical HEI might be a separate missing repository. Current `SEI` repository ID `1498025742` contains initial commit `368daa235fbd997ce9c68482fbfc3f48cf478c46`, “Initialize dedicated HEI repository,” whose README explicitly calls it the dedicated HEI home. Open draft PR #5 explicitly documents current SEI/former HEI naming and preservation of historical decisions, branches, commits and `hei_core` namespace.
+- PR #5 is OPEN/DRAFT/UNMERGED, so its diff is proposed state, not adopted main state. PR #5 base is PR #4 candidate head `3fef0d93d0438209a50f014eb65cf5cddd349c1c`; head is `a8389bd5270b3be5ebd6ef3b68c534a2a2612f5e`.
+- PR #1/#2 describe snapshot transfers from Shouter that do not preserve Git history; PR #3 says actual host/runtime integration remains absent; PR #4 remains draft; PR #6 knowledge migration remains draft and incomplete. This is repository continuity, not production runtime evidence.
+- Corrected earlier statement: HEI's literal repository name is absent from current inventory, but its implementation lineage is strongly continued by current SEI repository. Do not keep treating HEI as a separate missing repo without contrary evidence.
+- Two-application runtime integration points, authenticated agent identity, task/role authority, host gateway, artifact resolver and deployment remain unidentified. C6/Gate remains blocked. Canonical SEI was read-only; no tests, implementation, external messages or adjacent-repo writes.
