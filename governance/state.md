@@ -151,3 +151,11 @@
 - Durable Android state, process-death recovery, live Chrome/Android observers, notification delivery, composer insertion, background/split-screen and end-to-end app acceptance remain unestablished.
 - Created `reviews/ORVILLE-SHOUTER-REUSABLE-CORE-AND-QUALIFICATION-BOUNDARY-001.md`, commit `8662355572d4a6e7e176612deae3a07c0f163f8f`.
 - Read-only review only. No Shouter/Odin/canonical SEI writes, tests, builds, device/platform actions or outbound comments. No new Memory Gate pass or independent Wilbur review.
+
+
+### Shouter T-002 no-ledger scope correction — 2026-12-21
+
+- Deeper inspection of the append-only T-002 task record found the explicit 2026-12-16 Owner correction that Shouter does not require a retained response/identity ledger, tombstones, ledger migrations, ledger-based deduplication, 10,000-entry retention, 256-active-request ceiling or equivalent queue limit. Historical task prose/vector references are superseded to that extent.
+- Do not interpret the original “local durable state layer” objective as authorization to revive the rejected general response ledger. Distinguish product preference/state persistence from a response/event ledger.
+- TC-010's Master/Auto Follow persistence and process-death obligations remain a separate qualification candidate, not promoted/assigned/started.
+- Appended a scope correction to `reviews/ORVILLE-SHOUTER-REUSABLE-CORE-AND-QUALIFICATION-BOUNDARY-001.md`; latest report content SHA `45189e18679e69f30a46f7d15f5f91784081a806`, commit `a3186bf43bef81aca0e856faa95bd9382ff9d34b`.
