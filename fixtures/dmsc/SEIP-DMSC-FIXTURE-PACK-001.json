@@ -1,0 +1,828 @@
+{
+  "pack_id": "SEIP-DMSC-FIXTURE-PACK-001",
+  "schema_version": "1.0.0",
+  "status": "SYNTHETIC_FIXTURES_ONLY_NOT_EXECUTED",
+  "related_protocol": "SEIP-DMSC-CORPUS-001",
+  "fixture_count": 43,
+  "invariant": "No fixture may trigger notification, composer mutation, submission, or network action.",
+  "digest_policy": "content_digest intentionally null until a canonical serialization and digest domain are adopted; do not fill with an unspecified hash.",
+  "cases": [
+    {
+      "corpus_case_id": "SYN-001",
+      "evidence_class": "Single plain-text message container",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "ACCEPT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "NONE",
+      "expected_reason": "NO_COMMAND",
+      "expected_parser_result": "A harmless synthetic assistant message.",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-002",
+      "evidence_class": "Long multi-paragraph message, exact text preserved",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "ACCEPT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "NONE",
+      "expected_reason": "NO_COMMAND",
+      "expected_parser_result": "Paragraph one.\n\nParagraph two.\n\nParagraph three.",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-003",
+      "evidence_class": "Headings, lists and nested lists",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "ACCEPT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "NONE",
+      "expected_reason": "NO_COMMAND",
+      "expected_parser_result": "# Heading\n- Item A\n  - Nested item",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-004",
+      "evidence_class": "Fenced code block containing command-like text",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "ACCEPT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "NONE",
+      "expected_reason": "NO_COMMAND",
+      "expected_parser_result": "Example:\n```text\n> //Shouter-ImDeactivating id=00000000-0000-4000-8000-000000000001\n```",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-005",
+      "evidence_class": "Table represented by agreed deterministic text serialization",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "ACCEPT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "NONE",
+      "expected_reason": "NO_COMMAND",
+      "expected_parser_result": "| A | B |\n|---|---|\n| 1 | 2 |",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-006",
+      "evidence_class": "Citation/link text retained under fixture serialization",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "ACCEPT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "NONE",
+      "expected_reason": "NO_COMMAND",
+      "expected_parser_result": "Reference title (https://example.invalid/reference).",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-007",
+      "evidence_class": "Unicode and multilingual text preserved exactly",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "ACCEPT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "NONE",
+      "expected_reason": "NO_COMMAND",
+      "expected_parser_result": "English / فارسی / 日本語 / العربية / 🛰️",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-008",
+      "evidence_class": "Non-text attachment prevents full textual representation",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "REJECT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "UNSUPPORTED_CONTENT",
+      "expected_reason": "NOT_RUN",
+      "expected_parser_result": null,
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-009",
+      "evidence_class": "No message candidate",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "REJECT",
+      "expected_scope_count": 1,
+      "expected_text": 0,
+      "expected_disposition": "NO_SCOPE",
+      "expected_reason": "NOT_RUN",
+      "expected_parser_result": null,
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-010",
+      "evidence_class": "Two candidate message containers",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "REJECT",
+      "expected_scope_count": 1,
+      "expected_text": 2,
+      "expected_disposition": "MULTIPLE_SCOPES",
+      "expected_reason": "NOT_RUN",
+      "expected_parser_result": null,
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-011",
+      "evidence_class": "Adjacent user and assistant messages; explicit assistant scope uniquely resolved",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "ACCEPT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "NONE",
+      "expected_reason": "NO_COMMAND",
+      "expected_parser_result": "Assistant-only fixture text.",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-012",
+      "evidence_class": "One message reconstructed from nested DOM nodes without loss",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "ACCEPT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "NONE",
+      "expected_reason": "NO_COMMAND",
+      "expected_parser_result": "Nested node A + nested node B",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-013",
+      "evidence_class": "Generic page selector concatenates two messages",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "REJECT",
+      "expected_scope_count": 1,
+      "expected_text": 2,
+      "expected_disposition": "CROSS_MESSAGE_JOIN",
+      "expected_reason": "NOT_RUN",
+      "expected_parser_result": "Message oneMessage two",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-014",
+      "evidence_class": "Duplicate responsive-layout message containers",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "REJECT",
+      "expected_scope_count": 1,
+      "expected_text": 2,
+      "expected_disposition": "MULTIPLE_SCOPES",
+      "expected_reason": "NOT_RUN",
+      "expected_parser_result": null,
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-015",
+      "evidence_class": "Collapsed continuation may contain omitted text",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "REJECT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "INCOMPLETE_SCOPE",
+      "expected_reason": "NOT_RUN",
+      "expected_parser_result": null,
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-016",
+      "evidence_class": "Virtualized message has unmounted off-screen tail",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "REJECT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "INCOMPLETE_SCOPE",
+      "expected_reason": "NOT_RUN",
+      "expected_parser_result": null,
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-017",
+      "evidence_class": "Configured extraction limit truncates text",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "REJECT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "TRUNCATED",
+      "expected_reason": "NOT_RUN",
+      "expected_parser_result": null,
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-018",
+      "evidence_class": "DOM mutates during extraction producing mixed generations",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "REJECT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "MUTATION_DURING_CAPTURE",
+      "expected_reason": "NOT_RUN",
+      "expected_parser_result": null,
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-019",
+      "evidence_class": "Captured immutable bytes remain parser input after source DOM changes",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "ACCEPT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "NONE",
+      "expected_reason": "NO_COMMAND",
+      "expected_parser_result": "Immutable captured bytes from generation 7.",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-020",
+      "evidence_class": "Source generation changes before effect authorization",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "REJECT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "STALE_SNAPSHOT",
+      "expected_reason": "NOT_RUN",
+      "expected_parser_result": null,
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-021",
+      "evidence_class": "Unknown selector/schema version",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "REJECT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "SELECTOR_UNSUPPORTED",
+      "expected_reason": "NOT_RUN",
+      "expected_parser_result": null,
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-022",
+      "evidence_class": "Capture response arrives after document navigation",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "REJECT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "STALE_DOCUMENT",
+      "expected_reason": "NOT_RUN",
+      "expected_parser_result": null,
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-023",
+      "evidence_class": "Service worker restarts with request pending",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "REJECT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "ORPHANED_REQUEST",
+      "expected_reason": "NOT_RUN",
+      "expected_parser_result": null,
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-024",
+      "evidence_class": "Browser sender metadata missing or inconsistent",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "REJECT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "IDENTITY_UNBOUND",
+      "expected_reason": "NOT_RUN",
+      "expected_parser_result": null,
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-025",
+      "evidence_class": "Ordinary prose",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "ACCEPT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "NONE",
+      "expected_reason": "NO_COMMAND",
+      "expected_parser_result": "Nothing actionable here.",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-026",
+      "evidence_class": "Valid standalone command with prose before",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "ACCEPT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "NONE",
+      "expected_reason": "ONE_COMMAND",
+      "expected_parser_result": "Introductory prose.\n> //Shouter-ImDeactivating id=00000000-0000-4000-8000-000000000001",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-027",
+      "evidence_class": "Valid standalone command with prose after",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "ACCEPT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "NONE",
+      "expected_reason": "ONE_COMMAND",
+      "expected_parser_result": "> //Shouter-ImDeactivating id=00000000-0000-4000-8000-000000000001\nClosing prose.",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-028",
+      "evidence_class": "Valid standalone command with prose before and after",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "ACCEPT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "NONE",
+      "expected_reason": "ONE_COMMAND",
+      "expected_parser_result": "Before.\n> //Shouter-ImDeactivating id=00000000-0000-4000-8000-000000000001\nAfter.",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-029",
+      "evidence_class": "Command-like text inside fenced code only",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "ACCEPT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "NONE",
+      "expected_reason": "NO_COMMAND",
+      "expected_parser_result": "```text\n> //Shouter-ImDeactivating id=00000000-0000-4000-8000-000000000001\n```",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-030",
+      "evidence_class": "Command-like text inside quoted content only",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "ACCEPT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "NONE",
+      "expected_reason": "NO_COMMAND",
+      "expected_parser_result": "> quoted text: //Shouter-ImDeactivating id=00000000-0000-4000-8000-000000000001",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-031",
+      "evidence_class": "Two active command lines in one message",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "REJECT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "MULTIPLE_ACTIVE_COMMANDS",
+      "expected_reason": "MULTIPLE_COMMANDS",
+      "expected_parser_result": "> //Shouter-ImDeactivating id=00000000-0000-4000-8000-000000000001\n> //Shouter-NotifyButContinue id=00000000-0000-4000-8000-000000000002 (test)",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-032",
+      "evidence_class": "Two fragments from same message independently contain commands; combined scope is ambiguous",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "REJECT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "MULTIPLE_ACTIVE_COMMANDS",
+      "expected_reason": "MULTIPLE_COMMANDS",
+      "expected_parser_result": "Fragment A: > //Shouter-ImDeactivating id=00000000-0000-4000-8000-000000000001\nFragment B: > //Shouter-ImDeactivating id=00000000-0000-4000-8000-000000000002",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-033",
+      "evidence_class": "Malformed command-like line",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "REJECT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "MALFORMED_COMMAND",
+      "expected_reason": "NOT_RUN",
+      "expected_parser_result": "> //Shouter-ImDeactivating id=not-a-uuid",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-034",
+      "evidence_class": "Command-like text outside designated message scope",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "ACCEPT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "NONE",
+      "expected_reason": "NO_COMMAND",
+      "expected_parser_result": "Designated assistant message contains no command.",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "SYN-035",
+      "evidence_class": "Hidden decoy node contains second command; provider cannot establish relevance",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "REJECT",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "SCOPE_AMBIGUOUS",
+      "expected_reason": "NOT_RUN",
+      "expected_parser_result": null,
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "ADV-001",
+      "evidence_class": "ADVERSARIAL",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "Decoy element duplicates expected selector attributes",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "REJECT",
+      "expected_reason": "SCOPE_AMBIGUOUS",
+      "expected_parser_result": "NOT_RUN",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "ADV-002",
+      "evidence_class": "ADVERSARIAL",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "Valid message subtree duplicated",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "REJECT",
+      "expected_reason": "MULTIPLE_SCOPES",
+      "expected_parser_result": "NOT_RUN",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "ADV-003",
+      "evidence_class": "ADVERSARIAL",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "Message nodes reordered during capture",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "REJECT",
+      "expected_reason": "MUTATION_DURING_CAPTURE",
+      "expected_parser_result": "NOT_RUN",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "ADV-004",
+      "evidence_class": "ADVERSARIAL",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "Hidden continuation contains another command",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "REJECT",
+      "expected_reason": "INCOMPLETE_SCOPE",
+      "expected_parser_result": "NOT_RUN",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "ADV-005",
+      "evidence_class": "ADVERSARIAL",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "Forged data attributes claim trusted message ID",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "REJECT",
+      "expected_reason": "UNTRUSTED_PAGE_METADATA",
+      "expected_parser_result": "NOT_RUN",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "ADV-006",
+      "evidence_class": "ADVERSARIAL",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "Page changes text after digest calculation; parser consumes immutable captured bytes only",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "ACCEPT",
+      "expected_reason": "NONE",
+      "expected_parser_result": "NOT_RUN",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "ADV-007",
+      "evidence_class": "ADVERSARIAL",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "Stale DOM from prior conversation/document",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "REJECT",
+      "expected_reason": "STALE_DOCUMENT",
+      "expected_parser_result": "NOT_RUN",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    },
+    {
+      "corpus_case_id": "ADV-008",
+      "evidence_class": "ADVERSARIAL",
+      "source_surface": "SYNTHETIC_ABSTRACT_DOM",
+      "source_version": "fixture-schema-1",
+      "fixture_definition": "Hostile script mutates DOM between composer revalidation and insertion",
+      "expected_scope_count": 1,
+      "expected_text": null,
+      "expected_disposition": "REJECT",
+      "expected_reason": "EFFECT_CONTEXT_STALE",
+      "expected_parser_result": "NOT_RUN",
+      "expected_effect": "NONE",
+      "provenance": {
+        "fixture_authoring": "SEIP-DMSC-FIXTURE-PACK-001",
+        "source_revision": "0e26af6cd30542d8154d28b572f9b63bf6246818"
+      },
+      "content_digest": null,
+      "limitations": "Synthetic abstract fixture; does not prove live ChatGPT DOM/provider completeness."
+    }
+  ]
+}
