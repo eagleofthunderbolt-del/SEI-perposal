@@ -356,3 +356,14 @@
 - Separates GPT Web and ChatGPT Android evidence requirements. Explicitly warns that browser observation, AccessibilityService, notification listeners and caller-supplied identity labels do not independently establish policy enforcement.
 - Current classifications remain: reference validator/EventStore PARTIAL; CI fixture consistency only DEMONSTRATED; GPT Web and Android enforcement NOT DEMONSTRATED; trusted runtime principal/task-role resolver UNKNOWN; external deployment UNKNOWN; Memory Gate BLOCKED for gated engineering.
 - Packet is proposal-side only and is not an outbound request. No tests/builds/deployments/device actions/live app interactions or external messages. No canonical SEI, Shouter, Odin, Hooker or Notion changes.
+
+
+## Runtime evidence provenance and verifier-independence audit — 2026-12-22
+
+- Created `reviews/ORVILLE-RUNTIME-EVIDENCE-PROVENANCE-AND-VERIFIER-INDEPENDENCE-AUDIT-001.md`, commit `e6392e8ebcdad61639650c93120714d739ed20cd`.
+- Audited the existing runtime evidence packet, branch-level identity/enforcement reconciliation, artifact-attestation TOCTOU threat model and resolver/attestor interface proposal.
+- Conclusion: the proposed provenance envelope is a schema, not an authenticated evidence system. Available evidence does not establish an end-to-end trusted producer → source/build → runner → raw result → independent verifier → enforcement chain.
+- Seven findings cover self-asserted provenance fields, source-vs-binary identity, test validity vs report authenticity, self-review/independence, shared trust domains, enforcement binding and bounded meaning of historical CI.
+- Added 15 future conformance scenarios and explicit issuer, subject, audience, assignment, build, runner, test, verifier, freshness, replay and revocation metadata requirements. These remain proposals; no signing technology or provider selected.
+- Current classifications: end-to-end provenance NOT DEMONSTRATED; CI fixture consistency DEMONSTRATED only as fixture consistency; historical CI PARTIAL; independent Wilbur identity/review NOT ESTABLISHED; GPT Web/Android enforcement NOT DEMONSTRATED; external deployment/evidence infrastructure UNKNOWN; Memory Gate BLOCKED for gated engineering.
+- No tests/builds/deployments/device actions/live app interactions/permission changes/external messages. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
