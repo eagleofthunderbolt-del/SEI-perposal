@@ -640,3 +640,13 @@
 - Defines review protocol, sampled dependency/source cases, required finding/verdict format, provenance limitations and explicit non-impersonation rules.
 - This handoff does not authenticate Wilbur, prove a reviewer session occurred, or claim a review. Orville did not invoke Little Big man.
 - Review-only documentation. No schema/validator/fixture/test/build/provider/browser/device/effect action. Memory Gate remains BLOCKED for gated engineering. Canonical SEI and adjacent repositories untouched.
+
+
+## PR #1 reviewability and CI status audit — 2026-12-22
+
+- Added `reviews/ORVILLE-PR1-REVIEWABILITY-AUDIT-001.md`, commit `7dda85f64a2e31da11baceda1329449f328f148b`; read-back blob SHA `ef8a22e65a86f9232cbf8135b5bc3c4cdb92ad7d`.
+- Audited PR #1 at head `1ba25deaec1678a048dea7b16ba41b77e14ac2b1`: OPEN/DRAFT/UNMERGED, GitHub mergeable=true, 220 commits ahead of merge base, three commits behind base, 98 changed files, 14,351 additions, zero deletions; comparison status DIVERGED.
+- Current-head workflow run `50918090224` completed SUCCESS with the named missing-identity negative-test step. This is not a Gate pass. The checked-in result JSON `50850133656.json` belongs to an older run and tested commit; audit does not misattribute it to the current run.
+- PR review timeline returned no comments/reviews at audit time. Wilbur handoff remains a request, not independent review evidence.
+- Recommendation: keep PR #1 draft/unmerged; reconcile base divergence, improve review scope, obtain exact-SHA independent review, and retain formal Gate block.
+- Read-only audit only; no tests/builds run and no canonical/adjacent repository changes.
