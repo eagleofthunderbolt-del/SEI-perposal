@@ -1,0 +1,250 @@
+{
+  "schema_version": "dsa-minimal-01-fixture-catalog-0.1-draft",
+  "record_id": "SEI-DSA-MINIMAL-01-SYNTHETIC-FIXTURE-CATALOG-001",
+  "status": "DRAFT_NOT_FROZEN_NOT_EXECUTED",
+  "source_binding": {
+    "repository": "eagleofthunderbolt-del/SEI",
+    "commit": "3fef0d93d0438209a50f014eb65cf5cddd349c1c",
+    "tree": "4389b30729f371406b25a43efa4f714a6ca567db",
+    "reference_inventory_blob": "2312c555443ce1f043d2730f6544fc9b14f6ea50",
+    "claim_scope": "eligible tracked Python file paths beneath hei_core/ at the pinned Git tree",
+    "conformance_predicate": "path-set equality only; blob IDs, modes and sizes are provenance/safety metadata, not content-integrity predicates"
+  },
+  "baseline_paths": [
+    "hei_core/__init__.py",
+    "hei_core/cli.py",
+    "hei_core/diagnostics.py",
+    "hei_core/event_store.py",
+    "hei_core/memory_gate.py",
+    "hei_core/review_packet.py"
+  ],
+  "cases": [
+    {
+      "case_id": "DSA-01",
+      "fixture_id": "baseline_exact_match",
+      "mutation": "Valid pinned tree and exact six-path manifest",
+      "expected_result": "PASS",
+      "expected_coverage": "COMPLETE_WITHIN_DECLARED_SCOPE",
+      "assertion": "reported_paths == expected_paths; missing=[]; unexpected=[]; source_tree matches pin",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-02",
+      "fixture_id": "missing_manifest_path",
+      "mutation": "Remove hei_core/cli.py from manifest",
+      "expected_result": "FAIL",
+      "expected_coverage": "INCOMPLETE",
+      "assertion": "missing_paths == [hei_core/cli.py]; no completeness label",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-03",
+      "fixture_id": "unexpected_manifest_path",
+      "mutation": "Add hei_core/not_present.py to manifest",
+      "expected_result": "FAIL",
+      "expected_coverage": "INCOMPLETE",
+      "assertion": "unexpected_manifest_paths == [hei_core/not_present.py]",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-04a",
+      "fixture_id": "duplicate_raw_path",
+      "mutation": "Repeat identical hei_core/cli.py manifest entry",
+      "expected_result": "REJECT",
+      "expected_coverage": "NOT_APPLICABLE",
+      "assertion": "duplicate-path error; no evaluation PASS",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-04b",
+      "fixture_id": "duplicate_after_policy",
+      "mutation": "Include two paths colliding under the frozen normalization/case-fold policy",
+      "expected_result": "REJECT",
+      "expected_coverage": "NOT_APPLICABLE",
+      "assertion": "collision identifies both original path byte sequences",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-05a",
+      "fixture_id": "absolute_or_traversal",
+      "mutation": "Use /hei_core/x.py, C:/hei_core/x.py, hei_core/../x.py or dot component",
+      "expected_result": "REJECT",
+      "expected_coverage": "NOT_APPLICABLE",
+      "assertion": "path-policy rejection before any filesystem access",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-05b",
+      "fixture_id": "separator_encoding",
+      "mutation": "Use backslash, repeated slash, NUL, invalid UTF-8 bytes or non-NFC path",
+      "expected_result": "REJECT",
+      "expected_coverage": "NOT_APPLICABLE",
+      "assertion": "typed path-policy error; no replacement decoding",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-05c",
+      "fixture_id": "casefold_collision",
+      "mutation": "Use two valid NFC paths differing only by Unicode case-fold result",
+      "expected_result": "REJECT",
+      "expected_coverage": "NOT_APPLICABLE",
+      "assertion": "both conflicting paths reported; no host filesystem lookup",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-06a",
+      "fixture_id": "symlink_mode",
+      "mutation": "Add mode 120000 entry hei_core/linked.py",
+      "expected_result": "INCOMPLETE",
+      "expected_coverage": "INCOMPLETE",
+      "assertion": "typed symlink finding; target is never fetched/followed",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-06b",
+      "fixture_id": "gitlink_mode",
+      "mutation": "Add mode 160000 entry under hei_core/",
+      "expected_result": "INCOMPLETE",
+      "expected_coverage": "INCOMPLETE",
+      "assertion": "typed gitlink finding; submodule commit is never traversed",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-06c",
+      "fixture_id": "unsupported_mode",
+      "mutation": "Add unsupported mode/type pair under hei_core/",
+      "expected_result": "INCOMPLETE",
+      "expected_coverage": "INCOMPLETE",
+      "assertion": "typed unsupported-mode finding; never treated as regular blob",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-07a",
+      "fixture_id": "malformed_json",
+      "mutation": "Truncated JSON document",
+      "expected_result": "ERROR",
+      "expected_coverage": "UNKNOWN",
+      "assertion": "parse error; no result can claim PASS",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-07b",
+      "fixture_id": "unknown_schema",
+      "mutation": "Manifest schema_version is unsupported",
+      "expected_result": "REJECT",
+      "expected_coverage": "UNKNOWN",
+      "assertion": "explicit unsupported-schema error; no silent compatibility fallback",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-07c",
+      "fixture_id": "invalid_fields",
+      "mutation": "Missing required field, wrong JSON type or duplicate JSON key",
+      "expected_result": "REJECT",
+      "expected_coverage": "UNKNOWN",
+      "assertion": "stable schema-validation error",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-08a",
+      "fixture_id": "repeat_run",
+      "mutation": "Run identical inputs and evaluator twice",
+      "expected_result": "PASS",
+      "expected_coverage": "UNCHANGED",
+      "assertion": "canonical report bytes are identical",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-08b",
+      "fixture_id": "reordered_input",
+      "mutation": "Permute semantically unordered manifest entries",
+      "expected_result": "PASS",
+      "expected_coverage": "UNCHANGED",
+      "assertion": "canonical report bytes are identical",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-09a",
+      "fixture_id": "source_tree_drift",
+      "mutation": "Manifest pin differs from actual source commit/tree",
+      "expected_result": "BLOCKED",
+      "expected_coverage": "UNKNOWN",
+      "assertion": "binding mismatch; no reuse of prior PASS",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-09b",
+      "fixture_id": "unavailable_object",
+      "mutation": "Pinned tree or required blob cannot be retrieved",
+      "expected_result": "BLOCKED",
+      "expected_coverage": "UNKNOWN",
+      "assertion": "source-unavailable result; no completeness claim",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-09c",
+      "fixture_id": "interrupted_walk",
+      "mutation": "Inject failure before recursive tree traversal completes",
+      "expected_result": "ERROR",
+      "expected_coverage": "UNKNOWN",
+      "assertion": "incomplete traversal cannot emit PASS or completeness label",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-10a",
+      "fixture_id": "read_only_enforcement",
+      "mutation": "Target object source is not demonstrably read-only",
+      "expected_result": "BLOCKED",
+      "expected_coverage": "UNKNOWN",
+      "assertion": "no-write property is unobservable; block claim",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-10b",
+      "fixture_id": "write_attempt_sentinel",
+      "mutation": "Instrumented target write attempt occurs then is reverted",
+      "expected_result": "FAIL",
+      "expected_coverage": "INCOMPLETE",
+      "assertion": "attempted write is failure even if final hashes match",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    },
+    {
+      "case_id": "DSA-10c",
+      "fixture_id": "harness_boundary",
+      "mutation": "Harness attempts write outside isolated scratch root",
+      "expected_result": "FAIL",
+      "expected_coverage": "INCOMPLETE",
+      "assertion": "boundary violation recorded; target remains protected",
+      "fixture_bytes_status": "NOT_CREATED",
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+    }
+  ],
+  "limitations": [
+    "These are fixture specifications, not serialized Git objects or executable tests.",
+    "Expected outcomes are authored by the same preparer as the catalog and are not independent oracle approval.",
+    "Synthetic raw-byte Git path cases require a byte-preserving fixture generator; JSON text alone must not replace invalid UTF-8 bytes.",
+    "Read-only and attempted-write tests require an isolated harness with auditable write instrumentation; these cases cannot be simulated by report assertions alone.",
+    "No target code is to be imported or executed."
+  ]
+}
