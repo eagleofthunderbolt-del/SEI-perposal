@@ -95,7 +95,18 @@
       "expected_coverage": "NOT_APPLICABLE",
       "assertion": "typed path-policy error; no replacement decoding",
       "fixture_bytes_status": "NOT_CREATED",
-      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED",
+      "git_fixture_binding": {
+        "tree_sha": "9a9d57892d72d7254ea1e1b64cbd6d77e6a9aa4a",
+        "status": "TREE_READBACK_VERIFIED_LITERAL_BACKSLASH"
+      },
+      "supplemental_fixtures": [
+        {
+          "fixture_id": "FIX-TREE-UNICODE-NORMALIZATION-001",
+          "tree_sha": "47bd3d17d46eae8ed4014784aa1d183d89ed7393",
+          "status": "TREE_READBACK_VERIFIED_NFC_NFD_DISTINCT_PATHS"
+        }
+      ]
     },
     {
       "case_id": "DSA-05c",
@@ -105,7 +116,11 @@
       "expected_coverage": "NOT_APPLICABLE",
       "assertion": "both conflicting paths reported; no host filesystem lookup",
       "fixture_bytes_status": "NOT_CREATED",
-      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED",
+      "git_fixture_binding": {
+        "tree_sha": "940cb8a730a27af418aeab0f0cefc88327eabd2e",
+        "status": "TREE_READBACK_VERIFIED_CASEFOLD_COLLISION"
+      }
     },
     {
       "case_id": "DSA-06a",
@@ -267,10 +282,10 @@
   "tree_readback_verification": {
     "path": "pilot-candidates/reviews/SEI-DSA-MINIMAL-01-TREE-READBACK-VERIFICATION-001.json",
     "blob_sha": "2fc2e3badf862208e7511ec9deecadd9f3f7ad0e",
-    "trees_verified": 4,
+    "trees_verified": 7,
     "all_truncated_flags_false": true,
     "all_expected_leaf_path_sets_match": true,
-    "status": "FOUR_TREES_READ_BACK_AND_RECONCILED",
+    "status": "SEVEN_TREES_READ_BACK_AND_RECONCILED",
     "oracle_review": "NOT_INDEPENDENTLY_APPROVED"
   },
   "consistency_note": "REJECT dispositions occur before conformance evaluation and therefore use NOT_APPLICABLE coverage, consistent with the atomic test contract. ERROR during parsing remains UNKNOWN because evaluation could not establish a disposition."
