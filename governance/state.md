@@ -530,3 +530,12 @@
 - v1.0.0 pack/schema remain unchanged and historical. No in-place retrofit was made.
 - No schema validator, test, browser/provider, extension, device, composer, notification or submission was run.
 - Memory Gate remains blocked for gated engineering. Proposal/review work only in SEI-perposal; canonical SEI and adjacent repositories untouched.
+
+## DMSC fixture v1.1 stage-separated schema and migration — 2026-12-22
+
+- Added proposed schema `fixtures/dmsc/SEIP-DMSC-FIXTURE-PACK-001.v1.1.schema.json`, initial commit `7031912af153fc6ce4b7cad9855fa7bbcd78cd64`; tightened parser/effect constraints in commit `1777cb3e59c06b3ac9585ba294710f341bba6f07`.
+- Added `proposals/SEIP-DMSC-FIXTURE-MIGRATION-001.md`, initial commit `ef97339f2abd41620f9f00f5a029529ce9b69242`; clarified per-case migration and MALFORMED_COMMAND handling in commit `c4b6d2c93c9979c7150adf553efd7fd6f4c36860`.
+- Proposed v1.1 explicitly separates case stage, snapshot result/reason, parser result/reason, effect authorization/reason, and prerequisite case references. Corpus expected_effect remains NONE.
+- Migration proposal preserves v1.0.0 pack/schema unchanged. It flags unresolved mapping decisions for SYN-020, ADV-006, ADV-008 and parser-stage malformed command handling.
+- v1.1 schema and migration are proposals only; no v1.1 fixture pack generated, no schema validator/tests executed, and no provider/browser/device/effect operation performed.
+- Memory Gate remains BLOCKED for gated engineering. All work remains in SEI-perposal; canonical SEI and adjacent repositories untouched.
