@@ -139,3 +139,15 @@
 - PR #46 remains open/draft/unmerged and conflicts with later Owner decisions on completion/finality, final-line-only placement and old pause/clearance semantics. The `shouter-contract-v1.2` branch document also encodes those stale requirements plus automatic-submission switch semantics; its self-label “Owner-approved” does not override later dated Owner corrections.
 - Created `reviews/ORVILLE-SHOUTER-REPOSITORY-LINEAGE-AND-CONTRACT-RECONCILIATION-001.md`, commit `cfe2da32594b6637431f2df5873a74f19697913f`.
 - Read-only review only. No Shouter/Odin/canonical SEI writes, comments, tests, builds, emulator/device actions or live platform interactions. No downstream task promotion/start, R2 authorization or Memory Gate pass. No independent authenticated Wilbur review.
+
+
+## Shouter reusable-core and TC-010 qualification boundary — 2026-12-21
+
+- Latest Shouter qualification register records additional Owner decisions: parse supplied conversation-content snapshots directly (no author-classification layer); fresh Master OFF; explicit Auto Follow initialization; exact legacy migration mapping with persist/read-back; NotifyOwner switches Master OFF after any notification attempt outcome; quoted/fenced content excluded; exact reserved standalone column-zero `> //Shouter-` syntax; multiple active commands rejected.
+- SHOUTER-T-002 task record states PROMOTED / STARTED for bounded platform-independent normalized-event core and local durable state. Its current task record explicitly says PR #20 is a parser/typed-request increment, not the whole task.
+- PR #20 exact head `fea2a0a79f4931d3b22389fb3929095111e86fe4`, open/draft/unmerged, based on `hei-pilot-002/observation-adapter-contracts`. Exact-head Core run #454 / `50112409106` SUCCESS. It implements parser/typed local request handling only; no durable Master/Auto Follow state, live notifications, composer mutation or app observers.
+- PR #24 exact head `9c924cb3c4e847fcf08df4c61c9c5d89707eb9cf`, open/draft/unmerged, based on PR #20. Exact-head Core run #458 / `50114782001` SUCCESS. It delegates qualification parsing to PR #20 and exercises a fake-port state/effect harness. TC-010 remains qualification-only / not promoted / not assigned / not started; self-review is not independent review.
+- PR #16/#17 remain unsuitable integration bases because they inherit workflow changes excluded from TC-010. PR #20 is parser reference; PR #24 is qualification-only evidence.
+- Durable Android state, process-death recovery, live Chrome/Android observers, notification delivery, composer insertion, background/split-screen and end-to-end app acceptance remain unestablished.
+- Created `reviews/ORVILLE-SHOUTER-REUSABLE-CORE-AND-QUALIFICATION-BOUNDARY-001.md`, commit `8662355572d4a6e7e176612deae3a07c0f163f8f`.
+- Read-only review only. No Shouter/Odin/canonical SEI writes, tests, builds, device/platform actions or outbound comments. No new Memory Gate pass or independent Wilbur review.
