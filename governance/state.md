@@ -585,3 +585,12 @@
 - Recommended a hybrid migration model: acquisition-only SNAPSHOT records, END_TO_END where source cases assert multiple stages, and linked PARSER/EFFECT_AUTHORIZATION records only with explicit immutable prerequisites. Target count may exceed 43.
 - Static review also records remaining v1.1 schema gaps: closed reason enums, dependency cardinality/existence/stage/cycle checks, complete stage/result constraints, and synthetic-only ALLOW semantics.
 - No v1.1 pack generated; no schema or referential validator executed; no tests/builds/provider/browser/device/effect operation. Memory Gate remains BLOCKED for gated engineering. Canonical SEI and adjacent repositories remain untouched.
+
+
+## DMSC v1.1 linked-record schema contradiction review — 2026-12-22
+
+- Created `reviews/ORVILLE-DMSC-V11-LINKED-RECORD-SCHEMA-CONTRADICTION-001.md`, commit `5e66be7b9443d225bf0809adad0463d120d719f4`; read-back blob SHA `6f5d6533aeea2af1786924d996a6324dcc5de246`.
+- Static comparison of schema blob `6ae0dc25c407be24203a1b73b3d843f0914fb203` with stage-transition contract blob `f767d7290bb4d1def97974ea7661c78e5509263a` found a blocking contradiction: contract PARSER/EFFECT_AUTHORIZATION records place upstream results in referenced records and mark local fields NOT_APPLICABLE, while schema MULTIPLE_COMMANDS/ALLOW/DENY conditionals require same-record ACCEPT/ONE_COMMAND values.
+- Also found missing stage-exclusive field constraints, missing required dependency cardinality, incomplete END_TO_END skip rules, and unreconciled reason vocabularies.
+- Recommended blocking v1.1 pack generation/schema adoption until record architecture is explicitly selected and schema/contract are aligned. Normalized linked records are recommended but not adopted.
+- No schema changed, pack generated, validator/tests executed, or provider/browser/device/effect operation performed. Memory Gate remains BLOCKED for gated engineering. Canonical SEI and adjacent repositories remain untouched.
