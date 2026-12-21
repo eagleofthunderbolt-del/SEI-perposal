@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/SEIP-DMSC-FIXTURE-PACK-001.schema.json",
+  "title": "SEIP-DMSC-FIXTURE-PACK-001",
+  "description": "Structural schema for the current synthetic-only DMSC fixture pack. This schema does not qualify a live provider.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pack_id",
+    "schema_version",
+    "status",
+    "related_protocol",
+    "fixture_count",
+    "invariant",
+    "digest_policy",
+    "cases"
+  ],
+  "properties": {
+    "pack_id": {
+      "const": "SEIP-DMSC-FIXTURE-PACK-001"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "status": {
+      "const": "SYNTHETIC_FIXTURES_ONLY_NOT_EXECUTED"
+    },
+    "related_protocol": {
+      "const": "SEIP-DMSC-CORPUS-001"
+    },
+    "fixture_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "invariant": {
+      "type": "string",
+      "minLength": 1
+    },
+    "digest_policy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    }
+  },
+  "$defs": {
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "corpus_case_id",
+        "evidence_class",
+        "source_surface",
+        "source_version",
+        "fixture_definition",
+        "expected_scope_count",
+        "expected_text",
+        "expected_disposition",
+        "expected_reason",
+        "expected_parser_result",
+        "expected_effect",
+        "provenance",
+        "content_digest",
+        "limitations"
+      ],
+      "properties": {
+        "corpus_case_id": {
+          "type": "string",
+          "pattern": "^(SYN|ADV)-[0-9]{3}$"
+        },
+        "evidence_class": {
+          "enum": [
+            "SYNTHETIC",
+            "ADVERSARIAL"
+          ]
+        },
+        "source_surface": {
+          "const": "SYNTHETIC_ABSTRACT_DOM"
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fixture_definition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_scope_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expected_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expected_disposition": {
+          "enum": [
+            "ACCEPT",
+            "REJECT"
+          ]
+        },
+        "expected_reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_parser_result": {
+          "enum": [
+            "NO_COMMAND",
+            "ONE_COMMAND",
+            "MULTIPLE_COMMANDS",
+            "NOT_RUN"
+          ]
+        },
+        "expected_effect": {
+          "const": "NONE"
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fixture_authoring",
+            "source_revision"
+          ],
+          "properties": {
+            "fixture_authoring": {
+              "const": "SEIP-DMSC-FIXTURE-PACK-001"
+            },
+            "source_revision": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            }
+          }
+        },
+        "content_digest": {
+          "type": "null"
+        },
+        "limitations": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "expected_disposition": {
+                "const": "ACCEPT"
+              }
+            },
+            "required": [
+              "expected_disposition"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expected_reason": {
+                "const": "NONE"
+              },
+              "expected_text": {
+                "type": "string"
+              },
+              "expected_parser_result": {
+                "enum": [
+                  "NO_COMMAND",
+                  "ONE_COMMAND"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "expected_disposition": {
+                "const": "REJECT"
+              }
+            },
+            "required": [
+              "expected_disposition"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expected_reason": {
+                "not": {
+                  "const": "NONE"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
