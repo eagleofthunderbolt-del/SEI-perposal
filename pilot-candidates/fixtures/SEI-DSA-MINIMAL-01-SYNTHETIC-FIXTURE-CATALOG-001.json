@@ -1,7 +1,7 @@
 {
   "schema_version": "dsa-minimal-01-fixture-catalog-0.1-draft",
   "record_id": "SEI-DSA-MINIMAL-01-SYNTHETIC-FIXTURE-CATALOG-001",
-  "status": "DRAFT_NOT_FROZEN_NOT_EXECUTED",
+  "status": "PARTIAL_GIT_OBJECT_FIXTURES_CREATED_TREE_READBACK_PENDING_NOT_EXECUTED",
   "source_binding": {
     "repository": "eagleofthunderbolt-del/SEI",
     "commit": "3fef0d93d0438209a50f014eb65cf5cddd349c1c",
@@ -27,7 +27,11 @@
       "expected_coverage": "COMPLETE_WITHIN_DECLARED_SCOPE",
       "assertion": "reported_paths == expected_paths; missing=[]; unexpected=[]; source_tree matches pin",
       "fixture_bytes_status": "NOT_CREATED",
-      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED",
+      "git_fixture_binding": {
+        "tree_sha": "c0823f07deb8ac9cc304156f84abbaa4cc9e2684",
+        "status": "TREE_OBJECT_CREATED_BLOB_READBACK_VERIFIED_TREE_READBACK_PENDING"
+      }
     },
     {
       "case_id": "DSA-02",
@@ -37,7 +41,11 @@
       "expected_coverage": "INCOMPLETE",
       "assertion": "missing_paths == [hei_core/cli.py]; no completeness label",
       "fixture_bytes_status": "NOT_CREATED",
-      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED",
+      "git_fixture_binding": {
+        "tree_sha": "849b85d28dd583f0a3f6f982a4d6385a44d9d016",
+        "status": "TREE_OBJECT_CREATED_BLOB_READBACK_VERIFIED_TREE_READBACK_PENDING"
+      }
     },
     {
       "case_id": "DSA-03",
@@ -107,7 +115,11 @@
       "expected_coverage": "INCOMPLETE",
       "assertion": "typed symlink finding; target is never fetched/followed",
       "fixture_bytes_status": "NOT_CREATED",
-      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED",
+      "git_fixture_binding": {
+        "tree_sha": "5601038c1d0baf5b9a6c7581245d46c62132e112",
+        "status": "TREE_OBJECT_CREATED_BLOB_READBACK_VERIFIED_TREE_READBACK_PENDING"
+      }
     },
     {
       "case_id": "DSA-06b",
@@ -117,7 +129,11 @@
       "expected_coverage": "INCOMPLETE",
       "assertion": "typed gitlink finding; submodule commit is never traversed",
       "fixture_bytes_status": "NOT_CREATED",
-      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED"
+      "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED",
+      "git_fixture_binding": {
+        "tree_sha": "e28b1d3d43c6e7eb1b4e1e17468aa1f9a0b47e03",
+        "status": "TREE_OBJECT_CREATED_BLOB_READBACK_VERIFIED_TREE_READBACK_PENDING"
+      }
     },
     {
       "case_id": "DSA-06c",
@@ -246,5 +262,6 @@
     "Synthetic raw-byte Git path cases require a byte-preserving fixture generator; JSON text alone must not replace invalid UTF-8 bytes.",
     "Read-only and attempted-write tests require an isolated harness with auditable write instrumentation; these cases cannot be simulated by report assertions alone.",
     "No target code is to be imported or executed."
-  ]
+  ],
+  "fixture_object_set": "pilot-candidates/fixtures/SEI-DSA-MINIMAL-01-GIT-FIXTURE-OBJECT-SET-001.json"
 }
