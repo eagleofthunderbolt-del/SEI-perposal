@@ -519,3 +519,14 @@
 - Schema is scoped to the present synthetic-only pack; captured live data requires a separately versioned schema and privacy/provenance decision.
 - No validator code, tests, browser/provider, extension, device, notifications, composer action, network effect, or build was run.
 - Memory Gate remains blocked for gated engineering. Work remains proposal/test-design only in SEI-perposal. Canonical SEI and adjacent repositories remain untouched.
+
+
+## DMSC fixture lifecycle-stage review — 2026-12-22
+
+- Created `reviews/ORVILLE-DMSC-FIXTURE-STAGE-SEPARATION-REVIEW-001.md`, commit `23312a964142bb8052ffe8eefb50c2eed678aae8`.
+- Static review found that v1.0.0's single `expected_disposition` conflates snapshot acquisition, parser outcome and effect authorization. The controlled corpus includes post-parse/pre-effect and revalidation/insertion mutation scenarios that need explicit stage semantics.
+- Recommended a versioned v1.1 model with explicit case stage, snapshot result, parser result, effect authorization decision/reason, and cross-stage fixture references.
+- Also recorded schema/protocol mismatch: protocol record model allows NOT_APPLICABLE but current v1.0.0 synthetic schema does not; current reason field is open string; validator ACCEPT rule assumes every accepted case has snapshot text and parser result.
+- v1.0.0 pack/schema remain unchanged and historical. No in-place retrofit was made.
+- No schema validator, test, browser/provider, extension, device, composer, notification or submission was run.
+- Memory Gate remains blocked for gated engineering. Proposal/review work only in SEI-perposal; canonical SEI and adjacent repositories untouched.
