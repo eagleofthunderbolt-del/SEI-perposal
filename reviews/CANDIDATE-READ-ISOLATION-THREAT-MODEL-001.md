@@ -185,3 +185,20 @@ Do not add an independent general-purpose event ledger, identity reservation mec
 - Owner adoption: not requested or implied.
 - Implementation: not started.
 - Canonical SEI changes: none.
+
+
+## 13. Policy-source correction — Candidate assessment confidentiality is unresolved
+
+A subsequent exact-source review of `docs/WORKFLOW-IMPLEMENTATION-CONTRACT.md`, `decisions.md`, `state.md` and `failed.md` at canonical PR #4 head `3fef0d93d0438209a50f014eb65cf5cddd349c1c` requires a qualification to the threat model above.
+
+The implementation contract requires two separate Candidate assessments and explicit agreement for qualification. It does **not** expressly state that each assessment or rationale must remain confidential from the other AI before both assessments are submitted. The confirmed two-stage confidentiality direction in HEI-D-0003 concerns the Reviewer Stage 1 process: withholding Implementer private reasoning and implementation history. That is not, by itself, a rule governing Candidate assessment visibility.
+
+Therefore:
+- The source-level fact remains: context-free Candidate getters and mutation responses can return all assessment records; context-free event listing can return full payloads.
+- Whether that behavior violates an adopted confidentiality requirement is **UNRESOLVED** by the inspected authoritative sources.
+- The previous visibility model in Section 5 and minimum response contract in Section 6 must be treated as a proposed security policy option, not as an existing HEI requirement.
+- Do not implement hidden-until-bilateral-release behavior, a release state machine, or rationale redaction as if already mandated.
+- Before remediation, obtain an Owner decision on Candidate assessment visibility, including whether recommendations, rationale, evidence references, assessor identity and timestamps are visible immediately, selectively, or only after a defined event.
+- Regardless of that policy decision, the absence of actor context on raw getters remains an architectural authorization concern if those methods are reachable outside the trusted host. The host exposure boundary still needs verification.
+
+This correction narrows the finding: **unscoped aggregate disclosure is confirmed in the reference store; policy violation and production exposure are not established.**
