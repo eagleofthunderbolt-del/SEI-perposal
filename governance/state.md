@@ -622,3 +622,12 @@
 - Identifies twelve contract gaps including competing lineage truth, supporting prerequisite provenance, shared-prerequisite typing, pack revision binding, duplicate dependency semantics, stage-local schema shape, reason-registry version binding, validator aggregation, exact parser input, and synthetic-only ALLOW semantics.
 - Assesses the 78-case matrix as test design only; no tests executed. Requires additions after Owner decisions and independent review.
 - No schema/validator/fixture pack implemented; no tests/builds/provider/browser/device/effect actions. Memory Gate remains BLOCKED for gated engineering. Canonical SEI and adjacent repositories untouched.
+
+
+## DMSC v1.1 Owner decision-resolution package — 2026-12-22
+
+- Added `reviews/ORVILLE-DMSC-V11-OWNER-DECISION-PACKAGE-001.md`, commit `18b98f83215fdc036d927d2c52011c78faad17b5`; read-back blob SHA `ad684a0c84c554e46b9dac27a43ae74a7260ebc9`.
+- Provides 12 bounded decision cards with options, trade-offs, recommendations, reversibility and explicit Owner-decision requirements.
+- Recommendations cover normalized linked records; removing stored END_TO_END records; absence for stages not run; conservative holds for SYN-020/SYN-033; ADV-008 retained as a separate effect-boundary scenario unless support fixtures are explicitly accepted; closed stage-specific reason registries; exact text serialization; authoritative migration relation manifest; no cross-scenario prerequisite sharing in v1.1; fail-fast validator aggregation; and no digest until serialization is canonical.
+- Includes a proposed partial migration disposition register and decision dependency order. No target IDs or v1.1 records generated.
+- Package is recommendation-only and NOT ADOPTED. No schema/validator/fixture pack/test/build/provider/browser/device/effect operations. Memory Gate remains BLOCKED for gated engineering. Canonical SEI and adjacent repositories untouched.
