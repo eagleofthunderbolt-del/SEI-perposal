@@ -1,0 +1,55 @@
+{
+  "schema_version": "dsa-raw-git-tree-fixture-bundle-0.1",
+  "record_id": "SEI-DSA-MINIMAL-01-RAW-GIT-TREE-FIXTURE-BUNDLE-001",
+  "object_format": "sha1",
+  "serialization": "Git tree header plus raw payload. Each entry is mode bytes, space, raw basename bytes, NUL, then 20-byte object id.",
+  "baseline_source": {
+    "repository": "eagleofthunderbolt-del/SEI-perposal",
+    "tree_sha": "2ed55a6b5a1e70d1a99accc26645bae7631f200a",
+    "scope": "six synthetic baseline blobs in hei_core subtree"
+  },
+  "fixtures": [
+    {
+      "fixture_id": "RAW-TREE-INVALID-UTF8-PATH-001",
+      "object_sha1": "7c36cde3b1e578c6be14aee2bc8180b9b2741f7b",
+      "payload_length": 279,
+      "payload_hex": "313030363434205f5f696e69745f5f2e7079000f96f1372211abb13cc80c961f0006b0d8f916f8313030363434206261642dff2e7079008d7a725b81ee3cc74d1de58ce8fc8a9e34d7a3a931303036343420636c692e7079008d7a725b81ee3cc74d1de58ce8fc8a9e34d7a3a931303036343420646961676e6f73746963732e707900320c20c6b8d60caeb7095f44b2df415a0c5ba1c0313030363434206576656e745f73746f72652e7079007a74e864362f56df02e3f2af27da192b6acf35f3313030363434206d656d6f72795f676174652e70790000d93933737d8bdd5a1006217a56c4b20ab87bbd313030363434207265766965775f7061636b65742e707900ae57e957032b4320a88b4baffca4824aab4ea451",
+      "mutation": "One basename contains raw byte FF.",
+      "expected_raw_path_hex": "6261642dff2e7079",
+      "purpose": "Invalid UTF-8 path parser behavior; expected disposition awaits independent oracle review."
+    },
+    {
+      "fixture_id": "RAW-TREE-DUPLICATE-NAME-001",
+      "object_sha1": "3cbec1af500508697fe52496c1d1df654a87ed7a",
+      "payload_length": 323,
+      "payload_hex": "313030363434205f5f696e69745f5f2e7079000f96f1372211abb13cc80c961f0006b0d8f916f831303036343420636c692e7079008d7a725b81ee3cc74d1de58ce8fc8a9e34d7a3a931303036343420646961676e6f73746963732e707900320c20c6b8d60caeb7095f44b2df415a0c5ba1c0313030363434206475706c69636174652e7079008d7a725b81ee3cc74d1de58ce8fc8a9e34d7a3a9313030363434206475706c69636174652e7079008d7a725b81ee3cc74d1de58ce8fc8a9e34d7a3a9313030363434206576656e745f73746f72652e7079007a74e864362f56df02e3f2af27da192b6acf35f3313030363434206d656d6f72795f676174652e70790000d93933737d8bdd5a1006217a56c4b20ab87bbd313030363434207265766965775f7061636b65742e707900ae57e957032b4320a88b4baffca4824aab4ea451",
+      "mutation": "Two entries use identical raw basename bytes duplicate.py and identical mode/object id.",
+      "expected_duplicate_path_hex": "6475706c69636174652e7079",
+      "purpose": "Duplicate raw tree entry parser behavior; expected disposition awaits independent oracle review."
+    },
+    {
+      "fixture_id": "RAW-TREE-UNSUPPORTED-MODE-001",
+      "object_sha1": "f4925bdbf3ad98d64dcdd7f6dc8912e38666a390",
+      "payload_length": 285,
+      "payload_hex": "313030363434205f5f696e69745f5f2e7079000f96f1372211abb13cc80c961f0006b0d8f916f831303036343420636c692e7079008d7a725b81ee3cc74d1de58ce8fc8a9e34d7a3a931303036343420646961676e6f73746963732e707900320c20c6b8d60caeb7095f44b2df415a0c5ba1c0313030363434206576656e745f73746f72652e7079007a74e864362f56df02e3f2af27da192b6acf35f3313030363434206d656d6f72795f676174652e70790000d93933737d8bdd5a1006217a56c4b20ab87bbd313030363434207265766965775f7061636b65742e707900ae57e957032b4320a88b4baffca4824aab4ea45131303036363420756e737570706f727465642e7079008d7a725b81ee3cc74d1de58ce8fc8a9e34d7a3a9",
+      "mutation": "One entry uses raw mode text 100664 with an existing blob object id.",
+      "expected_raw_mode": "100664",
+      "purpose": "Unsupported mode parser behavior; expected disposition awaits independent oracle review."
+    }
+  ],
+  "verification": {
+    "computed_with": "Python hashlib.sha1 over exact Git object header and decoded payload bytes",
+    "independent_second_implementation": "NOT_RUN",
+    "raw_payload_roundtrip": "NOT_RUN",
+    "Git_object_parser_validation": "NOT_RUN",
+    "objects_uploaded_to_Git_object_database": false,
+    "branch_or_ref_updates": false
+  },
+  "limitations": [
+    "These are raw-object payloads represented as hex in JSON, not Git objects uploaded to an object database.",
+    "SHA-1 values require independent recomputation and raw-byte parser validation before being treated as verified.",
+    "The duplicate-name and unsupported-mode fixtures may be rejected by Git implementations; that behavior remains to be tested.",
+    "No DSA evaluator or tests were run.",
+    "Expected dispositions are not independently approved."
+  ]
+}
