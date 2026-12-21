@@ -603,3 +603,12 @@
 - Defines stage-local field shapes, dependency cardinality, acyclic same-pack graph requirements, exact parser input binding, source-to-target migration mapping, deterministic referential validation phases, stable proposed failure codes, and hand-worked SYN-031 / ADV-008 / rejected-capture examples.
 - Identifies Owner decisions still required: select linked-record architecture; retain or eliminate END_TO_END summary records; resolve SYN-020, SYN-033, ADV-008; reconcile reason vocabularies; settle Unicode/table serialization; approve migration mapping.
 - Proposal only. Existing v1.1 schema unchanged; no v1.1 pack, validator, tests or builds created/run. Memory Gate remains BLOCKED for gated engineering. Canonical SEI and adjacent repositories untouched.
+
+
+## DMSC normalized-record conformance matrix — 2026-12-22
+
+- Added `reviews/ORVILLE-DMSC-NORMALIZED-RECORD-CONFORMANCE-MATRIX-001.md`, initial commit `a380729e555896260604c59820184b208c818a54`; case-count correction committed subsequently; verified read-back blob SHA `31f36a677f6502064a105e4aa336be6603c0ae6a`.
+- Matrix specifies 78 proposed cases across pack envelope, SNAPSHOT, PARSER, EFFECT_AUTHORIZATION, optional END_TO_END, graph/lineage/revision integrity, and validator reporting/determinism/no-effect guarantees.
+- Includes positive and negative dependency combinations, stable expected findings, conditional cases for Owner-reserved choices, and minimum implementation exit criteria.
+- Count was recomputed and corrected from 82 to 78 during read-back review.
+- No schema, validator, tests or fixture pack implemented/generated; no tests or builds executed. Memory Gate remains BLOCKED for gated engineering. Canonical SEI and adjacent repositories untouched.
