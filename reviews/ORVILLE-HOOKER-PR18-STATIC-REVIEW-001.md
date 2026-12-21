@@ -123,3 +123,19 @@ Before any functional transfer release:
 - No changes to Hooker, canonical SEI, Odin, or Shouter.
 - This report is a review artifact in SEI-perposal only. It is not Hooker policy, an implementation instruction, or an Owner adoption decision.
 - No independent Wilbur review is represented.
+
+
+## Follow-up — F-02 storage and test-contract refinement
+
+A targeted inspection of the exact PR #18 versions of `ResponseMemoryStore.kt`, `MainActivity.kt`, `HookerAccessibilityService.kt`, and the response-memory tests refines the delivery-state finding:
+
+- `ResponseMemoryStore.updateTransferStatus(id, status)` accepts any `TransferStatus` value and rewrites the record. It does not enforce a legal transition graph, require a reconciliation proof, or distinguish an authorized SENT transition from arbitrary caller mutation.
+- `ResponseMemoryStoreTest.transferStatusCanBeUpdatedWithoutLosingResponse()` directly changes a newly saved PENDING record to SENT. This verifies storage mechanics only; it does not test delivery evidence.
+- In the inspected production call sites, `MainActivity.fail()` moves PENDING to FAILED or UNKNOWN, and the service's `updateSourceTransferStatus()` is used for failure/UNKNOWN paths. No inspected production call site writes SENT.
+- The destination capture guard trusts the stored enum value SENT as its prerequisite. Thus the store's unrestricted setter is the only exposed state mutation API in the inspected source, while the workflow provides no verified SENT-producing path.
+
+**Refined finding:** The design has both (a) no reachable verified SENT transition in the inspected workflow and (b) an unrestricted storage mutation method that permits callers to set SENT without evidence. The unit test confirms that this unrestricted mutation is intentional at the storage API level, but does not establish a real-world unauthorized caller or exploit.
+
+**Required disposition:** Move SENT transition authority behind a narrow reconciliation method that requires a typed, validated destination-acceptance result bound to workflow ID, execution ID, source-response ID, destination app, and exact submitted content. Enforce legal state transitions atomically; make arbitrary status assignment unavailable to general callers. Test that PENDING cannot become SENT without the validated proof, terminal states cannot be silently downgraded, mismatched workflow/execution IDs are rejected, and retries remain idempotent.
+
+This remains a static design finding. Tests were inspected, not executed.
