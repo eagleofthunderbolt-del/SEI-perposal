@@ -155,7 +155,7 @@ If any assumption changes, this matrix must be versioned rather than silently ed
 
 ## 4. Coverage and unresolved specification gaps
 
-This matrix proposes 82 cases across seven groups. It is a design inventory, not test execution.
+This matrix proposes 78 cases across seven groups. It is a design inventory, not test execution.
 
 Before implementation, the following must be resolved:
 
