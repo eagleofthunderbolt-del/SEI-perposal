@@ -187,3 +187,79 @@ This is a test-inventory observation, not proof that no indirect assertion exist
 - **Read-isolation negative tests:** Not found in the inspected test file by test-name inventory; must be added and run before claiming remediation.
 
 This addendum narrows the claim and avoids conflating a reference-store/API weakness with a proven deployed-system vulnerability.
+
+
+## 12. Addendum — round, idempotency, and pair-epoch audit
+
+**Source:** read-only inspection of PR #4 head `3fef0d93d0438209a50f014eb65cf5cddd349c1c`, file `hei_core/event_store.py` (blob SHA `1852868f123344449c6d95c0e8646181f022d183`) and `tests/test_event_store.py` (blob SHA `7d88a38ae1ce88005d4203d73a0ed1b23437d82f`).
+
+### E8 — Candidate pair is snapshotted, but not versioned
+
+At Candidate creation, the current result of `agent_pair_resolver()` is serialized into `candidates.agent_pair_json`. Later assessment operations validate the actor against that Candidate-stored pair. The inspected assessment methods do not re-read the current pair resolver or compare a pair epoch.
+
+**Confirmed behavior:** a Candidate retains its creation-time pair for later qualification/priority operations, even if the host's current pair resolver subsequently changes.
+
+**Policy gap:** the source does not establish whether Owner-driven pair replacement is intended to revoke in-flight rounds immediately or grandfather already-open Candidates. There is no explicit pair-version/epoch field or supersession transition. If immediate revocation is intended, the current behavior is insufficient. If grandfathering is intended, it must be an explicit Owner-approved policy with expiry/revocation semantics.
+
+### E9 — Assessment rows are append-only, but not unique or idempotent
+
+The `candidate_assessments` and `priority_assessments` tables have an assessment ID primary key, but the inspected schema has no uniqueness constraint on (candidate_id, assessor_id), no round key, no idempotency key, and no request digest.
+
+The write methods use `BEGIN IMMEDIATE`, insert a fresh UUID row, and commit. Qualification derives current status from the latest row per assessor. Thus:
+- SQLite serializes competing writers on this single-host database, and the status update occurs in the same transaction as the insert.
+- That transaction property does **not** make retries idempotent or prevent one assessor from appending multiple submissions.
+- Repeated requests create additional append-only rows; the latest row can change the effective recommendation.
+- The append-only triggers preserve prior records but do not prevent multiple rows for one actor/phase.
+
+The same concern applies to priority assessments; the schema permits multiple rows per assessor and the write path inserts a new row on each call.
+
+### E10 — Evidence changes are not pinned to assessment rounds
+
+`add_candidate_evidence()` updates the Candidate's evidence-reference set and increments `state_version`. Assessment rows do not store the Candidate state version, evidence-manifest digest, or round identifier against which the assessment was made.
+
+Consequently, the inspected schema does not prove that two assessments were made against the same immutable evidence snapshot. The current workflow can retain assessments from before and after evidence mutation in the same Candidate history; qualification logic chooses the latest row per assessor rather than selecting a formally versioned assessment round.
+
+### E11 — Atomic status update is not the proposed release barrier
+
+`assess_candidate()` inserts the assessment, computes status from the latest assessment per configured Candidate pair, updates Candidate status, and commits inside one `BEGIN IMMEDIATE` transaction. This is useful transactionality for a single-host SQLite store.
+
+However:
+- There is no explicit `RECONCILIATION_READY` round state.
+- The aggregate getter returns all assessment rows regardless of Candidate status or counterpart completion.
+- The returned mutation response is fetched after commit through unrestricted `get_candidate()`.
+- No read path checks a durable round-release state and caller identity.
+
+So the implementation has an atomic Candidate status update, but **not** an atomic confidentiality-release barrier.
+
+### E12 — Existing tests and coverage limits
+
+The inspected tests demonstrate bilateral qualification, disagreement, append-only evidence behavior, and use of the Candidate's recorded pair. They do not establish:
+- counterpart assessment confidentiality before release;
+- exactly one submission per actor per round;
+- retry idempotency or rejection of same-key/different-payload replay;
+- immutable evidence-manifest binding;
+- pair-epoch replacement/revocation semantics;
+- concurrent submit/read non-disclosure;
+- a durable release-state authorization check on every read and mutation response.
+
+This is a bounded test-file inspection, not a claim that no relevant test exists in any other repository path.
+
+### Updated technical disposition
+
+1. **Pair reconfiguration:** current implementation effectively grandfathers the creation-time pair. I recommend an explicit Owner decision between (a) immediate revocation/supersession of unreleased rounds, or (b) grandfathering existing rounds until a defined expiry. Do not infer this policy from the current storage shape.
+2. **Atomicity:** retain `BEGIN IMMEDIATE` (or an equivalent serialized transaction) for the insert and durable state transition, but add an explicit round state and ensure every read evaluates it in the same consistent database view.
+3. **Uniqueness/idempotency:** add a unique constraint on (round_key, assessor_id), plus an idempotency key bound to a canonical request digest. Same-key/same-payload retry returns the original safe receipt; same-key/different-payload is rejected.
+4. **Revision pinning:** each round pins Candidate revision, evidence-manifest digest, phase, and configured-pair version. Material evidence or scope change supersedes the unreleased round; prior records remain hidden audit history.
+5. **Release:** second distinct valid submission, pair/epoch validation, and transition to `RECONCILIATION_READY` commit atomically. Until commit, each actor receives only their own safe projection. After commit, participants receive only the explicitly approved pair projection. An outbox event may notify but must not be a second authorization gate.
+6. **Residual Stage 1 scope:** Task/handoff/review/event read isolation remains a separate residual and must not be implied fixed by Candidate isolation.
+
+### Updated evidence status
+
+- Creation-time pair snapshot: **confirmed**.
+- Explicit pair epoch/revocation mechanism: **not found in inspected schema/methods**.
+- Per-actor/per-round uniqueness: **not found in inspected schema**.
+- Idempotency key/request digest: **not found in inspected assessment schema/methods**.
+- Assessment-to-evidence revision binding: **not found in inspected assessment schema/methods**.
+- Single-host write serialization: **confirmed via `BEGIN IMMEDIATE`**.
+- Confidentiality release barrier: **not implemented in the inspected raw EventStore API**.
+- Production host enforcement: **not established**.
