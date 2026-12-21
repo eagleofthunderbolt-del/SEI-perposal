@@ -367,3 +367,15 @@
 - Added 15 future conformance scenarios and explicit issuer, subject, audience, assignment, build, runner, test, verifier, freshness, replay and revocation metadata requirements. These remain proposals; no signing technology or provider selected.
 - Current classifications: end-to-end provenance NOT DEMONSTRATED; CI fixture consistency DEMONSTRATED only as fixture consistency; historical CI PARTIAL; independent Wilbur identity/review NOT ESTABLISHED; GPT Web/Android enforcement NOT DEMONSTRATED; external deployment/evidence infrastructure UNKNOWN; Memory Gate BLOCKED for gated engineering.
 - No tests/builds/deployments/device actions/live app interactions/permission changes/external messages. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
+
+
+## Trust-root ownership and authority graph — 2026-12-22
+
+- Created `reviews/ORVILLE-TRUST-ROOT-OWNERSHIP-AND-AUTHORITY-GRAPH-001.md`, commit `8a766186aa16d9616366cd4cb855d351bfcb2db7`.
+- Re-read canonical `AGENTS.md` and `PROJECT-IDENTITY.md` from `reconciliation/sei-workflow-identity`, plus SEIP-RESTART-001 task record and TGCP proposal.
+- Recorded procedural context-check result PASS_WITH_LIMITATIONS for this read-only/proposal-side action. The technical Memory Gate remains BLOCKED for gated engineering.
+- Mapped 14 authority/control planes: Owner policy, workspace scope, repository credential, agent principal, task authority, role authority, snapshot authority, build authority, test execution, evidence collection, Reviewer authority, Stage 2 decision, runtime enforcement, deployment and revocation/audit.
+- Conclusion: Owner policy/adoption authority and SEI-perposal scope authorization are evidenced. GitHub authenticates Owner-account repository operations only. Agent principal, independent task/role issuer, production host, independent Reviewer, evidence collector and enforcement point remain unavailable/unresolved or not demonstrated.
+- Corrected framing preserved: SEI is Owner-confirmed as a workflow, not an app/runtime/repository. Reference code and CI do not establish production runtime enforcement.
+- Added minimum evidence requirements and resolution order; did not select a signing technology or invent a provider.
+- No tests/builds/deployments/device actions/live app interactions/permission changes/outbound messages. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
