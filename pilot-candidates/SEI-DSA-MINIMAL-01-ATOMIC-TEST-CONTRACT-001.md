@@ -58,6 +58,8 @@ Whether non-Python symlinks/gitlinks under the root should block the Python-only
 - `BLOCKED`: required source object, fixture, permission or observation was unavailable.
 - `ERROR`: evaluator could not complete due to an execution or parsing error.
 - `NOT_RUN`: no execution evidence exists.
+- `REJECT`: input or fixture violates a pre-evaluation format/path/schema rule; no conformance evaluation is performed and coverage is `NOT_APPLICABLE`.
+- `NOT_APPLICABLE`: no coverage disposition is meaningful because evaluation was rejected before scope evaluation.
 - `COMPLETE_WITHIN_DECLARED_SCOPE`: only the narrow positive coverage label, permitted after exact path reconciliation and all mandatory safety checks.
 - `INCOMPLETE`: known omission, orphan, unsupported in-scope mode or incomplete enumeration.
 - `UNKNOWN`: the evidence does not establish a disposition.
