@@ -308,3 +308,14 @@
 - Highlights critical enforcement seams: pre-Handoff acceptance, Stage 1 packet creation, every artifact consumer, Stage 2 decision and read/projection boundaries. A verifier callback that is not bound to the subsequent operation is a decorative check.
 - Identifies unresolved owners for workflow host, artifact provider, attestation issuer, EventStore adapter, Stage 1 generator, Reviewer workspace, verification runner, Stage 2 writer and read/cache layer.
 - No implementation, tests, builds, migrations, live provider calls or external messages. Memory Gate remains blocked. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
+
+
+## Artifact trust-boundary and failure-propagation matrix — 2026-12-22
+
+- Created `reviews/ORVILLE-ARTIFACT-TRUST-BOUNDARY-FAILURE-PROPAGATION-MATRIX-001.md`, commit `a9ff7bb76e5640576dd08ed77bf6bf1518af491c`.
+- Maps 13 trust boundaries from workflow identity/Gate context through artifact origin, completeness, digest, attestation, Handoff persistence, Stage 1, Reviewer, verification, Stage 2, projections and revocation.
+- Defines fail-closed propagation, explicit UNKNOWN outcomes, idempotent recovery, no unbound PASS, no cross-scope replay and no acceptance inheritance.
+- Separates logical role separation from actual independence; same process/account/repository does not prove independent trust. No authenticated Orville/Wilbur runtime is established.
+- Priority order: identify host/identity/Gate, provider, issuer and enforcement points before implementing digest/manifest and downstream review controls.
+- Evidence caveat remains: source findings are from unmerged canonical SEI PR #4 exact head `3fef0d93d0438209a50f014eb65cf5cddd349c1c`, not deployed production behavior.
+- No implementation, tests, builds, migrations, live integrations or external messages. Memory Gate remains blocked. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
