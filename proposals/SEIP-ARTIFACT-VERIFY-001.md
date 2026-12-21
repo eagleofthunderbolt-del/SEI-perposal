@@ -250,3 +250,22 @@ The repository contains a useful local packet-integrity mechanism with correspon
 The unresolved question is narrower and more important: **does the production host resolve the submitted handoff locator, verify that the materialized packet is derived from that exact immutable object, and bind the resulting packet receipt to the handoff and review records?** The inspected EventStore and packet utility do not establish that end-to-end binding. The production host remains unidentified, so operational behavior remains UNKNOWN.
 
 This addendum supersedes any broader wording elsewhere in this proposal that could be read as claiming no artifact-content verification exists anywhere in the reference repository.
+
+
+## 11.5 Full frozen-tree call-site reconciliation
+
+A complete recursive tree inventory and content scan was performed against canonical PR #4 commit `3fef0d93d0438209a50f014eb65cf5cddd349c1c`.
+
+- The recursive Git tree response was complete (`truncated=false`) and contained 29 tracked files.
+- Every Python source/test file in that tree was fetched and scanned for `build_packet`, `seal_stage1`, and `stage2_release_allowed`.
+- Matches occur only in `hei_core/review_packet.py` (the three function definitions) and `tests/test_review_packet.py` (imports and unit-test calls).
+- No invocation was found in `hei_core/event_store.py`, `hei_core/cli.py`, the workflow integration tests, the operational smoke tests, or any other Python source/test file in that frozen tree.
+- The recursive tree contains no separate application-host adapter package or deployment integration module.
+
+This is stronger and more precise than saying the host adapter was not found in adjacent repositories: **within the complete frozen PR #4 repository tree, the review-packet utility has no production call site.** It is a standalone utility with unit tests in this snapshot. This does not exclude a separate external application or private/deployed integration outside the repository.
+
+### Consequence
+
+The earlier wording that a production host callback could connect the handoff to packet verification remains a possible architecture, not an observed integration. The EventStore's Stage 1 callback is an injected interface, while the packet utility is not wired into it in the inspected repository snapshot. Therefore no in-repository execution path currently demonstrates that a handoff's `artifact_ref`/`artifact_sha256` is resolved, materialized by `build_packet()`, and bound to the packet manifest and subsequent review stages.
+
+No tests were run. This was static source/tree inspection only. No canonical files were changed.
