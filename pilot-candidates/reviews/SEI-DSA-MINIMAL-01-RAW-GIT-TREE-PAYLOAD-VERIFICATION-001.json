@@ -1,0 +1,57 @@
+{
+  "schema_version": "dsa-raw-tree-payload-verification-0.1",
+  "record_id": "SEI-DSA-MINIMAL-01-RAW-GIT-TREE-PAYLOAD-VERIFICATION-001",
+  "source_bundle_path": "pilot-candidates/fixtures/SEI-DSA-MINIMAL-01-RAW-GIT-TREE-FIXTURE-BUNDLE-001.json",
+  "source_bundle_blob": "c6fba59c964ec095ebbaf8397c70acecb98f0268",
+  "method": "Fetched the exact JSON bundle, decoded each payload_hex to bytes, checked declared payload length, constructed ASCII bytes for 'tree <length> NUL' followed by payload, recomputed SHA-1, and parsed raw entries by byte delimiters (space, NUL, then exactly 20 object-id bytes).",
+  "results": [
+    {
+      "fixture_id": "RAW-TREE-INVALID-UTF8-PATH-001",
+      "payload_length": 279,
+      "length_match": true,
+      "declared_sha1": "7c36cde3b1e578c6be14aee2bc8180b9b2741f7b",
+      "recomputed_sha1": "7c36cde3b1e578c6be14aee2bc8180b9b2741f7b",
+      "hash_match": true,
+      "parsed_entry_count": 7,
+      "invalid_name_hex": "6261642dff2e7079",
+      "raw_ff_preserved": true
+    },
+    {
+      "fixture_id": "RAW-TREE-DUPLICATE-NAME-001",
+      "payload_length": 323,
+      "length_match": true,
+      "declared_sha1": "3cbec1af500508697fe52496c1d1df654a87ed7a",
+      "recomputed_sha1": "3cbec1af500508697fe52496c1d1df654a87ed7a",
+      "hash_match": true,
+      "parsed_entry_count": 8,
+      "duplicate_name_hex": "6475706c69636174652e7079",
+      "duplicate_count": 2
+    },
+    {
+      "fixture_id": "RAW-TREE-UNSUPPORTED-MODE-001",
+      "payload_length": 285,
+      "length_match": true,
+      "declared_sha1": "f4925bdbf3ad98d64dcdd7f6dc8912e38666a390",
+      "recomputed_sha1": "f4925bdbf3ad98d64dcdd7f6dc8912e38666a390",
+      "hash_match": true,
+      "parsed_entry_count": 7,
+      "unsupported_mode": "100664",
+      "unsupported_mode_preserved": true
+    }
+  ],
+  "summary": {
+    "payload_lengths_match": "3/3",
+    "sha1_match": "3/3",
+    "raw_delimiter_parse": "3/3",
+    "git_cli_object_read": "NOT_RUN",
+    "second_independent_hash_implementation": "NOT_RUN",
+    "DSA_evaluator": "NOT_RUN",
+    "independent_oracle_review": "NOT_ESTABLISHED"
+  },
+  "limitations": [
+    "The byte parser used here is a small verification parser, not Git's own object parser.",
+    "SHA-1 recomputation used one implementation; a second independent implementation has not been run.",
+    "The checks establish consistency of the serialized bytes and declared hashes, not that Git accepts these malformed or unusual objects.",
+    "No DSA evaluator tests were run."
+  ]
+}
