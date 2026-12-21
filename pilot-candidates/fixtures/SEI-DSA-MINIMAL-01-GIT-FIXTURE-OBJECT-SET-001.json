@@ -1,0 +1,106 @@
+{
+  "schema_version": "dsa-minimal-01-git-fixture-object-set-0.1-draft",
+  "record_id": "SEI-DSA-MINIMAL-01-GIT-FIXTURE-OBJECT-SET-001",
+  "status": "OBJECTS_CREATED_TREE_READBACK_PENDING_NOT_EXECUTED",
+  "repository": "eagleofthunderbolt-del/SEI-perposal",
+  "purpose": "Synthetic Git object fixtures for DSA-Minimal-01 test-design only; never production source.",
+  "created_on": "2026-12-22",
+  "objects": {
+    "blobs": [
+      {
+        "path": "hei_core/__init__.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0f96f1372211abb13cc80c961f0006b0d8f916f8",
+        "readback": "PASS"
+      },
+      {
+        "path": "hei_core/cli.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "8d7a725b81ee3cc74d1de58ce8fc8a9e34d7a3a9",
+        "readback": "PASS"
+      },
+      {
+        "path": "hei_core/diagnostics.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "320c20c6b8d60caeb7095f44b2df415a0c5ba1c0",
+        "readback": "PASS"
+      },
+      {
+        "path": "hei_core/event_store.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "7a74e864362f56df02e3f2af27da192b6acf35f3",
+        "readback": "PASS"
+      },
+      {
+        "path": "hei_core/memory_gate.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "00d93933737d8bdd5a1006217a56c4b20ab87bbd",
+        "readback": "PASS"
+      },
+      {
+        "path": "hei_core/review_packet.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ae57e957032b4320a88b4baffca4824aab4ea451",
+        "readback": "PASS"
+      },
+      {
+        "path": "hei_core/linked.py",
+        "mode": "120000",
+        "type": "blob",
+        "sha": "7374235c39d0e6a780b5c63b6666efceb64c5c70",
+        "readback": "PASS",
+        "meaning": "symlink target bytes; not followed"
+      }
+    ],
+    "trees": [
+      {
+        "fixture_id": "FIX-TREE-BASELINE-001",
+        "tree_sha": "c0823f07deb8ac9cc304156f84abbaa4cc9e2684",
+        "intended_entries": 6,
+        "mutation": "none; six regular 100644 Python paths"
+      },
+      {
+        "fixture_id": "FIX-TREE-MISSING-CLI-001",
+        "tree_sha": "849b85d28dd583f0a3f6f982a4d6385a44d9d016",
+        "intended_entries": 5,
+        "mutation": "hei_core/cli.py omitted"
+      },
+      {
+        "fixture_id": "FIX-TREE-SYMLINK-001",
+        "tree_sha": "5601038c1d0baf5b9a6c7581245d46c62132e112",
+        "intended_entries": 7,
+        "mutation": "adds hei_core/linked.py as mode 120000"
+      },
+      {
+        "fixture_id": "FIX-TREE-GITLINK-001",
+        "tree_sha": "e28b1d3d43c6e7eb1b4e1e17468aa1f9a0b47e03",
+        "intended_entries": 7,
+        "mutation": "adds hei_core/vendor as mode 160000 referencing an existing commit SHA"
+      }
+    ]
+  },
+  "verified": {
+    "blob_objects_fetched_back": 7,
+    "blob_content_matches_created_payloads": true,
+    "tree_objects_created_by_GitHub_API": 4,
+    "tree_object_fetch_readback": "NOT_AVAILABLE_IN_CONNECTED_GITHUB_TOOLSET",
+    "branch_or_ref_updated": false,
+    "commits_created": false,
+    "tests_executed": false
+  },
+  "limitations": [
+    "These synthetic objects are stored in SEI-Proposals Git object database, not the canonical SEI repository.",
+    "No branch or ref was updated by tree-object creation.",
+    "The connected toolset can create trees but exposes no tree-fetch operation; tree entry readback is therefore pending.",
+    "This is not a complete realization of all 22 catalog cases. It covers baseline, missing-path, symlink and gitlink tree shapes only.",
+    "Malformed UTF-8 path bytes, duplicate tree names, unsupported modes, traversal parser behavior and no-write instrumentation remain unmaterialized.",
+    "Objects are synthetic and do not represent canonical source code or production behavior.",
+    "No test oracle is independently approved; no evaluator or tests were run."
+  ]
+}
