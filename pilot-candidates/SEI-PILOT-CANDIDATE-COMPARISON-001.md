@@ -4,7 +4,7 @@
 - Date: 2026-12-21
 - Status: preparatory comparison only; neither candidate selected, qualified, promoted, assigned or authorized for implementation.
 - Governing workflow: Owner-approved SEI Operational Workflow v1.0.
-- Current task-state source: Task-State Snapshot 37, commit `cf738b79e8a2fd9d1410a312c82934ce22ee97eb`, blob `f261606ea1487b917e98959976f52bd85e921bb8`.
+- Task-state is maintained in append-only `preflight/SEI-TASK-STATE-SNAPSHOT-*` records; consult the latest verified snapshot rather than treating this comparison as a mutable status register.
 
 ## 1. Decision summary
 
@@ -17,7 +17,7 @@ This is not a Task selection or promotion. It is a comparative recommendation to
 ## 2. Candidate A — DSA-Minimal-01
 
 ### Objective
-Build a repository-local, offline, read-only validator that reconciles a declared manifest of Git-tracked Python modules under `hei_core/` against an independently derived inventory of that directory at a pinned commit/tree.
+Build a repository-local, offline, read-only validator that reconciles a declared manifest of Git-tracked `.py` file paths under `hei_core/` against an independently derived inventory of that directory at a pinned commit/tree.
 
 ### Minimal deliverable
 1. A versioned JSON manifest with stable module path identifiers.
