@@ -549,3 +549,11 @@
 - Wilbur's own-session connection/use of Little Big man, repository permissions and any independent review remain unverified here. No Wilbur acceptance or review is claimed.
 - This is a draft proposal in SEI-perposal, not adopted canonical policy. No changes to canonical SEI, Shouter, Odin, Hooker or Notion.
 - Technical Memory Gate remains BLOCKED for gated engineering. No tests, builds, live app/device actions, outbound messages, merge or deployment occurred.
+## DMSC v1.1 stage-model conformance challenge — 2026-12-22
+
+- Created `reviews/ORVILLE-DMSC-V11-STAGE-MODEL-CONFORMANCE-CHALLENGE-001.md`, commit `fc1caafb10fcf70fcfe63b3816815426fd85b566`.
+- Static review of migration proposal blob `e5f4a184c069de214bd6c10162249b7d6c0850ff`, v1.1 schema blob `6ae0dc25c407be24203a1b73b3d843f0914fb203`, v1.0 pack blob `b45d121a17663b333828f09e809f3877f5626f53` and corpus protocol blob `241388c52dfa3c1840826dc5a78cb453b27a6b44`.
+- Findings: stage discriminator not enforced; parser results not generally bound to accepted immutable snapshot input; result/reason consistency incomplete; dependency integrity requires a separate cross-record validator; migration table contains literal escape artifacts and broad ranges obscure case-level mapping; ALLOW terminology risks being mistaken for real capability.
+- Recommendation: do not generate v1.1 fixture pack yet. Resolve stage transition matrix, snapshot input binding, reason vocabularies and 43-row case mapping first.
+- Static source review only. No schema validation, migration, fixture generation, tests, provider/browser/device/effect operations were run.
+- Technical Memory Gate remains BLOCKED for gated engineering. SEI-perposal only; canonical SEI and adjacent repositories untouched.
