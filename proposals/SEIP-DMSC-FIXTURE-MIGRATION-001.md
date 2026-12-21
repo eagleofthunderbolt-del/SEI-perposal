@@ -16,7 +16,7 @@ Separate three independently evaluated stages: complete snapshot acquisition, pa
 - snapshot_result: ACCEPT | REJECT | NOT_APPLICABLE.
 - snapshot_reason: NONE or a stable snapshot-stage rejection reason.
 - expected_scope_count and expected_text: required for ACCEPT; null when snapshot stage is NOT_APPLICABLE.
-- parser_result: NO_COMMAND | ONE_COMMAND | MULTIPLE_COMMANDS | NOT_RUN | NOT_APPLICABLE.
+- parser_result: NO_COMMAND | ONE_COMMAND | MULTIPLE_COMMANDS | MALFORMED_COMMAND | NOT_RUN | NOT_APPLICABLE.
 - parser_reason: NONE, a stable parser reason, NOT_RUN, or NOT_APPLICABLE.
 - effect_authorization: ALLOW | DENY | NOT_APPLICABLE.
 - effect_authorization_reason: NONE, a stable denial reason, or NOT_APPLICABLE.
@@ -28,8 +28,8 @@ Separate three independently evaluated stages: complete snapshot acquisition, pa
 1. SNAPSHOT ACCEPT requires exact expected_text, positive scope count, and snapshot_reason NONE.
 2. SNAPSHOT REJECT requires a non-NONE snapshot_reason. Parser may be NOT_RUN; effect authorization must be NOT_APPLICABLE.
 3. SNAPSHOT NOT_APPLICABLE requires null expected_scope_count and expected_text.
-4. PARSER cases require an accepted snapshot context, either inline or through explicit dependencies. MULTIPLE_COMMANDS means no effect authorization.
-5. EFFECT_AUTHORIZATION cases must reference an accepted snapshot and a parser result of ONE_COMMAND when testing command-triggered authorization. A denial never invalidates the historical snapshot bytes.
+4. PARSER cases require an accepted snapshot context, either inline or through explicit dependencies. MULTIPLE_COMMANDS and MALFORMED_COMMAND mean no effect authorization.
+5. EFFECT_AUTHORIZATION cases that evaluate a command-triggered decision must reference an accepted snapshot and parser result ONE_COMMAND. A denial never invalidates the historical snapshot bytes.
 6. EFFECT_AUTHORIZATION ALLOW is only a predicted decision in a synthetic fixture. It does not execute an effect and cannot grant a real capability.
 7. END_TO_END cases must declare all three stage results explicitly.
 8. expected_effect remains NONE in every case. A test of authorization is not a test that performs the effect.
@@ -44,12 +44,12 @@ Migration is a new serialization, not an in-place edit. Preserve original v1.0.0
 |---|---|---|---|---|
 | SYN-001..008 | SNAPSHOT | Map old ACCEPT/REJECT to snapshot_result | NOT_APPLICABLE unless grammar is tested | NOT_APPLICABLE |
 | SYN-009..024 | SNAPSHOT | Preserve provider scope/capture disposition and reason | NOT_RUN on rejected snapshots; otherwise NOT_APPLICABLE | NOT_APPLICABLE |
-| SYN-025..035 | PARSER or SNAPSHOT as applicable | ACCEPT for the designated synthetic message; SYN-035 REJECT if scope ambiguity is the tested provider boundary | Preserve NO_COMMAND/ONE_COMMAND/MULTIPLE_COMMANDS/NOT_RUN | NOT_APPLICABLE |
+| SYN-025..030 | PARSER | ACCEPT with exact synthetic message text | Preserve NO_COMMAND/ONE_COMMAND outcomes | NOT_APPLICABLE |\n| SYN-031..033 | PARSER | ACCEPT with exact synthetic message text | Map SYN-031/032 to MULTIPLE_COMMANDS; map SYN-033 to MALFORMED_COMMAND | NOT_APPLICABLE |\n| SYN-034 | PARSER | ACCEPT with designated message text; unrelated page element is outside the fixture scope | NO_COMMAND | NOT_APPLICABLE |\n| SYN-035 | SNAPSHOT | REJECT / SCOPE_AMBIGUOUS | NOT_RUN | NOT_APPLICABLE |
 | ADV-001..005, ADV-007 | SNAPSHOT | Preserve ambiguity, hostile metadata, mutation, or stale-document rejection at snapshot boundary | NOT_RUN when snapshot rejected | NOT_APPLICABLE |
-| ADV-006 | EFFECT_AUTHORIZATION | ACCEPT immutable captured bytes with exact expected text | NO_COMMAND | NOT_APPLICABLE unless a freshness policy is explicitly part of the fixture |
-| ADV-008 | EFFECT_AUTHORIZATION | ACCEPT previously captured snapshot or NOT_APPLICABLE only if the snapshot is supplied by a dependency | ONE_COMMAND only if the command context is part of the fixture; otherwise NOT_APPLICABLE | DENY / EFFECT_CONTEXT_STALE |
+| ADV-006 | END_TO_END | ACCEPT immutable captured bytes with exact expected text | NO_COMMAND | NOT_APPLICABLE; this case proves immutable parser input, not effect freshness |
+| ADV-008 | EFFECT_AUTHORIZATION | ACCEPT a previously captured snapshot with exact synthetic command text | ONE_COMMAND | DENY / EFFECT_CONTEXT_STALE |
 
-Important: SYN-020 is an effect-time freshness case, not necessarily a failed snapshot. Preserve the captured snapshot as ACCEPT and express the stale authorization context as DENY. SYN-018 remains a capture-time mutation rejection. SYN-019 is accepted immutable capture followed by source mutation; whether an effect is allowed depends on a separately stated freshness rule.
+Important: SYN-020 is an effect-time freshness case, not necessarily a failed snapshot. In a v1.1 reconstruction, provide an exact synthetic command-bearing snapshot, preserve snapshot_result ACCEPT, set parser_result ONE_COMMAND, and express stale authorization as DENY / STALE_SNAPSHOT or a more specific adopted reason. SYN-018 remains a capture-time mutation rejection. SYN-019 is accepted immutable capture followed by source mutation; whether an effect is allowed depends on a separately stated freshness rule.
 
 ## 5. Ambiguities that must be resolved before producing a v1.1 data pack
 
