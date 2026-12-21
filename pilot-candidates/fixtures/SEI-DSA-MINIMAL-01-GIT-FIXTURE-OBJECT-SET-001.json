@@ -1,7 +1,7 @@
 {
   "schema_version": "dsa-minimal-01-git-fixture-object-set-0.1-draft",
   "record_id": "SEI-DSA-MINIMAL-01-GIT-FIXTURE-OBJECT-SET-001",
-  "status": "OBJECTS_CREATED_TREE_READBACK_PENDING_NOT_EXECUTED",
+  "status": "FOUR_TREES_READ_BACK_AND_RECONCILED_BLOBS_7_OF_7_VERIFIED",
   "repository": "eagleofthunderbolt-del/SEI-perposal",
   "purpose": "Synthetic Git object fixtures for DSA-Minimal-01 test-design only; never production source.",
   "created_on": "2026-12-22",
@@ -102,5 +102,12 @@
     "Malformed UTF-8 path bytes, duplicate tree names, unsupported modes, traversal parser behavior and no-write instrumentation remain unmaterialized.",
     "Objects are synthetic and do not represent canonical source code or production behavior.",
     "No test oracle is independently approved; no evaluator or tests were run."
-  ]
+  ],
+  "tree_readback_verification": {
+    "path": "pilot-candidates/reviews/SEI-DSA-MINIMAL-01-TREE-READBACK-VERIFICATION-001.json",
+    "blob_sha": "2fc2e3badf862208e7511ec9deecadd9f3f7ad0e",
+    "trees_verified": 4,
+    "all_truncated_flags_false": true,
+    "all_expected_leaf_path_sets_match": true
+  }
 }
