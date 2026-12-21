@@ -346,3 +346,13 @@
 - The implementation contract specifies inbound dispatch and outbound release interception points, but the inspected repository does not establish concrete GPT Web/ChatGPT Android runtime hooks or a gateway that blocks protected actions.
 - Corrected conclusion: substantial reference implementation exists on divergent branches, but production application enforcement and external deployment remain UNKNOWN / NOT DEMONSTRATED. No claim that no external deployment exists.
 - Static review only. No tests/builds/deployments/device actions/live app interactions or external messages. No canonical SEI, Shouter, Odin, Hooker or Notion writes. Memory Gate remains BLOCKED for gated engineering; no identity or independent Wilbur review is claimed.
+
+
+## Runtime evidence acquisition and acceptance packet — 2026-12-22
+
+- Created `reviews/ORVILLE-RUNTIME-EVIDENCE-ACQUISITION-AND-ACCEPTANCE-PACKET-001.md`, commit `b4c9ba418294920f55c63ec8818f1da3d7775867`.
+- Defines 12 evidence claims across runtime identity, task/role authority, authoritative context, inbound/outbound enforcement, failure behavior, replay resistance, evidence integrity, Reviewer boundary, Stage 2 authority, deployment and independent corroboration.
+- Defines E0–E3 evidence classes and 14 negative-test scenarios. Protected-action blocking requires version-pinned source plus executed evidence; identity/independence claims require a separately trusted authority or independent corroboration.
+- Separates GPT Web and ChatGPT Android evidence requirements. Explicitly warns that browser observation, AccessibilityService, notification listeners and caller-supplied identity labels do not independently establish policy enforcement.
+- Current classifications remain: reference validator/EventStore PARTIAL; CI fixture consistency only DEMONSTRATED; GPT Web and Android enforcement NOT DEMONSTRATED; trusted runtime principal/task-role resolver UNKNOWN; external deployment UNKNOWN; Memory Gate BLOCKED for gated engineering.
+- Packet is proposal-side only and is not an outbound request. No tests/builds/deployments/device actions/live app interactions or external messages. No canonical SEI, Shouter, Odin, Hooker or Notion changes.
