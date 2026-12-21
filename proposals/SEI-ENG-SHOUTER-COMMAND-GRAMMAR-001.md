@@ -118,3 +118,45 @@ If the archived v1.0 bare-token grammar remains authoritative, the README's UUID
 - **Grammar authority decision:** Pending Owner
 - **Implementation authorization:** Not granted
 - **Adoption:** Not granted
+
+
+## 8. Addendum — Owner-directed grammar authority located (2026-12-21)
+
+This addendum supersedes the earlier statements in Sections 3, 4, and 7 that the active grammar authority decision was pending.
+
+### E6 — Canonical SEI Owner-facing protocol
+
+File: `docs/OWNER-FACING-RESPONSE-AND-SHOUTER-COMMAND-PROTOCOL.md` on canonical SEI `main`  
+Commit: `e8d858dba2fa399dd68f009e06d682d034995aa0`  
+Blob SHA: `4e7e1ed8347b2b795a5d7420b936937d0f213dd9`  
+Effective date stated in the document: 2026-12-20
+
+The Owner-directed protocol explicitly requires exactly one terminal command per Owner-facing response. Its default is `//Shouter-ImDeactivating id=<UUIDv4>`; the UUID is part of command identity; a fresh UUIDv4 is required for each distinct newly issued command; `ImDeactivating` takes no message; notification commands require a parenthesized message and replace the default rather than supplementing it. It also says command emission does not prove that another AI received, read, or acted on the prompt, nor that an Owner notification was delivered or read.
+
+### E7 — Notion command-use correction record
+
+Record: `SEI-IC-SHOUTER-COMMAND-GUIDANCE-WRIGHT-20261219-001`  
+Page: `SEI / Shouter Command Use Correction — Wilbur and Orville — 2026-12-19`  
+Page ID: `43a56164-cab4-81dc-aed2-c9883537d311`
+
+The record's original examples show bare command tokens, but its appended dated Owner directive explicitly supplies the UUIDv4-bearing forms and says the mandatory default supersedes earlier guidance treating `ImDeactivating` as optional or exceptional. The canonical SEI protocol and the dated Owner directive agree on the UUID-bearing grammar.
+
+### Corrected finding
+
+- **Grammar authority:** RESOLVED by the Owner-directed protocol. The UUIDv4-bearing forms are the required Owner-facing wire syntax.
+- **Archived parser compatibility:** CONFIRMED INCOMPATIBLE with that requirement at the archived commit cited in E2. This is a stale archived implementation/contract compatibility issue.
+- **Current Shouter main parser behavior:** STILL NOT ESTABLISHED. The Android parser source was removed from Shouter `main` by commit `0aa85d4306a6d90f83cf7aa82153c1320432b2b8`; the current main project snapshot does not provide evidence that an active Android parser rejects the required syntax.
+- **Implementation status:** No parser, contract, test, Shouter, or canonical SEI changes were made or authorized.
+
+### Updated recommendation
+
+Do not ask the Owner to choose between the two grammars again; that decision is already explicit. If the archived Android parser is ever restored or reused, its parser, tests, and contract must be updated together to accept the Owner-directed UUIDv4 syntax and notification payload ordering. Until an active parser and its exact source revision are identified, report runtime compatibility as UNVERIFIED rather than as a current-main defect.
+
+### Updated decision record
+
+- **Evidence collection:** Completed read-only inspection, including E6 and E7.
+- **Grammar authority decision:** ESTABLISHED by Owner-directed protocol effective 2026-12-20.
+- **Archived parser compatibility:** INCOMPATIBLE with the established syntax.
+- **Current main parser verification:** UNVERIFIED; no active Android parser source identified on current main.
+- **Implementation authorization:** Not granted.
+- **Adoption of this proposal:** Not granted.
