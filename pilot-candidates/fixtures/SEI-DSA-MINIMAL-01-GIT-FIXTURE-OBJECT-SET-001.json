@@ -82,27 +82,45 @@
         "tree_sha": "e28b1d3d43c6e7eb1b4e1e17468aa1f9a0b47e03",
         "intended_entries": 7,
         "mutation": "adds hei_core/vendor as mode 160000 referencing an existing commit SHA"
+      },
+      {
+        "fixture_id": "FIX-TREE-CASEFOLD-COLLISION-001",
+        "tree_sha": "940cb8a730a27af418aeab0f0cefc88327eabd2e",
+        "intended_entries": 8,
+        "mutation": "adds hei_core/CLI.py alongside hei_core/cli.py; exact path set is distinct but case-fold collides"
+      },
+      {
+        "fixture_id": "FIX-TREE-BACKSLASH-PATH-001",
+        "tree_sha": "9a9d57892d72d7254ea1e1b64cbd6d77e6a9aa4a",
+        "intended_entries": 8,
+        "mutation": "adds a literal backslash in a Git path component: hei_core\\\\shadow.py"
+      },
+      {
+        "fixture_id": "FIX-TREE-UNICODE-NORMALIZATION-001",
+        "tree_sha": "47bd3d17d46eae8ed4014784aa1d183d89ed7393",
+        "intended_entries": 9,
+        "mutation": "adds NFC café.py and NFD café.py as distinct Git path byte sequences"
       }
     ]
   },
   "verified": {
     "blob_objects_fetched_back": 7,
     "blob_content_matches_created_payloads": true,
-    "tree_objects_created_by_GitHub_API": 4,
-    "tree_object_fetch_readback": "PASS_FOUR_OF_FOUR",
+    "tree_objects_created_by_GitHub_API": 7,
+    "tree_object_fetch_readback": "PASS_SEVEN_OF_SEVEN",
     "branch_or_ref_updated": false,
     "commits_created": false,
     "tests_executed": false,
-    "tree_readback_verification_blob": "2fc2e3badf862208e7511ec9deecadd9f3f7ad0e"
+    "tree_readback_verification_blob": "PENDING_NEW_REVIEW_RECORD"
   },
   "limitations": [
     "These synthetic objects are stored in SEI-Proposals Git object database, not the canonical SEI repository.",
     "No branch or ref was updated by tree-object creation.",
     "This is not a complete realization of all 22 catalog cases. It covers baseline, missing-path, symlink and gitlink tree shapes only.",
-    "Malformed UTF-8 path bytes, duplicate tree names, unsupported modes, traversal parser behavior and no-write instrumentation remain unmaterialized.",
     "Objects are synthetic and do not represent canonical source code or production behavior.",
     "No test oracle is independently approved; no evaluator or tests were run.",
-    "Tree path/mode read-back is structurally verified for the four listed trees; expected paths and fixture intent remain self-authored and are not independently oracle-approved."
+    "Tree path/mode read-back is structurally verified for the four listed trees; expected paths and fixture intent remain self-authored and are not independently oracle-approved.",
+    "Invalid UTF-8 raw path bytes, duplicate raw tree names, unsupported modes beyond current examples, traversal parser behavior and no-write instrumentation remain unmaterialized."
   ],
   "tree_readback_verification": {
     "path": "pilot-candidates/reviews/SEI-DSA-MINIMAL-01-TREE-READBACK-VERIFICATION-001.json",
