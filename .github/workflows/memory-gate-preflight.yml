@@ -1,0 +1,23 @@
+name: Memory Gate preflight (fail-closed)
+
+on:
+  push:
+    branches:
+      - "restart/SEIP-RESTART-001-clean-baseline-v2"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run canonical Gate snapshot and missing-identity negative test
+        run: python governance/memory_gate/run_preflight.py

@@ -1,0 +1,17 @@
+{
+  "workflow_run_id": 50850133656,
+  "workflow_job_id": 156944655467,
+  "tested_perposal_commit": "4280c07ad5c1020d5432b91677b24dac78ad9211",
+  "workflow": "Memory Gate preflight (fail-closed)",
+  "workflow_conclusion": "success",
+  "validator_status": "INVALID",
+  "validator_reasons": [
+    "authenticated_agent_id is required",
+    "event agent identity does not match independently authenticated identity"
+  ],
+  "action_allowed": false,
+  "preflight_outcome": "BLOCKED_AS_EXPECTED",
+  "checked_in_manifest_and_event_verified": true,
+  "snapshot_tree_sha": "861d08b86753c7c5d3d4bb4d9b4e88e4da8bf3da",
+  "interpretation": "CI success confirms the expected fail-closed behavior and checked-in evidence consistency. It does not mean the Memory Gate passed."
+}

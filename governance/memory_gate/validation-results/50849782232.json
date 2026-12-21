@@ -1,0 +1,15 @@
+{
+  "workflow_run_id": 50849782232,
+  "workflow_job_id": 156943428651,
+  "tested_perposal_commit": "d21089bb3893be603803819e920ea9143468e3fb",
+  "workflow": "Memory Gate preflight (fail-closed)",
+  "workflow_conclusion": "success",
+  "validator_status": "INVALID",
+  "validator_reasons": [
+    "authenticated_agent_id is required",
+    "event agent identity does not match independently authenticated identity"
+  ],
+  "action_allowed": false,
+  "preflight_outcome": "BLOCKED_AS_EXPECTED",
+  "interpretation": "The CI job passed because the canonical validator correctly rejected an event with no authenticated agent identity. This is a successful negative/fail-closed test, not a VALID Memory Gate event and not authorization to perform gated engineering work."
+}

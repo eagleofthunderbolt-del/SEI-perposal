@@ -1,0 +1,25 @@
+{
+  "event_id": "SEIP-RESTART-001-PREFLIGHT",
+  "authenticated_agent_id": null,
+  "task_id": "SEIP-RESTART-001",
+  "role": "IMPLEMENTER",
+  "snapshot_id": "sei-pr4-3fef0d93d043-required-memory-v1",
+  "retrieved_at": "2026-12-21T16:46:08.4464425Z",
+  "sources": {
+    "decisions": {
+      "path": "decisions.md",
+      "sha256": "5acce46a789a6ef105e9aa0d71f7634af1621220ed67566079809c3790c2db98",
+      "quote": "Relevant persistent memory and prior decisions must be checked before responding or acting on HEI engineering work."
+    },
+    "state": {
+      "path": "state.md",
+      "sha256": "89ffece1adc9ccae07d53cf959e7335b09a952d2c8ef3752b7222f57f46b51db",
+      "quote": "No formal HEI Task ID has been created for this branch-reconciliation activity."
+    },
+    "failed": {
+      "path": "failed.md",
+      "sha256": "604322d2aea449db0d21d32d97a3193c86e792166aa00423aa55170a85bbe5a9",
+      "quote": "MEMORY_GATE: BLOCKED: state: source snapshot hash mismatch; memory is stale"
+    }
+  }
+}
