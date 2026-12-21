@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/sei/dsa-minimal-01/manifest-0.1.schema.json",
+  "$id": "urn:sei:dsa-minimal-01:manifest:0.1",
   "title": "DSA-Minimal-01 Manifest 0.1",
   "type": "object",
   "additionalProperties": false,
