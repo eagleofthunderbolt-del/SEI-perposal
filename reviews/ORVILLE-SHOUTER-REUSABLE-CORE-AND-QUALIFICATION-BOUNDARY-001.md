@@ -74,3 +74,18 @@ The TC-010 candidate record states:
 ## Actions and limitations
 
 This report was created only in SEI-perposal. Shouter, Odin and canonical SEI were read-only. No tests/builds/devices/platform actions or outbound comments were performed. The two CI results above are retrieved historical exact-head records, not newly executed runs. No new Memory Gate pass, task promotion/start, R2 authorization, or independent Wilbur review is claimed.
+
+
+## Addendum — no-ledger Owner correction and scope caution
+
+A deeper read of the T-002 task record exposed an important qualification to the initial task summary above. The append-only record contains an explicit Owner correction dated 2026-12-16 stating Shouter does **not** require a retained response/identity ledger, tombstones, ledger migrations, ledger-based deduplication, a 10,000-entry retention requirement, a 256-active-request limit, or an equivalent request-queue ceiling. Later T-002 reconciliation also lists those ledger/reservation/reconciliation mechanisms as outside the retained product requirements. Older task-candidate text and historical acceptance vectors mentioning them are superseded.
+
+Therefore:
+- Do not interpret “local durable state layer” in the original task objective as authorization to revive the rejected general response ledger.
+- Do not carry the historical ledger, tombstone, request-ceiling or generic event-reconciliation design into a new implementation.
+- Distinguish product state persistence (for example, current Master ON/OFF preference where the active task requires it) from a general response-identity/event ledger.
+- The current TC-010 candidate's persistence obligation is specifically durable Master/Auto Follow state, migration read-back and process-death recovery; it remains a separate candidate not promoted/assigned/started.
+- PR #20's parser/typed-request increment does not implement that persistence, but its omission is not a defect in the narrow parser increment.
+- Before any future T-002 gap matrix, reconcile the original task objective, later Owner no-ledger correction, and subsequent Master OFF / Auto Follow decisions. Treat the latest Owner correction as controlling over the older ledger-bearing task prose.
+
+This addendum narrows the interpretation of the earlier “durable state/ledger” wording; no ledger requirement is being recommended.
