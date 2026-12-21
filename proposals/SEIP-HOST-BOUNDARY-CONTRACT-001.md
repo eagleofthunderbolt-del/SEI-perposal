@@ -1,0 +1,283 @@
+# Trusted Host Boundary Contract — SEI Agent Access
+
+**Contract ID:** SEIP-HOST-BOUNDARY-001  
+**Status:** Proposed interface contract; not adopted; not implementation-ready  
+**Task:** SEIP-RESTART-001  
+**Workspace:** SEI-perposal only  
+**Source baseline:** Canonical SEI draft PR #4, `3fef0d93d0438209a50f014eb65cf5cddd349c1c`  
+**Related:** `ORVILLE-ENFORCEMENT-BOUNDARY-001.md`, `SEIP-CANDIDATE-ROUND-STATE-001.md`
+
+## 1. Purpose and scope
+
+This document defines the minimum external host contract required if SEI exposes workflow operations to separate AI-agent runtimes.
+
+It does not assert that such a host exists. The bounded repository inspection found no concrete SEI application gateway or EventStore adapter in the inspected source snapshot and adjacent repositories. A private or deployed host may exist outside that inventory.
+
+This contract addresses the enforcement gap between:
+- a reference EventStore that contains useful domain and persistence logic; and
+- a deployed system that must authenticate agents, authorize every operation, protect reads, isolate the raw store, and resolve immutable artifacts.
+
+It is a proposal, not an adopted SEI requirement. It must be reconciled with canonical workflow/governance decisions before implementation.
+
+## 2. Security objectives
+
+A conforming host must provide evidence for all of the following:
+
+1. **Authenticated principal:** the host derives the caller identity from a trusted runtime/session, not from caller-supplied JSON fields.
+2. **Task-scoped role:** the host resolves the caller's current task assignment and role from authoritative state on every operation.
+3. **Complete mediation:** all agent reads and writes pass through the host authorization boundary.
+4. **No raw-store bypass:** agent runtimes cannot access EventStore objects, SQLite files/connections, database credentials, unrestricted package imports, generic SQL endpoints or privileged debug routes.
+5. **Response minimization:** no endpoint returns raw EventStore dictionaries; every response is an explicit allowlisted projection.
+6. **Artifact identity:** accepted handoffs and Reviewer retrieval bind to the exact immutable bytes whose digest is independently computed by a trusted resolver.
+7. **Stage isolation:** Stage 1 and Stage 2 access rules are enforced before content is delivered, not merely recorded as post-hoc attestations.
+8. **Auditable transitions:** state changes and their audit records are durable and transactionally associated.
+9. **Operational recoverability:** restart, backup, restore, duplicate delivery and partial failure behavior are defined and tested.
+10. **Evidence-based assurance:** tests distinguish persistence, service, host integration and deployment enforcement.
+
+## 3. Trust model and principals
+
+### 3.1 Trusted components
+
+The proposed trust boundary consists of:
+
+- **Agent runtime:** untrusted caller for authorization purposes, even if it is an approved agent.
+- **Host ingress:** authenticates runtime/session and establishes a non-forgeable principal context.
+- **Task/role authority:** provides active task, assignment, role, status and revocation state.
+- **Domain service:** performs validated workflow operations.
+- **EventStore/database:** persists domain state and events; reachable only by trusted service processes.
+- **Artifact resolver:** retrieves immutable object versions and computes content digests.
+- **Policy authority:** supplies immutable workflow, rubric and schema versions.
+- **Audit authority:** controls access to protected audit records.
+- **Outbox dispatcher:** delivers minimal notifications from durable outbox records.
+
+No component is trusted merely because it runs in the same repository or shares a GitHub credential.
+
+### 3.2 Principal context
+
+A host-derived principal context must include at least:
+
+- stable authenticated principal ID;
+- authentication method / issuer;
+- session or runtime identity;
+- issue and expiry times;
+- audience identifying the intended host service;
+- unique request ID;
+- revocation or session validity reference.
+
+Task ID and role must be resolved from authoritative assignment state, not trusted as caller assertions. If a signed task-scoped capability is used, it must be issued by an authority independent of the agent and bound to the principal, task, role, permitted actions, audience, expiry and nonce.
+
+Do not store signing keys or bearer credentials in SEI-perposal.
+
+### 3.3 Identity failure
+
+If authentication is absent, expired, unverifiable, revoked or has an invalid audience, reject the request before reading protected domain data. Do not fall back to a caller-supplied `agent_id`, environment variable controlled by the agent, repository username or free-form ActorContext.
+
+## 4. Request mediation contract
+
+Every host operation must follow this sequence:
+
+1. Authenticate the runtime/session.
+2. Resolve principal identity.
+3. Resolve current task assignment and role from authoritative state.
+4. Check task status, operation permission, stage, object ownership and relevant policy.
+5. Validate request schema and canonical request digest.
+6. Invoke the domain service using a host-created ActorContext.
+7. Commit the state transition and audit/outbox records atomically where required.
+8. Serialize only the response projection permitted to this principal.
+9. Emit security-safe logs/metrics without protected payloads.
+
+Authorization must precede idempotency replay, cache lookup, object existence disclosure and response construction. Error handling must avoid distinguishing unauthorized object IDs from nonexistent object IDs where that distinction leaks protected state.
+
+The host must not accept `principal_id`, `agent_id`, `role`, `reviewer_id`, `implementer_id`, or authorization scope as authoritative values from request bodies.
+
+## 5. Raw-store isolation requirements
+
+A conforming deployment must demonstrate:
+
+- EventStore construction occurs only inside a trusted service process.
+- Agent containers/processes have no filesystem permission to read the database, WAL, SHM, backup or migration files.
+- Agent runtime images do not contain database credentials or privileged service secrets.
+- Agent-facing code cannot import an unrestricted EventStore instance from a shared process.
+- No RPC, debug console, notebook, admin endpoint, metrics endpoint or support route exposes arbitrary store methods or SQL.
+- Host service account permissions are least-privilege and scoped to the required database and artifact namespace.
+- Backup/restore access is restricted and audited.
+- Deployment tests attempt direct DB/file access from the agent runtime and prove denial.
+
+If agents and EventStore execute in one process with shared memory and unrestricted imports, this isolation claim is not established by a facade class alone.
+
+## 6. Read projection contract
+
+All reads must be explicit domain projections. The raw methods `get_candidate`, `get_task`, `get_handoff`, `get_review`, `get_task_block`, `get_task_recovery` and `list_events` must not be exposed directly to agents.
+
+The projection service must:
+- resolve caller identity and current assignment on every request;
+- apply stage and workflow-state restrictions;
+- apply the Owner-adopted Candidate assessment visibility policy;
+- redact fields not permitted to the caller;
+- avoid returning full nested aggregates by default;
+- use pagination and bounded result sizes for collections;
+- scope caches by principal, task, stage and projection-policy version;
+- invalidate caches after state, assignment, policy or visibility changes;
+- prevent error bodies, traces and diagnostics from leaking protected fields.
+
+### 6.1 Candidate visibility remains a policy dependency
+
+The host must not assume that Candidate assessments are hidden until bilateral submission. The canonical contract at the inspected snapshot requires two separate assessments and explicit agreement but does not clearly specify pre-submission confidentiality.
+
+Before implementation, the Owner must define visibility for:
+- recommendation/priority key;
+- rationale;
+- evidence references;
+- assessor identity;
+- submission time;
+- prior/superseded assessments;
+- event history.
+
+Until then, the Candidate projection cannot be finalized. A secure implementation may deny ambiguous fields by default during a prototype, but that is a temporary fail-closed design choice, not an adopted workflow policy.
+
+### 6.2 Mutation receipts
+
+Mutation responses must be explicit minimal receipts, not calls to unrestricted getters. A receipt may contain:
+- operation ID;
+- entity/round ID;
+- committed state version;
+- accepted timestamp;
+- stable idempotency reference;
+- outcome code.
+
+It must not include another participant's submission, rationale, evidence payload or aggregate history unless explicitly allowed by adopted visibility policy.
+
+## 7. Artifact resolver contract
+
+The artifact resolver must accept a stable immutable object reference and return:
+- resolver/namespace ID;
+- immutable object version;
+- byte length;
+- media type where relevant;
+- SHA-256 computed over retrieved bytes;
+- immutable retrieval receipt / attestation reference.
+
+Required behavior:
+1. Reject mutable aliases as proof of artifact identity.
+2. Retrieve the exact immutable object version.
+3. Stream bytes and recompute SHA-256 independently of caller input.
+4. Verify expected digest and byte length.
+5. Fail closed on missing, inaccessible, changed or mismatched content.
+6. Ensure the Reviewer receives the exact verified object version.
+7. Bind the review record to the resolver receipt and immutable object identity.
+8. Re-verify or use an integrity-protected immutable object store at retrieval time.
+
+A syntactically valid 64-character digest supplied by an Implementer is not proof of content integrity. The EventStore source at the frozen baseline performs format validation and storage; the host resolver is an external dependency.
+
+## 8. Stage-specific access enforcement
+
+### Stage 1
+- Reviewer identity and assignment are authenticated by the host.
+- The Reviewer must not receive Implementer private context or identity-bearing metadata prohibited by the adopted blind-review policy.
+- Artifact and packet access must be provisioned by the host through a restricted retrieval route.
+- The host verifies masking/isolation before issuing access.
+- The system records an attestation tied to the exact handoff, packet digest and artifact digest.
+- The Reviewer cannot bypass the retrieval service and fetch the raw artifact from a shared store.
+
+### Stage 2
+- Context release occurs only after the adopted Stage 1 transition permits it.
+- The host resolves the exact approved context bundle and verifies its digest.
+- The Stage 2 Reviewer receives only the context allowed by the policy.
+- The review binds to the Stage 1 decision, exact handoff and immutable context bundle.
+- No direct raw-store getter may reveal Stage 2 context early.
+
+These are host enforcement obligations. EventStore callback invocation alone does not establish that the Reviewer could not retrieve content through another path.
+
+## 9. Audit, outbox and operational telemetry
+
+- Audit records are append-only and access-controlled.
+- Agent runtimes cannot list or query raw audit payloads.
+- Outbox events contain minimal metadata and opaque IDs, not rationale or evidence bytes.
+- Outbox delivery is at-least-once; consumers deduplicate by immutable event ID.
+- Delivery failure does not roll back a committed workflow transition.
+- Logs, traces, metrics, crash dumps and dead-letter records follow the same data classification and redaction rules.
+- Administrative audit access is separately authenticated, authorized and logged.
+- Retention, deletion, legal hold and export policies require Owner/governance adoption.
+
+## 10. Database topology and consistency
+
+The EventStore source describes a single-host SQLite reference. A local SQLite transaction can serialize writers against one database file; it does not create distributed consensus across independently writable copies.
+
+Before deployment, the host owner must specify:
+- single-process/single-host or multi-instance topology;
+- authoritative database location;
+- write serialization and lock behavior;
+- backup/restore and WAL handling;
+- migration locking and rollback;
+- process-crash recovery;
+- outbox dispatch recovery;
+- supported concurrent request volume;
+- whether any replicas are read-only and how stale reads are handled.
+
+If multiple instances can independently accept writes against separate SQLite files, an atomic bilateral release guarantee is not established.
+
+## 11. Evidence and acceptance matrix
+
+| ID | Evidence required | Test class | Pass condition |
+|---|---|---|---|
+| HB-01 | Principal cannot be supplied by request body | Host integration | Forged principal fields are ignored/rejected |
+| HB-02 | Expired/revoked session | Host integration | Denied before domain read |
+| HB-03 | Role/task reassignment | Host integration | Old role cannot read/write after revocation |
+| HB-04 | Raw getter access attempt | Deployment | Agent process cannot invoke or import raw store |
+| HB-05 | SQLite/WAL/backup access attempt | Deployment | Filesystem and credential access denied |
+| HB-06 | Generic SQL/debug endpoint probe | Host integration | No arbitrary query path |
+| HB-07 | Candidate projection | Host integration | Exact Owner-approved field visibility |
+| HB-08 | Mutation response | Host integration | Minimal allowlisted receipt only |
+| HB-09 | Event history | Host integration | Caller-scoped projection; no raw payload leak |
+| HB-10 | Mutable artifact alias | Domain + host | Rejected as immutable identity |
+| HB-11 | Wrong artifact digest | Domain + host | Resolver recomputation rejects |
+| HB-12 | Artifact substitution after handoff | Deployment/integration | Reviewer receives pinned bytes or request fails |
+| HB-13 | Stage 1 alternate retrieval route | Deployment | Reviewer cannot bypass isolation |
+| HB-14 | Stage 2 early context retrieval | Deployment | Denied until policy transition |
+| HB-15 | Duplicate outbox delivery | Persistence + integration | One logical notification effect |
+| HB-16 | Crash after commit before response | Persistence + integration | Retry returns same receipt |
+| HB-17 | Multi-instance concurrent release | Deployment | At most one durable release |
+| HB-18 | Logs/traces/error path | Host integration | No protected assessment or evidence payload leakage |
+| HB-19 | Backup/restore with open round | Operations | State and idempotency invariants preserved |
+| HB-20 | Policy version change | Domain + host | Pinned basis honored or round superseded under adopted rule |
+
+No test in this matrix has been executed.
+
+## 12. Assurance claims and prohibited overclaims
+
+A future report must distinguish:
+
+- **Unit/persistence verified:** database and domain invariants pass tests.
+- **Host integration verified:** authenticated routes, read projections and mutation responses pass.
+- **Deployment isolation verified:** process/filesystem/network controls prevent bypass.
+- **Operationally verified:** recovery, backups, outbox and supported topology behave as specified.
+
+Do not claim:
+- “agents cannot access raw data” based only on a facade unit test;
+- “identity is authenticated” because a request includes an agent ID;
+- “artifact is immutable” because its reference is a URL or its digest is well-formed;
+- “bilateral release is atomic” based only on one-process tests if deployment is multi-instance;
+- “Stage 1 is blind” because a callback returned true without testing alternate retrieval paths.
+
+## 13. Adoption dependencies
+
+Before this contract can become an implementation specification, identify and obtain decisions for:
+
+1. Actual host/runtime and service owner.
+2. Trusted identity issuer and task/role authority.
+3. Raw-store/database process boundary.
+4. Immutable artifact resolver and storage authority.
+5. Workflow/policy artifact version authority.
+6. Candidate assessment visibility policy.
+7. Pair grandfathering/revocation policy.
+8. Cancellation and correction authority.
+9. Database topology and recovery guarantees.
+10. Audit access and retention policy.
+
+If no external host currently exists, the host adapter and deployment isolation are first-class implementation scope, not assumptions that may be left to a later integration team.
+
+## 14. Disposition
+
+This contract translates the source-level enforcement gaps into testable host obligations. It is intentionally conservative and does not claim that the inspected EventStore is itself a deployed vulnerability.
+
+**Status remains proposed, not adopted, not implemented, and not tested.** Memory Gate remains blocked. No engineering work requiring Gate authorization is started. Canonical SEI and all adjacent repositories remain unchanged.
