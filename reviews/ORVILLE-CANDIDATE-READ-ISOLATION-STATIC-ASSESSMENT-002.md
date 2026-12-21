@@ -35,9 +35,9 @@ At the inspected commit:
 
 `get_candidate(candidate_id)` accepts no `ActorContext`. It returns the Candidate record plus every row from `candidate_assessments` and `priority_assessments` for that Candidate.
 
-Therefore, the exact reference-store API has a confirmed authorization mismatch: the mutation authenticates and authorizes the writer, but its return value is an unscoped aggregate containing the counterpart's assessment records where such records exist.
+Therefore, the exact reference-store API has a confirmed unscoped aggregate-return behavior. If the intended Candidate process requires unreleased assessments to remain confidential, the mutation response and getter do not enforce that policy at this layer. However, the inspected source does not itself establish that counterpart rationale is confidential before bilateral submission. That confidentiality/release rule must be made explicit by the Owner or authoritative HEI policy before this behavior can be classified as a policy violation.
 
-This finding is limited to the reference-store API at the inspected commit. It does not establish that an external agent-facing service exposes this method or these mutation return values.
+This is a confirmed reference-store/API design gap, not a demonstrated production vulnerability. The repository's own README says neither AI application's response-generation nor tool/action entry point is integrated and that the Gate is not yet an enforced application gateway. No supported agent-facing facade was found in the inspected repository snapshot. A separate external host remains unverified.
 
 ## 3. Existing test coverage observations
 
@@ -89,7 +89,7 @@ Stage 1 read isolation is a separate objective. The presence of unscoped methods
 
 ## 7. Recommendation
 
-**Static finding: CONFIRMED at the frozen PR #4 reference-store/API boundary.**
+**Static finding: CONFIRMED unscoped aggregate behavior at the frozen PR #4 reference-store/API boundary. Policy violation and production exposure: NOT ESTABLISHED.**
 
 Recommended next sequence:
 
@@ -111,3 +111,69 @@ This assessment is not a formal `ACCEPT` or `REJECT`, not an independent Wilbur 
 6. Does Stage 1 data require a separate access-control matrix and threat model?
 
 Silence is not agreement. Unresolved policy choices remain unresolved.
+
+
+## 9. Addendum: host boundary, release semantics, and round integrity
+
+**Additional exact-source inspection:** same canonical PR #4 head `3fef0d93d0438209a50f014eb65cf5cddd349c1c`.
+
+### 9.1 The repository does not implement an agent-facing gateway
+
+The inspected `README.md` (blob `e692add43ebf6e8e1f4257e6f437303644fb7fd5`) states:
+- Neither AI application's actual response-generation or tool/action entry point is integrated.
+- The Memory Gate is a library/CLI validator, not yet an enforced application gateway.
+- SQLite is a single-host reference store, not a distributed coordination authority or live AI runtime.
+
+The inspected `docs/WORKFLOW-IMPLEMENTATION-CONTRACT.md` (blob `6f95d056ce3a9d578389015b40a1c38c803d858a`) says a workflow service enforces permissions, but explicitly describes itself as an implementation contract, not evidence that controls are operational. The inspected CLI only invokes the Memory Gate validator and does not mediate EventStore reads or writes.
+
+**Conclusion:** no in-repository agent-facing Candidate facade/gateway is implemented in this frozen snapshot. That is stronger than saying a facade exists but lacks tests. It still does not prove whether a separate external host exists or what it enforces.
+
+### 9.2 Confidentiality is a policy decision, not something to infer from the data model
+
+The HEI implementation contract requires two separate Candidate assessments and explicit agreement for qualification. The inspected text does not clearly specify whether:
+- each assessor must remain blind to the other's rationale until both submit;
+- only recommendations are hidden while evidence references or status remain visible;
+- all assessment fields become visible after bilateral submission;
+- the second submission itself is the release event; or
+- a separate reconciliation acknowledgement is required.
+
+The read-isolation proposal defines a stronger confidentiality invariant, but it is a proposal for Owner consideration, not an adopted policy. Therefore this assessment does not label counterpart visibility an established policy violation. It confirms that the reference store does not implement actor-scoped reads or an explicit confidentiality release state.
+
+### 9.3 Round, revision, and retry integrity
+
+The exact inspected source shows:
+- Candidate's configured agent pair is stored at proposal time and later checks use that recorded pair.
+- No pair epoch/version or explicit supersession mechanism was found in the inspected Candidate schema and methods.
+- Assessment tables use row IDs but no visible unique constraint on (candidate, assessor, round), no round key, and no idempotency key/request digest.
+- Each assessment call inserts a new row. Status derives from the latest row per assessor.
+- Candidate evidence updates increment Candidate state version, but assessment rows do not bind to a Candidate revision or evidence-manifest digest.
+- `BEGIN IMMEDIATE` serializes writes for this single-host SQLite reference store; it does not provide retry idempotency or establish a confidentiality barrier.
+- No durable `RECONCILIATION_READY` or equivalent release state was found in the inspected methods/schema.
+
+These are confirmed absences from the inspected source portions, not claims about any external host.
+
+### 9.4 Revised implementation questions
+
+Before any engineering implementation, authoritative policy/design must resolve:
+
+1. Whether assessments are confidential before bilateral submission and exactly which fields are protected.
+2. Whether bilateral submission atomically releases a defined projection or requires a separate acknowledgement.
+3. Whether each participant may revise an assessment, and how retries are distinguished from new submissions.
+4. Whether material evidence/scope changes supersede an open assessment round.
+5. Whether pair reconfiguration revokes or grandfathers existing rounds.
+6. Which trusted audit principal may inspect the complete immutable record.
+
+If blind assessment is approved, the design should bind both submissions to the same Candidate/evidence revision and pair version, define idempotent retry behavior, and release only through a durable atomic state transition. Those are design recommendations, not current policy.
+
+### 9.5 Revised disposition
+
+- Unscoped `get_candidate()` aggregate: **CONFIRMED**.
+- Mutation methods return that aggregate after commit: **CONFIRMED**.
+- In-repository agent-facing facade/gateway: **NOT IMPLEMENTED in inspected snapshot**.
+- External production host exposure: **UNRESOLVED**.
+- Confidentiality requirement as adopted Owner/HEI policy: **NOT ESTABLISHED by inspected source**.
+- Explicit round/release barrier in raw EventStore: **NOT FOUND**.
+- Per-round idempotency and evidence revision binding: **NOT FOUND**.
+- Production vulnerability or exploit: **NOT ESTABLISHED**.
+
+This refined assessment supersedes any broader reading of “authorization mismatch” in Sections 2 and 7. It keeps the code facts, policy decision, and deployment claim separate.
