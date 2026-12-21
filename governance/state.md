@@ -86,3 +86,13 @@
 - Scope limitation: this is a connected-account issue-tracker snapshot, not proof no task exists in Notion, other private systems or other repositories.
 - Conclusion: no existing R0/R1 task identified in the two accessible issue trackers. Candidate read isolation remains R2 under prior D-01 assessment; handoff verification lacks a qualified host/resolver task; platformer remains research-only; DSA remains design-only.
 - No issue/task/role/risk classification was created or changed. No implementation, tests, builds, runtime probes or deployments. No Memory Gate VALID result. No independent Wilbur authentication/agreement. Canonical SEI and adjacent repositories unchanged.
+
+
+## Pilot candidate lineage and roadmap freshness — 2026-12-21
+
+- Fetched Notion HEI-PILOT-001 page `43756164-cab4-8171-852c-f77df1d5c692`, last fetched timestamp 2026-12-15T21:53:50.984Z, verification unverified.
+- HEI-PILOT-001 explicitly records final disposition NOT PROMOTED — PRESERVED AS PREDECESSOR after two inspections. Defects: protocol/governance amendment was misclassified R1 though D-01 makes it R3; activity lacked a concrete engineering deliverable and measurable technical acceptance tests. It explicitly names HEI-PILOT-002 as successor.
+- Re-fetched HEI Completion Roadmap page `43756164-cab4-8123-9cd1-d2b7d4228a15`, last fetched timestamp 2026-12-18T06:55:26.675Z, verification unverified. Its P1 branch-reconciliation history is not proof of a current active task, current canonical repository equivalence or task carry-forward.
+- Created `governance/updates/2026-12-21-pilot-candidate-lineage-addendum-001.md`, commit `5899b2f07bb8fc27135bea9d1ac207cd368ed572`.
+- Conclusion unchanged: no eligible R0/R1 pilot task established. HEI-PILOT-001 is rejected predecessor; HEI-PILOT-002 remains unpromoted; historical roadmap P1 is not assumed active; R2 security work cannot be relabelled R1.
+- No Notion writes, task/candidate changes, implementation, tests, builds, runtime probes or deployments. No Memory Gate VALID result. No independent Wilbur authentication/agreement. Canonical SEI and adjacent repositories unchanged.
