@@ -458,3 +458,17 @@
 - Official sources: Android AccessibilityService API, AccessibilityEvent API, Accessibility service guide, and Views service guide; URLs are recorded in the report.
 - No code/tests/builds/emulator/device actions/live app interactions/permission changes/notifications/sends/external messages. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
 - Technical Memory Gate remains BLOCKED for gated engineering.
+
+
+## Desktop Chrome extension feasibility assessment — 2026-12-22
+
+- Created `reviews/ORVILLE-DESKTOP-CHROME-EXTENSION-FEASIBILITY-ASSESSMENT-001.md`, commit `760c38c12229572ad057c77e35d0b111e0b1c52d`.
+- Official Chrome Web Store guidance states extensions are available on computers, not mobile devices, even in desktop mode. Standard Chrome Android therefore cannot use this conventional extension route.
+- Desktop Chrome APIs document tab URL metadata under permissions, host-scoped access, script injection, and content scripts that inspect page DOM and message with the extension. Desktop GPT Web is a stronger candidate for origin/tab identity than Android Accessibility, but not qualified.
+- A desktop extension still cannot assert complete message capture merely from non-empty DOM text. Message boundary, virtualized/collapsed content, selector drift, DOM mutation and tab/document navigation races require empirical conformance evidence.
+- Proposed narrow origin allowlist, least-privilege host permissions, extension service worker for tab metadata, content script for candidate DOM snapshot, shared DMSC envelope/parser, and separate same-tab insertion-only effect adapter.
+- Explicitly separates desktop GPT Web, GPT Web in Chrome Android (extension route unavailable), and native ChatGPT Android (separate Accessibility provider, still not qualified).
+- Bounded GitHub code searches for manifest.json, chrome.runtime.onMessage, chrome.tabs.query and content_scripts in Shouter returned no indexed matches; index coverage is not proof of absence.
+- Added 22 proposed conformance cases. No tests executed.
+- No extension code, tests, builds, installation, browser/device interactions, permission changes, notifications, sends, or external messages. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
+- Technical Memory Gate remains BLOCKED for gated engineering.
