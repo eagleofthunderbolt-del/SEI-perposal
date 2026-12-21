@@ -485,3 +485,14 @@
 - Qualification remains NOT ESTABLISHED: no ChatGPT DOM selectors or complete-message extraction were tested; no extension code, installation, browser interaction, or live app action occurred.
 - Recommendation: before implementation, require an explicit desktop target decision, controlled ordinary/adversarial DOM corpus, versioned message-boundary specification, and provider evidence for complete snapshot capture. Do not treat desktop Chrome as a substitute for Chrome Android.
 - Technical Memory Gate remains BLOCKED for gated engineering. This was proposal/review work only; no tests/builds/deployments or outbound messages. Only SEI-perposal modified.
+
+
+## DMSC controlled corpus and provider qualification protocol — 2026-12-22
+
+- Created `proposals/SEIP-DMSC-CONTROLLED-CORPUS-AND-QUALIFICATION-001.md`, commit `0e26af6cd30542d8154d28b572f9b63bf6246818`.
+- Defines three distinct evidence classes: SYNTHETIC, CAPTURED and ADVERSARIAL. Synthetic fixtures can test parser/boundary behavior but cannot qualify a live provider.
+- Specifies 35 synthetic scenarios across ordinary message structures, boundary ambiguity, capture/mutation failures and command grammar, plus eight adversarial DOM scenarios.
+- Defines independent expected-text oracle requirements, false-acceptance-focused metrics, version-bound qualification states, privacy/retention rules and execution-reporting constraints.
+- No live ChatGPT DOM corpus was captured; no browser, account or extension was accessed. No tests, builds, device actions, composer effects, notifications or sends occurred.
+- Qualification remains NOT TESTED / NOT ESTABLISHED. DMSC remains draft and unadopted. Technical Memory Gate remains BLOCKED for gated engineering.
+- Proposal-only work in SEI-perposal; no writes to canonical SEI, Shouter, Odin, Hooker or Notion.
