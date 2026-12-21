@@ -496,3 +496,14 @@
 - No live ChatGPT DOM corpus was captured; no browser, account or extension was accessed. No tests, builds, device actions, composer effects, notifications or sends occurred.
 - Qualification remains NOT TESTED / NOT ESTABLISHED. DMSC remains draft and unadopted. Technical Memory Gate remains BLOCKED for gated engineering.
 - Proposal-only work in SEI-perposal; no writes to canonical SEI, Shouter, Odin, Hooker or Notion.
+
+
+## DMSC synthetic fixture pack — 2026-12-22
+
+- Created `fixtures/dmsc/SEIP-DMSC-FIXTURE-PACK-001.json`, initial commit `55b0e98001ca462cd19f9b825608239810cf9454`; corrected field mapping in follow-up commit `4da6989f53bb765beaa0ec779017e7621c821fea`.
+- Pack contains 43 structured cases: SYN-001..SYN-035 and ADV-001..ADV-008, with expected scope count, exact synthetic text where applicable, provider disposition, rejection reason, parser result and explicit no-effect invariant.
+- Fixture content digests remain null intentionally because canonical serialization/digest domain has not been adopted.
+- The first write's field mapping was detected during read-back and corrected before acceptance; final read-back is required below.
+- These are abstract synthetic fixtures, not live ChatGPT DOM captures and not provider test results. No test harness was executed.
+- No extension, browser, account, device or composer interaction occurred. No notifications or sends. Technical Memory Gate remains BLOCKED for gated engineering.
+- Proposal/test-data work only in SEI-perposal; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
