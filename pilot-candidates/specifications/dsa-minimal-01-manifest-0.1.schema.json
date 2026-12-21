@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/sei/dsa-minimal-01/manifest-0.1.schema.json",
+  "title": "DSA-Minimal-01 Manifest 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_version",
+    "source",
+    "scope",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "dsa-minimal-01-manifest-0.1"
+    },
+    "profile_version": {
+      "const": "dsa-minimal-01-profile-0.1"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "commit",
+        "tree",
+        "object_format"
+      ],
+      "properties": {
+        "repository": {
+          "const": "eagleofthunderbolt-del/SEI"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "tree": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "object_format": {
+          "const": "sha1"
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root",
+        "traversal",
+        "selection",
+        "allowed_modes",
+        "unicode_version"
+      ],
+      "properties": {
+        "root": {
+          "const": "hei_core/"
+        },
+        "traversal": {
+          "const": "DIRECT_CHILDREN"
+        },
+        "selection": {
+          "const": "regular_blob_basename_suffix_ascii_.py"
+        },
+        "allowed_modes": {
+          "const": [
+            "100644",
+            "100755"
+          ]
+        },
+        "unicode_version": {
+          "const": "15.1.0"
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entry_id",
+          "path_bytes_hex"
+        ],
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "path_bytes_hex": {
+            "type": "string",
+            "pattern": "^(?:[0-9a-f]{2})+$"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
