@@ -255,3 +255,201 @@ These are design requirements only. They have not been implemented or executed.
 - No Memory Gate pass is claimed.
 - No independent authenticated Wilbur review or bilateral task agreement is established.
 - No canonical SEI, Shouter, Odin or Hooker files were modified.
+
+
+## 14. Design revision addendum — adversarial findings F-01 through F-07
+
+This addendum tightens the design in response to `ORVILLE-CANDIDATE-ROUND-STATE-CHALLENGE-001`. It does not silently adopt a visibility policy or pair-revocation policy. Sections 1–13 remain the original proposal; where this addendum is more precise, it is the proposed revision for future review.
+
+### 14.1 Atomic evidence snapshot (F-01)
+
+Round opening must use a resolver contract that returns a verified immutable object descriptor, not merely a URL or caller-supplied digest.
+
+Required descriptor fields:
+
+- `resolver_id` and immutable resolver/object version;
+- opaque immutable object reference;
+- byte length;
+- SHA-256 digest computed over the exact bytes retrieved;
+- media/content type where meaningful;
+- verification timestamp and resolver attestation/reference.
+
+Required sequence:
+
+1. Read the Candidate content revision and evidence-reference set.
+2. Resolve every evidence item to an immutable version or copy it into a controlled content-addressed store.
+3. Stream the exact immutable bytes and calculate length and SHA-256. Do not trust a digest supplied by the proposer.
+4. Construct the canonical manifest from the verified descriptors.
+5. In one database write transaction, re-read Candidate content revision and evidence-reference set.
+6. If either changed since step 1, abort and restart resolution.
+7. Persist the round, immutable descriptors and manifest digest atomically.
+8. Enforce at most one active round for the chosen Candidate/revision/phase basis.
+
+If the resolver cannot guarantee immutable version semantics and the system cannot copy the bytes into controlled storage, round opening fails closed. It may record an unverified reference for investigation, but such a round cannot be described as evidence-verified or proceed to assessment.
+
+This avoids holding a database write lock while downloading large objects while still detecting Candidate mutation during resolution. The immutable object version prevents a locator's content from changing after resolution.
+
+### 14.2 Canonical serialization contract (F-02)
+
+Proposed manifest schema identifier: `sei.candidate-evidence-manifest/v1`.
+
+Canonicalization rules:
+
+- UTF-8 output.
+- Unicode strings normalized to NFC before validation and serialization.
+- Object keys are unique and serialized in lexicographic Unicode code-point order.
+- Arrays preserve the explicitly defined semantic order; evidence descriptors are ordered by normalized stable evidence ID, then immutable object reference.
+- Only strings, integers, booleans, arrays, objects and explicit null are allowed; floating-point values are prohibited.
+- Integers use base-10 minimal representation with no leading zeroes except zero itself.
+- No insignificant whitespace.
+- Duplicate JSON keys, invalid UTF-8, non-NFC input after normalization conflicts, unknown fields and unknown schema versions are rejected.
+- The manifest contains schema ID, Candidate ID, content revision, phase, policy references and evidence descriptors.
+- The digest input is the UTF-8 bytes of the literal domain prefix `SEI-CANDIDATE-EVIDENCE-MANIFEST\0v1\0` followed by canonical manifest bytes.
+- Digest is lowercase hexadecimal SHA-256.
+
+The implementation must publish golden test vectors containing input objects, canonical byte strings and expected digests. Cross-language implementations must pass the same vectors. This specification is a proposal and must be reconciled with any canonical serialization convention already adopted by SEI before implementation.
+
+### 14.3 Immutable accepted submissions and correction (F-03)
+
+An accepted submission is append-only and cannot be edited, deleted, withdrawn through retry, or replaced by another idempotency key.
+
+- A transport retry of the same accepted request returns the original minimal receipt.
+- A semantically corrected recommendation/rationale requires an authorized cancellation or supersession of the still-unreleased round, followed by a new round ID.
+- The original accepted submission remains in protected audit history and cannot count toward the new round.
+- Cancellation after one participant submits must preserve that submission and record who authorized cancellation, when, and why under the adopted audit policy.
+- Whether an Owner may cancel after one submission, and what notification/visibility follows, remains an explicit governance decision.
+- A released `RECONCILIATION_READY` round cannot be retroactively rewritten. Any reconsideration is a new revision/round linked to the prior released round.
+
+### 14.4 Pin the full policy and schema basis (F-04)
+
+Each round must pin immutable references/digests for:
+
+- workflow contract version;
+- qualification policy/rubric version;
+- assessment request schema version;
+- evidence manifest schema version;
+- pair-policy version, only where a trusted authority supplies one;
+- any additional policy explicitly used to validate or interpret the assessment.
+
+The round identity digest is computed from a versioned canonical round descriptor containing Candidate ID, content revision and digest, phase, pinned pair identities, evidence manifest digest, workflow/policy/schema references, and round sequence.
+
+A policy update does not mutate an existing round's pinned basis. Unless the adopted policy explicitly permits grandfathering, an open round is superseded when a policy change makes its assessment basis obsolete. The policy authority and its version semantics must be identified before implementation; a mutable branch name or URL is not an immutable policy reference.
+
+### 14.5 Candidate eligibility and one-active-round invariant (F-05)
+
+Round opening must define allowed Candidate states per phase in the adopted workflow contract. The implementation must not infer eligibility merely from the presence of a Candidate row.
+
+Proposed invariant:
+
+- At most one active round for a Candidate, content revision and phase.
+- Active means `OPEN` or `PARTIALLY_SUBMITTED`.
+- Enforce this with a database uniqueness/partial index where supported and a transactionally serialized check.
+- Round opening rechecks Candidate status, content revision, policy version and evidence basis before insert.
+- A terminal round cannot be reopened; a replacement receives a new round ID and sequence.
+- `RECONCILIATION_READY` release and the downstream Candidate qualification transition must be one transaction if the workflow contract defines them as one logical transition. Otherwise, define a durable intermediate state and idempotent downstream consumer, with explicit recovery semantics.
+- The exact Candidate states, qualification status and downstream transition name require contract-owner confirmation.
+
+### 14.6 Principal-scoped idempotency and safe replay (F-06)
+
+Idempotency key scope:
+
+`authenticated_principal_id + operation + round_id + idempotency_key`.
+
+Each record stores:
+
+- canonical request digest;
+- authenticated principal;
+- operation and round ID;
+- accepted/rejected outcome;
+- minimal immutable receipt;
+- creation time and retention/expiry metadata.
+
+Replay rules:
+
+1. Authenticate the current principal.
+2. Re-authorize that principal for the operation and round under current policy.
+3. Look up the scoped idempotency record.
+4. If key and digest match, return only the receipt fields currently permitted to that principal.
+5. If key matches but digest differs, return an idempotency conflict without disclosing stored request data.
+6. If a different principal presents the same key, it resolves to a different scope and cannot retrieve the original record.
+7. A participant who has since lost access cannot use an old key to retrieve another participant's submission or rationale.
+8. Retention must cover the full supported retry window and audit requirement. Expired keys must not silently permit a duplicate accepted participant submission because the unique participant-per-round invariant remains independently enforced.
+
+Authorization must precede all replay responses. Receipts contain no rationale, evidence payload or other participant's private fields unless the adopted visibility policy explicitly permits them.
+
+### 14.7 Separate audit, outbox and agent-facing projections (F-07)
+
+Three distinct schemas and access paths are required:
+
+**Internal audit event**
+- Append-only, access-controlled.
+- May preserve the complete event and actor attribution required for accountability.
+- Not directly readable by agent runtimes.
+- Access is limited to the trusted host/audit authority under adopted retention policy.
+
+**Transactional outbox event**
+- Inserted in the same transaction as the state transition.
+- Contains opaque round ID, event type, schema version and monotonic event/aggregate version only.
+- Contains no rationale, evidence bytes, private assessment payload or hidden participant fields.
+- Delivery is assumed at-least-once. Consumers deduplicate by immutable outbox event ID.
+- Delivery failure does not reverse or block a committed release. Retry and dead-letter handling must preserve the same data minimization.
+
+**Agent-facing projection**
+- Produced only by the trusted facade.
+- Applies the Owner-adopted visibility policy to every read and response.
+- Uses authorization-scoped cache keys; cache invalidation follows durable round version changes.
+- Error responses, metrics, traces, logs and support diagnostics must not serialize protected assessment data.
+
+A notification is never proof of release. The durable round row and its committed status are authoritative.
+
+### 14.8 Revised acceptance tests
+
+Add the following to the original 24 tests:
+
+25. Evidence locator mutates after resolution; immutable version still yields the exact bytes/digest pinned to the round.
+26. Candidate evidence set changes during resolution; round opening aborts and does not persist a mixed snapshot.
+27. Candidate content changes between initial read and round insert; transactional recheck aborts.
+28. Canonicalization golden vectors match byte-for-byte across implementations.
+29. Duplicate keys, invalid UTF-8, unsupported types and unknown manifest versions are rejected.
+30. Same evidence represented by equivalent normalized Unicode produces the specified canonical digest.
+31. Accepted submission cannot be overwritten, deleted or amended by retry.
+32. Correction requires authorized supersession/new round and preserves original audit record.
+33. Workflow/rubric/schema policy version changes invalidate an open round unless an adopted grandfather rule says otherwise.
+34. Concurrent round openings create at most one active round for the same Candidate/revision/phase.
+35. Ineligible Candidate state cannot open a round.
+36. Release-to-qualification transition is atomic or uses the specified recoverable intermediate state.
+37. Replay by a different principal cannot retrieve the original participant's receipt.
+38. Replay after authorization revocation is denied before receipt disclosure.
+39. Same scoped idempotency key with changed request digest is rejected without leaking stored payload.
+40. Outbox event contains no rationale or evidence payload.
+41. Duplicate outbox delivery is safely deduplicated.
+42. Outbox delivery failure does not alter durable release state.
+43. Logs, traces, exceptions, metrics and dead-letter records contain no protected rationale.
+44. Expired idempotency record does not permit a second accepted submission by the same participant in the round.
+45. Process crash/restart after commit but before response returns the original receipt on retry.
+46. A second active round cannot open while an earlier round remains partially submitted.
+47. Migration preserves open-round state, accepted submissions, idempotency records and audit references without silently changing round identity.
+
+These tests remain proposed only; none have been run.
+
+### 14.9 Remaining decisions and dependencies
+
+The addendum does not resolve these external dependencies:
+
+- Owner decision on assessment visibility.
+- Owner decision on pair grandfathering versus revocation.
+- Owner decision on cancellation after a first submission.
+- Authoritative Candidate eligibility/status transition contract.
+- Trusted identity and authorization facade, including proof that raw EventStore access is unreachable from agent runtimes.
+- Immutable evidence resolver/content-addressed storage authority.
+- Immutable policy artifact/version authority.
+- Supported database topology and recovery guarantees.
+- Audit retention and authorized audit-reader policy.
+
+Until those dependencies are identified and adopted, the design remains conceptual and must not be presented as an enforceable security boundary.
+
+## 15. Revised disposition
+
+The round design is more precise after this addendum, but remains **not implementation-ready**. The highest-risk unresolved dependency is the trusted host boundary: schema constraints and SQLite transactions cannot authenticate agents or prevent a runtime from bypassing the facade if it can access the raw store.
+
+The next review should challenge the revised invariants and identify which are enforceable in the reference EventStore versus which require external host infrastructure. No implementation or tests are authorized by this proposal.
