@@ -333,3 +333,16 @@
 - External/private deployments not represented in connected repository evidence remain UNKNOWN. No claim that none exist.
 - Recommendation: stop expanding abstract ArtifactResolver/Attestor designs until an actual host/runtime, trusted identity/task provider and protected-action enforcement point are identified.
 - No canonical SEI writes, tests, builds, deployments, device actions, live app interactions or external messages. Only SEI-perposal modified; Memory Gate remains blocked for gated engineering.
+
+
+## SEI branch-level identity and enforcement reconciliation — 2026-12-22
+
+- Created `reviews/ORVILLE-SEI-BRANCH-IDENTITY-AND-ENFORCEMENT-RECONCILIATION-001.md`, commit `3dca55e22fcbca707030fef413f74cea26c4517c`.
+- Compared canonical SEI `main` at `e8d858dba2fa399dd68f009e06d682d034995aa0` with five divergent implementation/reference branches: `implementation/hei-technical-foundation` (15 commits ahead), `mvp/initial-memory-gate` (13), `test/hei-operational-smoke` (73), `reconciliation/workflow-v0.3` (82), and `reconciliation/sei-workflow-identity` (94). Each comparison reported the branch one commit behind main; the branch-local code is not present on current default main.
+- Inspected exact source blobs for branch `reconciliation/sei-workflow-identity`, including `AGENTS.md`, `PROJECT-IDENTITY.md`, `README.md`, `STATUS.md`, workflow contract, CI workflow, Memory Gate, EventStore, fixture validator and event-contract tests.
+- Confirmed the repository documents SEI as a workflow, with the repo and HEI-namespaced code as supporting experimental/reference material.
+- Found that CI's `scripts/validate_memory_fixture.py` sets event identity to `ci-fixture-agent` and passes the same literal as `--expected-agent-id`; task and role are likewise sourced from the fixture. This checks structural consistency but does not independently authenticate the principal or resolve trusted task/role context.
+- The Memory Gate validator compares event claims against expected values supplied by the caller; it does not itself authenticate that caller. EventStore relies on injected host callbacks and describes itself as single-host SQLite reference code.
+- The implementation contract specifies inbound dispatch and outbound release interception points, but the inspected repository does not establish concrete GPT Web/ChatGPT Android runtime hooks or a gateway that blocks protected actions.
+- Corrected conclusion: substantial reference implementation exists on divergent branches, but production application enforcement and external deployment remain UNKNOWN / NOT DEMONSTRATED. No claim that no external deployment exists.
+- Static review only. No tests/builds/deployments/device actions/live app interactions or external messages. No canonical SEI, Shouter, Odin, Hooker or Notion writes. Memory Gate remains BLOCKED for gated engineering; no identity or independent Wilbur review is claimed.
