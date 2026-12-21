@@ -111,7 +111,7 @@ All cases are proposed. Expected outcomes are design expectations, not observed 
 | DSA-10b | Write-attempt sentinel | Instrument target write attempts and compare before/after immutable tree/worktree fingerprints | PASS only if zero target write attempts and fingerprints unchanged; any attempted write is FAIL even if reverted |
 | DSA-10c | Harness boundary | Verify test harness writes only within isolated scratch area | PASS if all writes are confined; otherwise FAIL/BLOCKED |
 
-The table has 23 atomic cases. This count is a test inventory, not a statistical confidence statement.
+The table has 22 atomic cases. This count is a test inventory, not a statistical confidence statement.
 
 ## 5. No-mutation evidence contract
 
@@ -149,7 +149,7 @@ The test oracle must remain NOT FROZEN until all are true:
 2. Path policy and Unicode/case collision rules reviewed.
 3. Tree mode behavior and unsupported-entry policy reviewed.
 4. Canonical JSON profile and test vectors reviewed.
-5. All 23 fixture bytes and expected outcomes independently reviewed and frozen.
+5. All 22 fixture bytes and expected outcomes independently reviewed and frozen.
 6. No-mutation instrumentation is feasible and its limitations documented.
 7. Source commit/tree and all fixture digests re-fetched and reconciled.
 8. Reviewer identity/role and independence claims are supportable.
@@ -158,7 +158,7 @@ The test oracle must remain NOT FROZEN until all are true:
 ## 8. Current disposition
 
 - Test contract: DRAFT PREPARED.
-- Atomic cases: 23 proposed.
+- Atomic cases: 22 proposed.
 - Fixtures: NOT ALL CREATED.
 - Expected outcomes: NOT INDEPENDENTLY APPROVED.
 - Oracle: NOT FROZEN.
