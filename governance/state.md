@@ -117,3 +117,14 @@
 - Created `governance/updates/2026-12-21-shouter-pilot-task-reconciliation-001.md`, commit `ac8ed22eec202cc9e3a2eb261c894e3fcc4bcd36`.
 - No Shouter/Odin/canonical SEI writes, no task promotion/assignment, no implementation/tests/builds/device actions/live UI interaction/outbound messages. SEIP-RESTART-001 Memory Gate remains BLOCKED for gated engineering; this was proposal-only R0 evidence reconciliation.
 - No independent authenticated Wilbur review is claimed.
+
+
+## Shouter PR #46 controlling-contract audit — 2026-12-21
+
+- Retrieved the full “Shouter — Parallel Workstream Contract and Qualification Register” Notion record (page `43856164-cab4-8180-a86f-d7e76ec38b86`, last edited 2026-12-17T10:57:22Z; verification unverified) and PR #46 metadata/diff.
+- Corrected earlier interpretation: the later Owner direction does NOT require commands to be final response lines. It requires a complete standalone command line anywhere in the designated assistant-message snapshot, with surrounding prose permitted. It also removes response-completion/generation-finality prerequisites while retaining complete, unambiguous snapshot requirements.
+- Later Owner direction supersedes PR #46's added completion/finality gate, final-line-only parser, and old NotifyOwner pause/explicit-clearance semantics. Current behavior is NotifyOwner exact-payload notification then Master OFF until manual re-enable; NotifyButContinue exact-payload notification and Master remains ON.
+- PR #46 also needs evidence that one changed Android accessibility node is a complete designated message snapshot; a caller-supplied `snapshotComplete` flag alone does not establish capture completeness.
+- Created `reviews/ORVILLE-SHOUTER-PR46-CONTROLLING-CONTRACT-AUDIT-001.md`, commit `7b92f627b6704aca117216031d460aaa3b48b940`.
+- PR #46 remains OPEN/DRAFT/UNMERGED. Its branch-added paths return 404 on default-branch fetch; no conclusion is drawn about all current default-branch code. No tests/CI/build/emulator/device/live-app actions were performed.
+- No changes to Shouter/Odin/canonical SEI; no outbound comments; no independent authenticated Wilbur review. SEIP-RESTART-001 remains proposal-only with Memory Gate BLOCKED for gated engineering.
