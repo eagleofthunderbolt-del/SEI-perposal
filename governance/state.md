@@ -96,3 +96,13 @@
 - Created `governance/updates/2026-12-21-pilot-candidate-lineage-addendum-001.md`, commit `5899b2f07bb8fc27135bea9d1ac207cd368ed572`.
 - Conclusion unchanged: no eligible R0/R1 pilot task established. HEI-PILOT-001 is rejected predecessor; HEI-PILOT-002 remains unpromoted; historical roadmap P1 is not assumed active; R2 security work cannot be relabelled R1.
 - No Notion writes, task/candidate changes, implementation, tests, builds, runtime probes or deployments. No Memory Gate VALID result. No independent Wilbur authentication/agreement. Canonical SEI and adjacent repositories unchanged.
+
+
+## Participant application selection vs authenticated identity — 2026-12-21
+
+- Re-fetched Owner Decision Record D-01 through D-08, Notion page `43756164-cab4-81b8-bb0a-f43d51e4bd21`, last edited 2026-12-18T06:55:09.793Z, verification state unverified.
+- C7 formally selects GPT Web and ChatGPT Android as the two participant applications. GPT Web's browser is a replaceable implementation choice. This supersedes any statement that the applications themselves remain unselected.
+- Selection does not authenticate runtime instances/principals, establish a trusted agent identity, prove per-app resource retrieval, or identify response/action interception points. These remain unverified.
+- Fetched C6 Owner Decision Package `43856164-cab4-816e-9f30-f9571a2da1cc`; the separate C6 decision remains unresolved. Its R2 security-boundary candidate has no Task ID, task-specific roles, action-specific R2 authorization or implementation permission. No Gate bypass.
+- Created `governance/updates/2026-12-21-participant-application-identity-correction-001.md`, commit `8950be88bd5fe758f7aee20e72ea7b78e2e412ad`.
+- No identities invented/authenticated; no task promotion, roles, implementation, tests, builds, runtime probes, deployments or outbound messages. No Memory Gate VALID result. Canonical SEI and adjacent repositories unchanged.
