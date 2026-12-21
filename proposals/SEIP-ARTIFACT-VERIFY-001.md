@@ -203,3 +203,50 @@ No option is selected as an implementation decision. The host architecture must 
 - Memory Gate remains BLOCKED.
 - Production host behavior remains UNKNOWN.
 - The next evidence required is the real host adapter and a trace of the bytes delivered to the Reviewer.
+
+
+## 10. Source-reconciliation addendum — local review-packet integrity
+
+A further read of the same frozen PR #4 source found a separate utility that performs real content-integrity checks on a locally materialized review packet. This narrows the earlier finding and must not be omitted.
+
+### 10.1 What `hei_core/review_packet.py` does
+
+At blob `25c5d4d9ac6f2b3b25b5102188454912d5cb41a0`:
+
+- `build_packet()` copies regular files from a supplied source directory into a newly created packet directory, excludes configured paths/files, rejects symlinks, optionally scans for supplied identity markers, and computes SHA-256 and byte length for each copied file.
+- It computes an `artifact_digest` over the sorted-JSON file manifest and writes `manifest.json`.
+- `seal_stage1()` writes a seal containing the SHA-256 of the manifest bytes and the Stage 1 report.
+- `stage2_release_allowed()` recomputes the manifest digest, checks each listed file's size and SHA-256 against its copied bytes, rejects unsafe paths/symlinks, and rejects extra or missing files.
+
+This is genuine local packet integrity validation, not merely digest-format validation.
+
+### 10.2 What the tests establish
+
+At test blob `8747139cd349c173573127a23972188778247cef`, `tests/test_review_packet.py` includes assertions for:
+- normal packet creation and Stage 1 sealing;
+- identity-marker detection and cleanup;
+- refusal to overwrite a frozen packet;
+- tampering with a copied artifact file blocks Stage 2;
+- unlisted files block Stage 2;
+- source and packet symlinks are rejected;
+- symlinked manifest/seal paths block Stage 2;
+- empty source directories are rejected.
+
+These are source-level test assertions. They were inspected, not executed in this investigation.
+
+### 10.3 The remaining integration gap
+
+The local packet utility does not, by itself, prove that the copied source directory is the exact object named by the EventStore handoff:
+
+- `submit_handoff()` stores the caller-supplied `artifact_ref` and syntactically valid `artifact_sha256`; it does not call `build_packet()`, resolve the reference, or compare the supplied handoff digest with packet contents.
+- The Stage 1 EventStore callback receives the stored handoff reference/digest and packet reference/digest, but the test harness callback only checks that fields are truthy.
+- The reviewed `review_packet.py` functions accept a local directory and maintain integrity of the copy they build; no source-level binding was identified between that directory's manifest digest and the handoff's `artifact_sha256`, full Git commit/tree identity, or immutable repository locator.
+- `get_handoff()`, `get_review()`, `get_task()` and `list_events()` are context-free store reads. This is relevant to host integration and data exposure, but it does not change the narrow digest-binding conclusion.
+
+### 10.4 Revised conclusion
+
+The repository contains a useful local packet-integrity mechanism with corresponding tamper-detection tests. Therefore it would be inaccurate to say that the reference snapshot has no artifact-content hashing or no review-packet tamper checks.
+
+The unresolved question is narrower and more important: **does the production host resolve the submitted handoff locator, verify that the materialized packet is derived from that exact immutable object, and bind the resulting packet receipt to the handoff and review records?** The inspected EventStore and packet utility do not establish that end-to-end binding. The production host remains unidentified, so operational behavior remains UNKNOWN.
+
+This addendum supersedes any broader wording elsewhere in this proposal that could be read as claiming no artifact-content verification exists anywhere in the reference repository.
