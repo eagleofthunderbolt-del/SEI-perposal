@@ -35,11 +35,10 @@
 
 - Canonical implementation source commit: `3fef0d93d0438209a50f014eb65cf5cddd349c1c`.
 - Canonical validator and CLI copied byte-for-byte by Git blob SHA into `governance/memory_gate/vendor/`.
-- Latest completed fail-closed run: [50851864266](https://github.com/eagleofthunderbolt-del/SEI-perposal/actions/runs/50851864266).
-- Run #34 tested commit: `2cba138756dc9470d008aed359e8adc3421395ba`.
-- CI conclusion: SUCCESS; the negative-test step and job completed successfully.
-- Interpretation: the preflight negative test passed because the Gate correctly failed closed. **The Memory Gate has not passed for Orville's engineering actions.**
-- Subsequent documentation commits have no workflow run returned for their exact heads at the time checked.
+- Latest completed fail-closed run: [50854637577](https://github.com/eagleofthunderbolt-del/SEI-perposal/actions/runs/50854637577), run #63, tested commit `640542a620544b5e222bb9b32412da0aed650164`.
+- Job `preflight` and step `Run canonical Gate snapshot and missing-identity negative test` completed SUCCESS.
+- Interpretation: the negative test passed because the Gate correctly failed closed. **The Memory Gate has not passed for Orville's engineering actions.**
+- No workflow run was returned for the subsequent documentation-only head `6861b5fc1fcf0392e58de5149ee723b6cc8edb79` at the time checked.
 
 ## Source and proposal work completed
 
