@@ -507,3 +507,15 @@
 - These are abstract synthetic fixtures, not live ChatGPT DOM captures and not provider test results. No test harness was executed.
 - No extension, browser, account, device or composer interaction occurred. No notifications or sends. Technical Memory Gate remains BLOCKED for gated engineering.
 - Proposal/test-data work only in SEI-perposal; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
+
+
+## DMSC fixture validator design — 2026-12-22
+
+- Added `fixtures/dmsc/SEIP-DMSC-FIXTURE-PACK-001.schema.json`, schema commit `25b909c4787749bbc654720e801460c38b92605e`; schema identifier corrected to repository-scoped URN in commit `c0448cc59925ab43d830a2a1897d68203dd97129`.
+- Added `proposals/SEIP-DMSC-FIXTURE-VALIDATOR-001.md`, contract commit `28503ae9389dd76f1d68522db1bd2bcf10c344fe`.
+- Validator design separates JSON Schema Draft 2020-12 structural checks from cross-record pack invariants, deterministic fail-closed reporting, and no-effect constraints.
+- Defined 22 proposed conformance cases. They are not implemented or executed.
+- Read-back review identified ADV-006 had an ACCEPT disposition but no exact expected text and parser result NOT_RUN. Corrected it to an immutable synthetic text oracle with NO_COMMAND in fixture commit `56a430277b1def534d274cc390723dac36c925b3`.
+- Schema is scoped to the present synthetic-only pack; captured live data requires a separately versioned schema and privacy/provenance decision.
+- No validator code, tests, browser/provider, extension, device, notifications, composer action, network effect, or build was run.
+- Memory Gate remains blocked for gated engineering. Work remains proposal/test-design only in SEI-perposal. Canonical SEI and adjacent repositories remain untouched.
