@@ -215,3 +215,14 @@
 - No production source changes proposed; no expansion of grammar or task scope.
 - Proposal is NOT IMPLEMENTED and NOT EXECUTED. Memory Gate remains unresolved; no tests/builds run.
 - No writes to canonical SEI, Shouter, Odin or Notion.
+
+
+## T-002 final-head review lineage — 2026-12-21
+
+- Created `reviews/ORVILLE-SHOUTER-T002-FINAL-HEAD-REVIEW-LINEAGE-001.md`, commit `2b09b81e3c195661eec826c572ede805bbf16624`.
+- Current Shouter PR #20 head remains `fea2a0a79f4931d3b22389fb3929095111e86fe4`, OPEN / DRAFT / UNMERGED; exact-head Core CI #454 / `50112409106` SUCCESS.
+- Reconciled PR discussion: AI B's ACCEPTED WITH LIMITATIONS applies only to earlier SHA `f87b6e53a344d26b4d10db499cf88cb9f0d8b071`; subsequent AI B reviews returned NEEDS-CHANGES on `eb9412d...` and `1a1efe4...`. Current `fea2a0a...` has AI A self-review for parser/typed-request increment only; no independent AI B review of this exact final SHA was found.
+- Two parser edge-case tests remain proposed only, not implemented or executed.
+- Formal T-002 task closure/acceptance record not identified; authoritative task remains OPEN in reviewed material.
+- Next closure prerequisites: independent review of exact immutable final SHA, optional two test-only regressions under applicable gate, and explicit task-level acceptance/closure record. Do not inflate T-002 with downstream producer/transport/persistence/composer/device work.
+- No PR comments/messages, tests/builds/platform actions or writes to canonical SEI, Shouter, Odin or Notion. Memory Gate remains unresolved for gated engineering.
