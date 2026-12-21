@@ -51,9 +51,10 @@
 6. Corrected the Candidate threat model: the workflow contract requires separate assessments and explicit agreement, but does not expressly require pre-submission confidentiality of Candidate assessments. Policy violation remains unresolved pending Owner decision.
 7. Inspected connected adjacent repository trees (Shouter, Shouter-the-second-, Odin Bridge Diagnostic, Odin Chat Bridge and Hooker). No SEI EventStore adapter or application gateway was identified. This does not prove that no separate private/deployed host exists.
 8. Verified Shouter-the-second- command documentation, JavaScript parser, Kotlin parser and parser test source. The suffix-free UUIDv4 `ImDeactivating` form is consistent across the inspected sources. Tests were not run.
-9. Inspected `submit_handoff()` at canonical PR #4 head. It validates digest syntax and stores caller-supplied artifact reference/digest; no artifact resolver or digest-verifier callback was found in the inspected EventStore source. A trusted external host may exist, but was not identified.
+9. Inspected `submit_handoff()` and Stage 1 verifier interface at canonical PR #4 head. `submit_handoff()` validates digest syntax and stores caller-supplied reference/digest without resolving bytes. Stage 1 passes the stored reference and digest to an injected host callback, which could verify content; the test harness callback only checks non-empty fields. Production callback behavior and actual host remain unknown.
 10. Created `governance/updates/2026-12-21-external-host-and-shouter-protocol-reconciliation.md`.
-11. Created `governance/decisions/OWNER-DECISION-CANDIDATE-VISIBILITY-AND-ENGINEERING-PRIORITY-001.md`. This brief presents visibility options and provisionally ranks artifact verification as more directly anchored in explicit workflow requirements. It does not choose policy or create a Task.
+11. Created `governance/decisions/OWNER-DECISION-CANDIDATE-VISIBILITY-AND-ENGINEERING-PRIORITY-001.md`. This brief presents visibility options and provisionally ranks artifact verification as more directly anchored in explicit workflow requirements. A source-precision addendum records the Stage 1 host callback nuance. It does not choose policy or create a Task.
+12. Created `proposals/SEIP-ARTIFACT-VERIFY-001.md`, a design-only proposal defining the reference-to-content verification boundary, threat model, trusted host options and 16 proposed acceptance tests. No implementation or tests.
 
 ## Current PR #1 status
 
