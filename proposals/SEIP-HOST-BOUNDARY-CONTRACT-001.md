@@ -281,3 +281,184 @@ If no external host currently exists, the host adapter and deployment isolation 
 This contract translates the source-level enforcement gaps into testable host obligations. It is intentionally conservative and does not claim that the inspected EventStore is itself a deployed vulnerability.
 
 **Status remains proposed, not adopted, not implemented, and not tested.** Memory Gate remains blocked. No engineering work requiring Gate authorization is started. Canonical SEI and all adjacent repositories remain unchanged.
+
+
+## 15. Security contract revision — HBC-F01 through HBC-F05
+
+This revision resolves the highest-priority design ambiguities raised in `ORVILLE-HOST-BOUNDARY-CHALLENGE-001.md`. These rules remain proposed and require reconciliation with the actual host, identity provider, database topology and canonical SEI governance before implementation.
+
+### 15.1 Authorization linearization and revocation (HBC-F01)
+
+A request's authorization decision must have a defined linearization point relative to the protected state transition.
+
+**Preferred single-database model**
+
+Where principal assignments, task status, authorization versions and workflow state are stored in the same authoritative transactional database:
+
+1. Authenticate the external session before opening the domain transaction.
+2. Begin the write transaction using the database's documented serialization mode.
+3. Re-read the principal's active assignment, task status, role, authorization version and relevant revocation marker inside the transaction.
+4. Validate that the requested operation is permitted for that exact principal/task/role/version.
+5. Apply the domain transition and append its audit/outbox records in the same transaction.
+6. Commit. The commit is the operation's authorization/state linearization point.
+7. Return only the permitted receipt.
+
+A revocation/reassignment transaction must update the same authoritative assignment/version record. The database serialization order determines whether the operation committed before or after revocation. A request that loses the serialization race must fail and must not partially mutate workflow state.
+
+Do not perform an external network authorization call while holding a database write lock.
+
+**External authorization authority model**
+
+If identity/assignment authority is external to the EventStore database, a preflight authorization check alone cannot guarantee instantaneous revocation. Choose and document one of:
+
+- a signed, short-lived, operation-scoped capability with a bounded maximum validity/revocation delay; or
+- an online authorization decision with an authority-issued monotonic authorization version that the commit path can validate against a locally synchronized, integrity-protected version.
+
+For either option, specify maximum revocation latency, fail-closed behavior during authority outage, version propagation, clock assumptions and the residual window. Do not claim immediate revocation if the architecture provides only eventual propagation.
+
+For high-impact operations (release, Stage 1/2 review, assignment changes), the Owner/governance authority must explicitly accept any residual revocation window. If no bounded guarantee can be demonstrated, reject the operation.
+
+### 15.2 Capability format, replay and delegation (HBC-F02)
+
+A task-scoped capability, if adopted, must be signed by a trusted issuer and contain:
+
+- issuer and key identifier;
+- stable principal ID and authenticated runtime/session ID;
+- task ID and role;
+- explicit allowlisted action set;
+- audience/service identity;
+- issue and expiry times;
+- assignment/authorization version;
+- request digest or immutable operation ID;
+- unique nonce;
+- capability schema/version.
+
+**Default replay policy:** capabilities are single-operation and bound to one canonical request digest. The nonce is consumed atomically with the protected state transition. A duplicate delivery of the same operation is handled by the operation's principal-scoped idempotency record, after current authorization is rechecked; it is not treated as permission to execute a second transition.
+
+If a workflow requires a multi-operation session capability, it must be a separate explicitly adopted capability class with a narrower action set, short lifetime, session binding, revocation semantics and audit trail. It must not be silently treated as equivalent to a single-operation capability.
+
+Reject:
+- changed request digest under the same capability;
+- different principal, runtime, task, role or audience;
+- expired, revoked or superseded authorization version;
+- duplicate nonce for a new operation;
+- delegation or forwarding to a different runtime unless a distinct delegated capability is issued by the authority.
+
+Nonce consumption and idempotency insertion must be atomic with the protected state transition. Otherwise a crash can either replay a mutation or consume authorization without a committed operation.
+
+### 15.3 Service-to-service identity and confused-deputy protection (HBC-F03)
+
+Every internal call must carry two distinct identities:
+
+1. **Workload identity:** which service is making the call.
+2. **Delegated caller context:** which authenticated principal, task, role, purpose and operation the service is acting for.
+
+The receiving service verifies both. A service's workload identity does not grant it unrestricted authority to act for any agent.
+
+The artifact resolver must authorize each retrieval against:
+- task and handoff IDs;
+- authenticated Reviewer principal and current assignment;
+- permitted review stage;
+- immutable object version and digest;
+- explicit purpose (e.g. Stage 1 artifact delivery);
+- expiry and unique retrieval request ID.
+
+It must not expose a generic `GET object by arbitrary reference` endpoint to agent runtimes or to broadly privileged services.
+
+Service credentials must be:
+- distinct per workload;
+- least-privilege and namespace-scoped;
+- short-lived or rotated under a documented schedule;
+- held in a secret manager or platform workload-identity mechanism;
+- unavailable to agent processes;
+- audited when privileged access is used.
+
+A downstream service must reject missing delegated context, mismatched workload audience, unauthorized purpose or a broader scope than the caller's current assignment.
+
+### 15.4 Immutable artifact verification and delivery binding (HBC-F04)
+
+Artifact verification and delivery must refer to the same immutable object identity.
+
+Required sequence:
+
+1. Resolve the supplied artifact reference to a stable resolver namespace, immutable object version and object ID.
+2. Retrieve that exact version through a trusted resolver.
+3. Compute SHA-256 and byte length over the retrieved bytes.
+4. Compare them with the expected handoff digest/length, if supplied.
+5. Persist an immutable verification receipt containing object identity, version, digest, length, resolver identity, verification time and task/handoff binding.
+6. Issue a short-lived retrieval grant bound to the exact object version, digest, task, handoff, Reviewer principal, review stage, audience and expiry.
+7. At delivery, verify the grant and serve that exact version. Never re-resolve the original mutable alias.
+8. Verify delivered bytes against the pinned digest, or serve from an immutable protected staging object populated from the verified stream.
+9. Record a delivery receipt referencing the verification receipt and exact version.
+
+If object versioning is unavailable, the resolver must copy the verified bytes into a controlled content-addressed immutable namespace before issuing the grant. If neither version-pinned retrieval nor protected staging is available, fail closed.
+
+Deletion or unavailability of the pinned version after verification must produce a delivery failure, not silent substitution with a newer version. A new artifact requires a new handoff/review basis and new verification receipt.
+
+Retrieval grants must be single-use where practical. If range requests or resumable delivery require multiple requests, bind all chunks to the same immutable version and grant session; do not allow alias changes or cross-Reviewer reuse.
+
+### 15.5 Cache freshness and revocation (HBC-F05)
+
+Caches are performance optimizations, never authorization authorities.
+
+A protected projection cache key and metadata must include:
+- principal ID;
+- task ID and current assignment/authorization version;
+- session or capability version where relevant;
+- projection-policy version;
+- entity/round state version;
+- stage and visibility-policy version.
+
+Before returning protected cached data, the host must validate that the assignment/authorization and policy versions remain current. Alternatives are acceptable only if they specify a bounded lease and maximum revocation delay explicitly accepted by the Owner.
+
+Rules:
+- No cache may bypass a fresh authorization check for sensitive reads.
+- A cache hit must not reveal whether an unauthorized entity exists.
+- Assignment revocation, task reassignment, policy update, stage transition, Candidate visibility change or entity supersession invalidates affected projections.
+- Sensitive writes and release decisions must always revalidate authoritative state inside the transaction.
+- Cache invalidation failure must fail closed for affected protected projections, not serve stale content.
+- Shared caches must partition by principal and authorization scope; a cache key based only on entity ID is prohibited.
+- Logs/metrics for cache behavior must not include protected payloads.
+
+### 15.6 Additional acceptance tests
+
+Add the following to the existing HB-01 through HB-34 matrix:
+
+- **HB-35:** authorization revoked before transaction serialization; protected write is denied.
+- **HB-36:** protected write serializes before revocation; commit is recorded as preceding revocation with auditable ordering.
+- **HB-37:** concurrent revocation and Candidate/handoff/review/release writes produce one documented serialization outcome, never a partial state.
+- **HB-38:** external authority outage follows documented fail-closed behavior for sensitive operations.
+- **HB-39:** capability with changed request digest is rejected.
+- **HB-40:** duplicate capability nonce cannot authorize a second operation under concurrency.
+- **HB-41:** same-operation transport retry returns the original idempotent receipt after fresh authorization, without reapplying the transition.
+- **HB-42:** capability forwarded to another runtime, principal, task or audience is rejected.
+- **HB-43:** internal resolver request without valid workload identity and delegated caller context is rejected.
+- **HB-44:** service identity cannot use its own broader workload privileges to fetch an object outside delegated task/handoff scope.
+- **HB-45:** retrieval grant cannot be reused by a different Reviewer or stage.
+- **HB-46:** artifact alias retargeted after verification still delivers pinned bytes or fails closed.
+- **HB-47:** pinned object deleted/unavailable after verification fails delivery without substituting a new version.
+- **HB-48:** protected projection cache is denied after assignment revocation or policy-version change.
+- **HB-49:** cache invalidation outage does not serve stale protected fields.
+- **HB-50:** shared cache cannot cross-contaminate two principals with different visibility scopes.
+
+These are proposed acceptance tests; none have been run.
+
+### 15.7 Remaining policy/architecture decisions
+
+This revision still requires the Owner and actual system owners to identify:
+- whether assignments and workflow state share one transactional authority;
+- the supported database isolation/locking guarantees;
+- whether external authorization is used and its accepted revocation latency;
+- capability issuer, signing-key lifecycle and delegation policy;
+- service workload identity mechanism;
+- artifact resolver and immutable storage guarantees;
+- whether retrieval grants can be single-use or require resumable sessions;
+- cache infrastructure and acceptable freshness bound.
+
+The design must be adapted to the actual host. It must not invent a provider or assume these controls exist.
+
+## 16. Revised disposition
+
+The top five host-boundary findings now have explicit proposed invariants and test cases. The contract is more precise but **still not implementation-ready**: actual provider choices, revocation guarantees, trust boundaries, policy decisions and deployment topology are not established.
+
+The next review should verify that these invariants can be implemented by the identified host without hidden trust assumptions. No implementation or tests are authorized by this proposal.
