@@ -3,7 +3,7 @@
 - **Task ID:** SEIP-RESTART-001
 - **Status:** ACTIVE — GOVERNANCE PREFLIGHT; engineering execution remains gated
 - **Created in:** `eagleofthunderbolt-del/SEI-perposal`
-- **Workspace branch:** `restart/memory-gate-preflight-001`
+- **Workspace branch:** `restart/SEIP-RESTART-001-clean-baseline-v2`
 - **Owner authorization:** The Owner directly authorized implementation and governance-artifact creation only in SEI-perposal, explicitly stating that no additional authorization is required for work in this repository. This does not authorize changes to canonical SEI or other repositories.
 - **Scope:** Establish a verifiable collaboration baseline, task/role record, memory snapshot, and Gate preflight; then develop isolated proposals/prototypes in this repository only.
 - **Out of scope:** Any write to canonical SEI, Shouter, Odin, Hooker, or other repositories; merge/deployment/adoption into canonical SEI; claims of production integration.
