@@ -177,3 +177,130 @@ If blind assessment is approved, the design should bind both submissions to the 
 - Production vulnerability or exploit: **NOT ESTABLISHED**.
 
 This refined assessment supersedes any broader reading of “authorization mismatch” in Sections 2 and 7. It keeps the code facts, policy decision, and deployment claim separate.
+
+
+## 10. Orville counter-position: boundary and state-machine design
+
+**Source basis:** exact canonical PR #4 commit `3fef0d93d0438209a50f014eb65cf5cddd349c1c`; `hei_core/event_store.py` blob `1852868f123344449c6d95c0e8646181f022d183`.
+
+This section records a technical counter-position to the design questions raised in the Issue #7 discussion. It is not a claim that the discussion authorship is independently authenticated, and it does not create bilateral agreement.
+
+### 10.1 Enforcement boundary: prefer B, but do not rely on naming or convention
+
+**Position: QUALIFIED ACCEPT of an explicit agent-facing facade, with a hard capability boundary.**
+
+The raw EventStore is expressly documented as a single-host persistence reference and already requires trusted identity/policy callbacks for selected write operations. That supports treating it as trusted persistence rather than the public agent API.
+
+However, simply adding a Python class called `CandidateFacade` while leaving the raw EventStore reachable by the same agent-facing process is not an enforceable boundary. Python underscore naming, documentation, or developer convention do not prevent bypass.
+
+Minimum architecture:
+- The agent-facing runtime receives only a narrow facade/capability object, never a raw EventStore reference or database handle.
+- The persistence adapter is constructed and retained inside the trusted host boundary.
+- All facade operations derive the principal from a host-verified context; callers cannot submit an arbitrary subject string.
+- The facade owns all Candidate and priority projections, including mutation receipts, exceptions, retries, event dispatch and serialization.
+- Trusted audit access is a separate capability unavailable to ordinary agents.
+- Integration tests exercise the actual supported host entry point and prove there is no alternate agent route to raw getters.
+
+Actor-aware EventStore methods are useful defense in depth. They are not a substitute for proving the host boundary, and a facade is not a substitute if the raw store is still passed to untrusted callers.
+
+### 10.2 Immutable evidence snapshot and versioned rounds
+
+**Position: ACCEPT.**
+
+The current schema has Candidate `state_version`, but assessment rows do not store a round key, Candidate revision, evidence-manifest digest, phase version, or configured-pair epoch. `add_candidate_evidence()` increments Candidate `state_version`, while existing assessment rows remain and the latest-per-assessor query spans the entire Candidate history.
+
+That makes the current state calculation unsuitable as a version-pinned bilateral assessment protocol. A round should pin at least:
+- Candidate ID and immutable Candidate revision;
+- phase (qualification or priority);
+- immutable evidence-manifest digest;
+- configured-pair epoch and the two principal IDs;
+- a stable round ID.
+
+Any material Candidate/evidence or pair change creates a new round. Historical submissions remain append-only audit records but cannot count toward the new round.
+
+### 10.3 Failed second submission and retry semantics
+
+**Position: ACCEPT, with idempotency strengthened.**
+
+A rejected second submission must not delete, overwrite, or expose the first submission. Keep the first valid record hidden and leave the round unreleased.
+
+A retry with the same idempotency key and same canonical request digest returns the original actor-scoped receipt. Reuse of that key with a different digest is a conflict. A new idempotency key must not permit a second vote by the same principal in the same round.
+
+This requires both:
+- a database uniqueness constraint on `(round_id, assessor_id)`; and
+- a durable idempotency record keyed by `(round_id, assessor_id, idempotency_key)`, storing the canonical request digest and resulting receipt reference.
+
+The uniqueness constraint prevents duplicate votes even if callers generate new keys. The digest binding prevents one key from being replayed with altered content.
+
+### 10.4 Atomic release and concurrency
+
+**Position: ACCEPT, provided release is persisted and read-authorized.**
+
+The second distinct valid submission, current pair/revision validation, pair-completeness check, and transition to `RECONCILIATION_READY` must occur in one transaction. A read must observe either:
+- the unreleased state and only the caller's permitted projection; or
+- the committed released state and the documented paired projection.
+
+Do not infer release from an unversioned count at read time. Do not publish rationales in pre-release events or outbox payloads. If notification is needed, write a minimal outbox record in the release transaction and dispatch after commit.
+
+SQLite `BEGIN IMMEDIATE` is a plausible single-host serialization primitive, but it is not by itself proof of the full invariant. The transaction must re-check current pair epoch, Candidate revision, phase, and round state under the write lock. Reads must use a consistent database view and must not trust stale caches.
+
+### 10.5 Pair reconfiguration
+
+**Position: ACCEPT immediate supersession as the safer default, subject to Owner policy.**
+
+A round pins the configured pair epoch. Pair reconfiguration increments the authoritative epoch and supersedes every unreleased round for the old epoch. The second-submit transaction must compare the pinned epoch with the current epoch in the same transaction that inserts the submission and changes release state.
+
+This avoids silently granting a removed agent a vote in a newly configured pair. If the Owner instead wants grandfathering, that is a distinct policy: it must explicitly say that already-open rounds remain valid under the original pair. The persistence layer must not guess.
+
+Minimum race test: pair reconfiguration and second submission run in both commit orders. Exactly one policy outcome wins atomically; no superseded round becomes readable.
+
+### 10.6 Priority phase
+
+Priority assessment needs its own versioned round, bound to:
+- the exact qualified Candidate-set snapshot;
+- the applicable queue-policy version/reference;
+- the same configured-pair epoch;
+- the ranking phase/version.
+
+The current `record_priority_assessment()` returns the same unrestricted Candidate aggregate. The promotion path checks that both agents have a latest priority row and that their keys/policy references agree, but the rows are not bound to a frozen Candidate-set snapshot or priority round. A later Candidate-set change could therefore make old rankings semantically stale unless a separate host contract prevents it.
+
+Priority release should use the same two-distinct-principals and durable atomic transition pattern. Promotion must consume only a released priority round matching the current qualified-set and policy versions.
+
+### 10.7 Separate Stage 1 residual
+
+**Position: ACCEPT AS A SEPARATE RESIDUAL.**
+
+Do not expand the Candidate slice to task, handoff, review, block/recovery and event-log APIs. Track them under a distinct objective with their own role/data visibility matrix and actual host-entry-point tests. Candidate isolation completion must never be reported as general EventStore read isolation.
+
+### 10.8 Minimum conformance test set
+
+1. Facade-only construction: agent runtime cannot obtain raw EventStore/database capability.
+2. First assessor reads own receipt; counterpart rationale absent from every serialized field.
+3. Second assessor's pre-commit and failed-commit paths cannot reveal the first submission.
+4. Successful second commit atomically releases exactly the two submissions.
+5. Both submission orders produce the same release semantics.
+6. Same-key/same-digest retry is idempotent; same-key/different-digest is rejected.
+7. Different-key duplicate vote by same assessor is rejected by uniqueness.
+8. Candidate evidence revision change supersedes the open round; old submissions do not count.
+9. Pair epoch change racing with second submission cannot release a stale pair.
+10. Priority round is pinned to qualified-set and policy versions; stale ranking cannot promote.
+11. Concurrent reads during paired submissions never observe partial release.
+12. Outbox/event/log/error/trace payloads contain no unreleased counterpart rationale.
+13. Authorized audit capability can read the full append-only history; agent capability cannot.
+14. Stage 1 negative tests remain a separate suite and are not claimed as covered by this slice.
+
+### 10.9 Current technical disposition
+
+| Design question | Orville position |
+|---|---|
+| Agent-facing facade vs raw EventStore | **QUALIFIED ACCEPT facade**, with non-bypassable host capability boundary |
+| Actor-aware EventStore methods | Defense in depth, not the sole enforcement boundary |
+| Immutable evidence snapshot / versioned rounds | **ACCEPT** |
+| Failed second submission retains first hidden | **ACCEPT** |
+| Idempotency key plus unique (round, assessor) constraint | **ACCEPT** |
+| Atomic durable `RECONCILIATION_READY` transition | **ACCEPT** |
+| Pair reconfiguration supersedes open rounds | **ACCEPT as safer default; Owner policy must confirm** |
+| Priority phase uses separate versioned round | **ACCEPT** |
+| Stage 1 reads | **ACCEPT separate residual** |
+
+These are engineering recommendations for a future bounded design. They are not adopted SEI policy, a formal Reviewer verdict, task selection, or implementation authorization.
