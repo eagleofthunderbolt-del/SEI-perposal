@@ -594,3 +594,12 @@
 - Also found missing stage-exclusive field constraints, missing required dependency cardinality, incomplete END_TO_END skip rules, and unreconciled reason vocabularies.
 - Recommended blocking v1.1 pack generation/schema adoption until record architecture is explicitly selected and schema/contract are aligned. Normalized linked records are recommended but not adopted.
 - No schema changed, pack generated, validator/tests executed, or provider/browser/device/effect operation performed. Memory Gate remains BLOCKED for gated engineering. Canonical SEI and adjacent repositories remain untouched.
+
+
+## DMSC normalized linked-record and referential validator contract — 2026-12-22
+
+- Added `proposals/SEIP-DMSC-NORMALIZED-RECORD-AND-REFERENTIAL-VALIDATOR-CONTRACT-001.md`, commit `62eade067efd77955efc208e24639fea696d5114`; read-back blob SHA `6151d0a6f8e0af258509fef1b41276d15556e740`.
+- Specifies normalized stage-owned records: SNAPSHOT owns exact text; PARSER references exactly one accepted snapshot; EFFECT_AUTHORIZATION references exactly one ONE_COMMAND parser transitively bound to accepted snapshot; END_TO_END is a separate optional summary with explicit references.
+- Defines stage-local field shapes, dependency cardinality, acyclic same-pack graph requirements, exact parser input binding, source-to-target migration mapping, deterministic referential validation phases, stable proposed failure codes, and hand-worked SYN-031 / ADV-008 / rejected-capture examples.
+- Identifies Owner decisions still required: select linked-record architecture; retain or eliminate END_TO_END summary records; resolve SYN-020, SYN-033, ADV-008; reconcile reason vocabularies; settle Unicode/table serialization; approve migration mapping.
+- Proposal only. Existing v1.1 schema unchanged; no v1.1 pack, validator, tests or builds created/run. Memory Gate remains BLOCKED for gated engineering. Canonical SEI and adjacent repositories untouched.
