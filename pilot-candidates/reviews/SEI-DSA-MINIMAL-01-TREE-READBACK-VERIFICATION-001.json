@@ -88,9 +88,10 @@
   "claims": [
     "All four Git tree objects were retrievable by exact SHA.",
     "All four responses reported truncated=false.",
-    "All four leaf-entry path sets matched the independently written expected path lists in this verification record.",
+    "All four leaf-entry path sets matched the predeclared expected path lists in this verification record.",
     "Symlink mode 120000 and gitlink mode 160000/type commit were present exactly as intended.",
-    "The tree inspection is structural fixture verification only; it is not execution of DSA evaluator tests."
+    "The tree inspection is structural fixture verification only; it is not execution of DSA evaluator tests.",
+    "The expected path lists were prepared by the same preparer; this read-back is not independent oracle review."
   ],
   "limitations": [
     "Expected path lists and fixture intent were authored by the same preparer; no independent oracle review.",
