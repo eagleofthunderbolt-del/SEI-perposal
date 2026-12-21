@@ -1,0 +1,378 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sei-perposal:SEIP-DMSC-FIXTURE-PACK-001:schema:1.1.0",
+  "title": "SEIP-DMSC-FIXTURE-PACK-001 stage-separated schema",
+  "description": "Proposed schema; separates snapshot, parser and effect-authorization outcomes. It does not qualify a live provider.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pack_id",
+    "schema_version",
+    "status",
+    "related_protocol",
+    "fixture_count",
+    "invariant",
+    "digest_policy",
+    "cases"
+  ],
+  "properties": {
+    "pack_id": {
+      "const": "SEIP-DMSC-FIXTURE-PACK-001"
+    },
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "status": {
+      "const": "SYNTHETIC_FIXTURES_ONLY_NOT_EXECUTED"
+    },
+    "related_protocol": {
+      "const": "SEIP-DMSC-CORPUS-001"
+    },
+    "fixture_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "invariant": {
+      "type": "string",
+      "minLength": 1
+    },
+    "digest_policy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    }
+  },
+  "$defs": {
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "corpus_case_id",
+        "case_stage",
+        "evidence_class",
+        "source_surface",
+        "source_version",
+        "fixture_definition",
+        "expected_scope_count",
+        "snapshot_result",
+        "snapshot_reason",
+        "expected_text",
+        "parser_result",
+        "parser_reason",
+        "effect_authorization",
+        "effect_authorization_reason",
+        "expected_effect",
+        "depends_on_case_ids",
+        "provenance",
+        "content_digest",
+        "limitations"
+      ],
+      "properties": {
+        "corpus_case_id": {
+          "type": "string",
+          "pattern": "^(SYN|ADV)-[0-9]{3}$"
+        },
+        "case_stage": {
+          "enum": [
+            "SNAPSHOT",
+            "PARSER",
+            "EFFECT_AUTHORIZATION",
+            "END_TO_END"
+          ]
+        },
+        "evidence_class": {
+          "enum": [
+            "SYNTHETIC",
+            "ADVERSARIAL"
+          ]
+        },
+        "source_surface": {
+          "const": "SYNTHETIC_ABSTRACT_DOM"
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fixture_definition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_scope_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "snapshot_result": {
+          "enum": [
+            "ACCEPT",
+            "REJECT",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "snapshot_reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "parser_result": {
+          "enum": [
+            "NO_COMMAND",
+            "ONE_COMMAND",
+            "MULTIPLE_COMMANDS",
+            "NOT_RUN",
+            "NOT_APPLICABLE",
+            "MALFORMED_COMMAND"
+          ]
+        },
+        "parser_reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effect_authorization": {
+          "enum": [
+            "ALLOW",
+            "DENY",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "effect_authorization_reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_effect": {
+          "const": "NONE"
+        },
+        "depends_on_case_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(SYN|ADV)-[0-9]{3}$"
+          }
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fixture_authoring",
+            "source_revision"
+          ],
+          "properties": {
+            "fixture_authoring": {
+              "const": "SEIP-DMSC-FIXTURE-PACK-001"
+            },
+            "source_revision": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            }
+          }
+        },
+        "content_digest": {
+          "type": "null"
+        },
+        "limitations": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "snapshot_result": {
+                "const": "ACCEPT"
+              }
+            },
+            "required": [
+              "snapshot_result"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expected_scope_count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "expected_text": {
+                "type": "string"
+              },
+              "snapshot_reason": {
+                "const": "NONE"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "snapshot_result": {
+                "const": "REJECT"
+              }
+            },
+            "required": [
+              "snapshot_result"
+            ]
+          },
+          "then": {
+            "properties": {
+              "snapshot_reason": {
+                "not": {
+                  "const": "NONE"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "snapshot_result": {
+                "const": "NOT_APPLICABLE"
+              }
+            },
+            "required": [
+              "snapshot_result"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expected_scope_count": {
+                "type": "null"
+              },
+              "expected_text": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "parser_result": {
+                "const": "MULTIPLE_COMMANDS"
+              }
+            },
+            "required": [
+              "parser_result"
+            ]
+          },
+          "then": {
+            "properties": {
+              "snapshot_result": {
+                "const": "ACCEPT"
+              },
+              "parser_reason": {
+                "const": "MULTIPLE_ACTIVE_COMMANDS"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "parser_result": {
+                "const": "NOT_APPLICABLE"
+              }
+            },
+            "required": [
+              "parser_result"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parser_reason": {
+                "const": "NOT_APPLICABLE"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effect_authorization": {
+                "const": "ALLOW"
+              }
+            },
+            "required": [
+              "effect_authorization"
+            ]
+          },
+          "then": {
+            "properties": {
+              "snapshot_result": {
+                "const": "ACCEPT"
+              },
+              "parser_result": {
+                "enum": [
+                  "ONE_COMMAND"
+                ]
+              },
+              "effect_authorization_reason": {
+                "const": "NONE"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effect_authorization": {
+                "const": "DENY"
+              }
+            },
+            "required": [
+              "effect_authorization"
+            ]
+          },
+          "then": {
+            "properties": {
+              "effect_authorization_reason": {
+                "not": {
+                  "const": "NONE"
+                }
+              },
+              "snapshot_result": {
+                "const": "ACCEPT"
+              },
+              "parser_result": {
+                "const": "ONE_COMMAND"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effect_authorization": {
+                "const": "NOT_APPLICABLE"
+              }
+            },
+            "required": [
+              "effect_authorization"
+            ]
+          },
+          "then": {
+            "properties": {
+              "effect_authorization_reason": {
+                "const": "NOT_APPLICABLE"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
