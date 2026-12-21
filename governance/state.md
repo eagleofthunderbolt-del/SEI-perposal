@@ -140,3 +140,13 @@ Read-only inspection, governance documentation, source inventory, and non-execut
 - PR #1/#2 describe snapshot transfers from Shouter that do not preserve Git history; PR #3 says actual host/runtime integration remains absent; PR #4 remains draft; PR #6 knowledge migration remains draft and incomplete. This is repository continuity, not production runtime evidence.
 - Corrected earlier statement: HEI's literal repository name is absent from current inventory, but its implementation lineage is strongly continued by current SEI repository. Do not keep treating HEI as a separate missing repo without contrary evidence.
 - Two-application runtime integration points, authenticated agent identity, task/role authority, host gateway, artifact resolver and deployment remain unidentified. C6/Gate remains blocked. Canonical SEI was read-only; no tests, implementation, external messages or adjacent-repo writes.
+
+
+## SEI-D-0009 ledger/default-branch reconciliation — 2026-12-21
+
+- Created governance/updates/2026-12-21-sei-d0009-ledger-default-branch-reconciliation.md after exact PR #5 head, patch, branch and default-branch commit inspection.
+- Corrects previous report: PR #5 head a8389bd5270b3be5ebd6ef3b68c534a2a2612f5e DOES contain SEI-D-0009 in decisions.md (blob d454bc22cf6f96f88726bcd95d7725ee81462bd0), marked CONFIRMED BY OWNER, dated 2026-12-19. The PR patch appends the entry.
+- PR #5 remains OPEN/DRAFT/UNMERGED. Its base is reconciliation/workflow-v0.3 at 3fef0d93d0438209a50f014eb65cf5cddd349c1c. Therefore D-0009 is confirmed in PR head but not shown merged into default branch.
+- PR #5 head also has identity-corrected state.md and proportionate AGENTS.md; those remain draft branch contents.
+- Default branch metadata says main; latest commit e8d858dba2fa399dd68f009e06d682d034995aa0 adds only docs/OWNER-FACING-RESPONSE-AND-SHOUTER-COMMAND-PROTOCOL.md, which confirms SEI as current name and HEI as former name. Expected root files decisions.md, state.md, failed.md, AGENTS.md, PROJECT-IDENTITY.md, and README.md were not retrievable from main (404). Do not infer the decision ledger is absent everywhere; retrieve canonical Notion decision record/channel for adoption evidence.
+- Corrected conclusion: identity is Owner-directed and strongly evidenced; SEI-D-0009 exists on PR #5 head; formal default-branch adoption/merge remains unverified. No canonical changes, tests, implementation or outbound messages.
