@@ -65,7 +65,7 @@ Also define who may access full audit records and whether the same visibility ru
 
 ### B. Handoff artifact integrity
 
-**Evidence:** at the same exact PR #4 head, `submit_handoff()` validates that `artifact_sha256` is syntactically a 64-character SHA-256 digest, stores the caller-supplied `artifact_ref` and digest, appends an event, then returns the handoff record. No artifact resolver or digest-verifier callback is present in the inspected EventStore source. The workflow contract requires review to bind to one immutable artifact version and says the Reviewer verifies exact artifact identity.
+**Evidence:** at the same exact PR #4 head, `submit_handoff()` validates that `artifact_sha256` is syntactically a 64-character SHA-256 digest, stores the caller-supplied `artifact_ref` and digest, appends an event, then returns the handoff record. No artifact resolver or dedicated digest-verification interface is present in the inspected EventStore source. A generic Stage 1 host callback receives the stored reference and digest and could perform this check, but its production implementation is external and unknown. The workflow contract requires review to bind to one immutable artifact version and says the Reviewer verifies exact artifact identity.
 
 **Assessment:** stronger direct contract-alignment concern than Candidate confidentiality because exact-artifact review is explicit. The EventStore itself does not prove that the supplied reference resolves to immutable content matching the supplied digest. A separate trusted host may perform that check, but no such verifier was identified in the connected repository inventory. Production exposure remains unknown.
 
@@ -75,7 +75,7 @@ Also define who may access full audit records and whether the same visibility ru
 
 | Rank | Concern | Contract basis | Confidence in source finding | Production exposure |
 |---:|---|---|---|---|
-| 1 | Handoff artifact verification | Explicit exact immutable artifact / exact artifact identity review requirement | High: no verifier in inspected EventStore method or constructor interface | Unknown |
+| 1 | Handoff artifact verification | Explicit exact immutable artifact / exact artifact identity review requirement | High: no verification in submit_handoff(); generic Stage 1 host callback exists, but its production behavior is unknown | Unknown |
 | 2 | Candidate read authorization | Actor/task-role authorization architecture; Candidate visibility policy unresolved | High: raw API is unscoped; policy violation is not established | Unknown |
 | 3 | Broader Task/Handoff/Review/event read isolation | Identity, role and Stage 1 visibility requirements | High for unscoped raw methods previously inspected; host reachability unknown | Unknown |
 
