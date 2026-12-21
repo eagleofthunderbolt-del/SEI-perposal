@@ -557,3 +557,12 @@
 - Recommendation: do not generate v1.1 fixture pack yet. Resolve stage transition matrix, snapshot input binding, reason vocabularies and 43-row case mapping first.
 - Static source review only. No schema validation, migration, fixture generation, tests, provider/browser/device/effect operations were run.
 - Technical Memory Gate remains BLOCKED for gated engineering. SEI-perposal only; canonical SEI and adjacent repositories untouched.
+
+## DMSC v1.1 stage-transition and evidence-binding contract — 2026-12-22
+
+- Added `proposals/SEIP-DMSC-V11-STAGE-TRANSITION-CONTRACT-001.md`, commit ed6a68ce03ea5779bbdbe094096be3cb826e9a60.
+- Static review of v1.1 schema blob `6ae0dc25c407be24203a1b73b3d843f0914fb203` and migration proposal blob `e5f4a184c069de214bd6c10162249b7d6c0850ff` identified incomplete stage enforcement, parser/effect evidence binding, reason vocabulary, NOT_RUN/NOT_APPLICABLE semantics, and cross-record dependency rules.
+- Proposed a stage matrix for SNAPSHOT, PARSER, EFFECT_AUTHORIZATION and END_TO_END; parser cases reference exactly one accepted snapshot, and effect cases reference exactly one ONE_COMMAND parser case transitively bound to an accepted snapshot.
+- Separated structural JSON Schema validation from referential validation; schema PASS alone must not imply whole-pack validity.
+- Proposed stage-specific reason vocabularies and a 43-row migration ledger. Tokens remain proposals, not adopted policy.
+- No schema revision, fixture migration/generation, validator, tests, builds, provider/browser/device access, or effect operation performed. Memory Gate remains BLOCKED for gated engineering. Canonical SEI and adjacent repositories remain untouched.
