@@ -1,0 +1,125 @@
+# Hooker PR #18 Static Review: Workflow Reachability and Partial-Tree Authorization 001
+
+**Status:** STATIC REVIEW — PROPOSAL WORKSPACE ONLY  
+**Reviewed repository:** `eagleofthunderbolt-del/Hooker`  
+**Reviewed PR:** #18, `fix/stability-crash-diagnostics-launchers`  
+**Exact reviewed head:** `80e653b55459448b8d4bd0c2507c455d6d8fc3ce`  
+**Base:** `main`, base SHA `421294d54539a3feba56a329dd4491c486844b15`  
+**Review date:** 2026-12-22  
+**Method:** GitHub source and PR diff inspection only. No build, test, device, or runtime execution.
+
+## Executive summary
+
+PR #18 is titled as a stability/crash-diagnostics/launcher change, but its diff includes a substantially broader accessibility-driven transfer workflow. The inspected branch contains code that reads UI text, inserts text into a composer, and invokes a Send click. This differs materially from the current Hooker main-branch README, which describes a read-only diagnostics app.
+
+The transfer workflow is not shown to be operationally complete. In the inspected exact head, its source-acquisition path transitions to UNKNOWN unconditionally; its submission-reconciliation path also has no positive SENT transition; and destination capture explicitly requires SENT. Separately, the service's bounded node collector does not report truncation, while downstream code uses the resulting partial list for uniqueness decisions before an external side effect.
+
+These are source-level findings, not observed runtime failures. PR #18 is open and unmerged. No Hooker files were changed.
+
+## Scope and evidence
+
+Inspected at exact PR head `80e653b55459448b8d4bd0c2507c455d6d8fc3ce`:
+
+- `app/src/main/java/com/hooker/HookerAccessibilityService.kt`
+- `app/src/main/java/com/hooker/MainActivity.kt`
+- `app/src/main/java/com/hooker/ResponseMemoryStore.kt`
+- `app/src/main/java/com/hooker/WorkflowStore.kt`
+- `app/src/main/AndroidManifest.xml`
+- `app/src/main/res/xml/accessibility_service_config.xml`
+- `app/src/main/java/com/hooker/HookerApplication.kt`
+
+Also inspected the current main-branch `README.md` at blob `ef03eb60c439172d464ca8513dd985114c6416fc`. It describes Hooker as read-only and states functional extraction, insertion, sending, HTTP communication, and automated loops are not implemented or authorized in that diagnostic build. This statement describes main, not the unmerged PR #18 branch.
+
+## Findings
+
+### F-01 — Source acquisition is unconditionally terminal
+
+**Severity: High — workflow cannot progress as implemented in the inspected source path**
+
+In `HookerAccessibilityService.onAccessibilityEvent()`, phase `FINDING_SOURCE_LATEST` dispatches to `navigateAndCopy(state, nodes, "source")`.
+
+The implementation of `navigateAndCopy()` does not navigate, identify a response, or request a copy. It unconditionally calls `markUnknown(...)` explaining that app-specific identity, start/end boundaries, and generation-completion evidence are required.
+
+Therefore, after `MainActivity.startWorkflowSafely()` stores `FINDING_SOURCE_LATEST` and launches the source application, the first qualifying accessibility event reaches this unconditional UNKNOWN transition. No source response is acquired by this path.
+
+**Required disposition:** Either keep the feature explicitly disabled/inert until a validated app-specific acquisition profile exists, or implement and test that profile before representing the workflow as usable. Do not weaken the response-boundary or generation-completion requirements.
+
+### F-02 — No reachable positive SENT transition is evident
+
+**Severity: High — destination capture precondition cannot be satisfied by the inspected service path**
+
+The destination capture handler in `MainActivity.captureClipboardSafely()` requires the stored source response's `transferStatus == SENT`; otherwise it stores UNKNOWN and refuses to accept the destination response.
+
+In the inspected `HookerAccessibilityService.kt`:
+- `reconcileSubmission()` ends in UNKNOWN for both its matching-text candidate path and its inconclusive path. It explicitly refuses to treat visible text alone as proof of a user-authored destination message.
+- The event dispatcher routes `VERIFYING_SUBMISSION` and `SUBMITTING_DESTINATION` to `reconcileSubmission()`.
+- `verifySubmission()` exists but is not called by the inspected event dispatcher. Its visible success-like UI observations also do not write `TransferStatus.SENT`.
+- The inspected call sites for `updateSourceTransferStatus()` are failure/UNKNOWN paths; no positive SENT update is present.
+
+Consequently, the destination capture guard has no demonstrated positive path in this exact source snapshot. This aligns with the stated fail-closed policy but means the end-to-end transfer cannot complete.
+
+**Required disposition:** Preserve the no-blind-retry rule. Define an independently validated destination user-message identity anchor and a single explicit reconciliation transition that can mark SENT only when the full acceptance contract passes. Add tests proving every ambiguous state remains UNKNOWN and that SENT is reachable only through the verified path.
+
+### F-03 — Bounded node collection silently produces partial evidence used for uniqueness checks
+
+**Severity: High — potential unsafe action under truncated accessibility trees**
+
+The private `collect(node, out, depth)` method stops when `depth > 80` or `out.size >= 3000`, but it returns no completeness/truncation result and does not persist an incomplete marker in the workflow state.
+
+The collected list is then used by action-sensitive logic:
+- `insertSourceResponse()` requires exactly one composer candidate.
+- `submitVerifiedEntry()` requires exactly one matching editable composer and selects an enabled Send control from the collected nodes.
+- The Send action can be invoked with `performAction(ACTION_CLICK)`.
+
+Because the collector can silently omit later nodes, “exactly one candidate in the returned list” is not proof that exactly one candidate exists in the full accessibility tree. A second composer or Send control beyond the traversal limit could be omitted, making an ambiguous UI appear unique.
+
+This is a potential flaw inferred from control flow; no runtime tree demonstrating the condition was available.
+
+**Required disposition:** Return a structured collection result containing visited count, depth/node truncation, inaccessible-child count, and traversal errors. Require complete collection for all uniqueness-based action decisions. Any incomplete result must stop before ACTION_SET_TEXT or ACTION_CLICK. Add tests for a second matching control positioned beyond both limits.
+
+### F-04 — PR scope and user-facing product boundary are inconsistent
+
+**Severity: Medium — release and consent clarity**
+
+The PR title is “Fix/stability crash diagnostics launchers”, while its diff includes:
+- accessibility service label changed to “Hooker AI automation”;
+- workflow phases and persistent response memory;
+- reading UI text;
+- composer insertion through `ACTION_SET_TEXT`;
+- Send-control clicking through `ACTION_CLICK`.
+
+The current main-branch README still describes Hooker as read-only diagnostics and says functional extraction, insertion, and sending are not implemented or authorized in that diagnostic build. Since PR #18 is unmerged, this is not evidence that main already contains those actions. It is, however, a substantial mismatch between the PR's title and the actual proposed branch scope.
+
+**Required disposition:** Split the diagnostics/stability work from any functional transfer workflow, or retitle and document the PR so the proposed permissions, data handling, and side effects are unmistakable. Keep the diagnostic-only release boundary explicit.
+
+## Positive controls observed
+
+The inspected branch also contains useful safeguards worth preserving:
+- workflow state is persisted before dispatching the Send click;
+- automatic retry is disabled after an uncertain Send result;
+- destination response capture requires source transfer status SENT;
+- response records are written through temporary files, fsynced, and renamed;
+- exact response bytes are checked using length and SHA-256;
+- diagnostic records redact text and explicitly warn that hashes are not anonymization;
+- the accessibility service is protected by `BIND_ACCESSIBILITY_SERVICE`.
+
+These controls do not resolve F-01 through F-04.
+
+## Recommended disposition
+
+**Do not treat PR #18 as a completed or validated transfer workflow.**
+
+Before any functional transfer release:
+1. Establish a reachable, tested source acquisition path with complete response identity/boundary and generation evidence.
+2. Establish an independently verifiable destination acceptance signal and the only valid SENT transition.
+3. Make collection completeness a hard prerequisite for composer and Send uniqueness checks.
+4. Separate diagnostics-only scope from side-effecting transfer scope and clearly disclose the latter.
+5. Run exact-head unit tests/build and physical-device acceptance tests; CI alone cannot prove accessibility behavior on the target tablet.
+
+## Limitations
+
+- Static source review only; no compilation, unit tests, CI run, emulator, physical device, or live app interaction performed.
+- No production exploit or data loss is claimed.
+- No changes to Hooker, canonical SEI, Odin, or Shouter.
+- This report is a review artifact in SEI-perposal only. It is not Hooker policy, an implementation instruction, or an Owner adoption decision.
+- No independent Wilbur review is represented.
