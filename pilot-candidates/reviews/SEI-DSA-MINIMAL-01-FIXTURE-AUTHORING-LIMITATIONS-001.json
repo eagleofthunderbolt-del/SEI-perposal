@@ -1,0 +1,39 @@
+{
+  "schema_version": "dsa-fixture-authoring-capability-review-0.1",
+  "record_id": "SEI-DSA-MINIMAL-01-FIXTURE-AUTHORING-LIMITATIONS-001",
+  "scope": "Observed behavior of the connected GitHub Git Trees API while preparing isolated synthetic Git trees in SEI-Proposals.",
+  "observations": [
+    {
+      "case": "duplicate path entries",
+      "input": "Two tree_elements with identical path hei_core/duplicate.py, same mode/type/blob",
+      "result": "API accepted tree creation; subsequent recursive read-back contained only one hei_core/duplicate.py entry.",
+      "conclusion": "This authoring route does not preserve a duplicate raw tree entry for the attempted input. It cannot provide a valid duplicate-entry adversarial fixture.",
+      "evidence_tree": "6f873d9f5973d298fa1bdb750b8f21e8f78368af",
+      "readback_truncated": false
+    },
+    {
+      "case": "unsupported mode",
+      "input": "mode 100664, type blob",
+      "result": "GitHub API rejected tree creation with HTTP 422: Must supply a valid tree.mode.",
+      "conclusion": "This authoring route cannot materialize the unsupported-mode fixture. The rejection is an API limitation, not a DSA evaluator test result."
+    },
+    {
+      "case": "invalid UTF-8 raw path bytes",
+      "input": "Not attempted through JSON string API",
+      "result": "Not materialized.",
+      "conclusion": "A JSON string interface does not provide byte-preserving proof for arbitrary invalid UTF-8 path bytes. A raw Git tree-object byte writer or controlled local Git fixture generator would be needed."
+    }
+  ],
+  "remaining_required_work": [
+    "Create raw malformed Git tree objects through a byte-preserving local Git fixture generator or another validated raw-object route.",
+    "Prove whether duplicate raw names can exist in a raw Git tree object and how the target parser handles them; do not infer from GitHub API normalization.",
+    "Exercise unsupported modes with raw tree-object fixtures if Git object format and parser permit them.",
+    "Keep interrupted traversal, unavailable-object and no-write tests as evaluator/harness fault-injection cases rather than pretending they are ordinary tree fixtures."
+  ],
+  "limitations": [
+    "No DSA evaluator was run.",
+    "No tests were run.",
+    "These API observations do not establish behavior of Git itself, local Git plumbing or the future DSA parser.",
+    "No independent oracle review has occurred."
+  ]
+}
