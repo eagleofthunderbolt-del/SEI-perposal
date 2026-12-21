@@ -206,3 +206,12 @@
 - T-002 remains OPEN; no task-level closure/acceptance record identified. PR #11/#20 remain OPEN / DRAFT / UNMERGED at last metadata retrieval.
 - Current review label: SELF-REVIEW — NOT INDEPENDENT REVIEW. No live platform producers, external notification delivery, durable Master state, composer insertion, Android instrumentation or end-to-end acceptance claimed.
 - No tests/builds/platform actions executed during audit. No writes to canonical SEI, Shouter, Odin or Notion. Memory Gate remains unresolved for gated engineering.
+
+
+## T-002 parser edge-case test-only proposal — 2026-12-21
+
+- Created `proposals/SEIP-SHOUTER-T002-PARSER-EDGE-TESTS-001.md`, commit `f827a2f2fcd01f7a921eb8a43101a34675ec121d`.
+- Proposes only two parser JVM regression cases against PR #20 exact reviewed head `fea2a0a79f4931d3b22389fb3929095111e86fe4`: empty/whitespace-only snapshots return NoCommand; valid standalone command with trailing horizontal whitespace remains recognized and preserves payload.
+- No production source changes proposed; no expansion of grammar or task scope.
+- Proposal is NOT IMPLEMENTED and NOT EXECUTED. Memory Gate remains unresolved; no tests/builds run.
+- No writes to canonical SEI, Shouter, Odin or Notion.
