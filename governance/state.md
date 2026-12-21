@@ -200,3 +200,14 @@ Read-only inspection, governance documentation, source inventory, and non-execut
 - Static document review only; no tests or implementation. This is Orville's challenge, not an independently authenticated Wilbur review or Owner decision.
 - Reconfirmed from main-branch Task Snapshot 30 that active jointly qualified engineering Task is NOT ESTABLISHED; DSA Candidate only; baseline assembled but not frozen; operational entry blocked; Phase 2 paused; Memory Gate C6 Owner decision unresolved. This does not invalidate local task `SEIP-RESTART-001` for governance preflight/proposal work; it prevents treating that local task as engineering authorization.
 - Canonical SEI and adjacent repositories remain unchanged.
+
+
+### Assurance State Registry challenge — 2026-12-21
+
+- Reviewed `proposals/SEI-ENG-ASSURANCE-STATE-REGISTRY-TRANSITION-MATRIX-001.md` on SEI-perposal `main`, source blob SHA `e26afcc49a0ecaee21ba89cf424c57a55127d5f3`.
+- Recorded `reviews/ORVILLE-ASSURANCE-STATE-REGISTRY-CHALLENGE-001.md` in the restart branch.
+- Nine findings: (1) evaluation state/result vocabularies conflict; (2) PARTIALLY_ENFORCED requires every point verified; (3) incident lifecycle lacks partial containment representation; (4) recovery graph omits blocked/unknown/retry/resume paths; (5) RA suspension expiry path missing; (6) unknown-enum compatibility extension authority/versioning undefined; (7) canonical event serialization/idempotency contract undefined; (8) mapped source proposals are not revision-pinned; (9) aggregate display labels lack a downstream non-authoritative consumer contract.
+- Positive assessment: registry correctly separates evaluation, claim, incident, recovery, governance decision, reliance and enforcement; preserves unknowns; and rejects hash/integrity or graph traversal as proof of authenticity/completeness.
+- Static review only; no tests or implementation. This is Orville's challenge, not an independently authenticated Wilbur review or Owner decision.
+- Latest main-branch Task Snapshot 31 continues to report no active jointly qualified engineering Task, DSA Candidate only, baseline assembled/not frozen, operational entry blocked, Phase 2 paused and Memory Gate C6 Owner decision unresolved.
+- Canonical SEI, Shouter, Odin, Hooker and connected applications remain unchanged.
