@@ -133,7 +133,8 @@
             "ONE_COMMAND",
             "MULTIPLE_COMMANDS",
             "NOT_RUN",
-            "NOT_APPLICABLE"
+            "NOT_APPLICABLE",
+            "MALFORMED_COMMAND"
           ]
         },
         "parser_reason": {
@@ -342,6 +343,12 @@
                 "not": {
                   "const": "NONE"
                 }
+              },
+              "snapshot_result": {
+                "const": "ACCEPT"
+              },
+              "parser_result": {
+                "const": "ONE_COMMAND"
               }
             }
           }
