@@ -10,11 +10,11 @@ Define a small, measurable, read-only engineering candidate that could become an
 
 ## 2. Candidate outcome
 
-Build a deterministic offline validator in the authorized `SEI-perposal` repository that compares a declared inventory of Python module paths against an independently derived inventory from a pinned Git tree.
+Build a deterministic offline validator in the authorized `SEI-perposal` repository that compares a declared inventory of tracked `.py` file paths under `hei_core/` against an independently derived inventory from a pinned Git tree.
 
 The validator must:
 1. Read a pinned Git tree or an immutable local export of that tree.
-2. Independently enumerate tracked paths beneath `hei_core/` using Git tree metadata, not by trusting the submitted manifest.
+2. Independently enumerate tracked `.py` file paths beneath `hei_core/` using Git tree metadata, not by trusting the submitted manifest.
 3. Validate a versioned manifest against the independently enumerated population.
 4. Report missing, unexpected, duplicate, malformed and unsupported entries distinctly.
 5. Produce a deterministic machine-readable JSON report and concise human-readable summary.
@@ -30,7 +30,7 @@ The result is a bounded inventory-reconciliation utility. It is not a diagnostic
 - Repository: `eagleofthunderbolt-del/SEI`
 - Reference branch/snapshot inspected in prior due diligence: `reconciliation/workflow-v0.3`
 - Reference commit: `3fef0d93d0438209a50f014eb65cf5cddd349c1c`
-- Candidate scope: Git-tracked paths under `hei_core/` at that immutable commit.
+- Candidate scope: Git-tracked `.py` file paths under `hei_core/` at that immutable commit.
 - The reference commit is a proposed fixture snapshot only. Before any task promotion, re-fetch the exact commit/tree and verify that it remains available and that the intended path population is stable.
 - Access mode: read-only. No branch, file, issue, pull request, comment, tag or release may be created or changed in canonical SEI.
 
