@@ -63,7 +63,7 @@
 ## Current PR #1 status
 
 - Draft PR #1 remains open and unmerged.
-- GitHub reports `mergeable: false`; the cause has not been established.
+- Latest live PR metadata reports `mergeable: true` (checked 2026-12-21); the previous false value was stale.
 - The latest completed CI evidence is run #34 on commit `2cba138756dc9470d008aed359e8adc3421395ba`. Newer documentation heads have not yet returned workflow runs.
 - Commit counts and changed-file totals are intentionally not maintained here because they change with each workspace update; consult the live PR metadata.
 
@@ -79,3 +79,5 @@
 ## Work permitted while blocked
 
 Read-only inspection, governance documentation, source inventory, and non-executing proposal preparation may continue in SEI-perposal. Engineering implementation, tests that depend on the Gate, formal review verdicts, outbound collaboration messages, and claims of operational enforcement remain blocked until the trusted prerequisites are genuinely available.
+
+17. Performed a complete recursive Git-tree inventory at canonical PR #4 commit `3fef0d93d0438209a50f014eb65cf5cddd349c1c` (`truncated=false`, 29 tracked files) and fetched/scanned every Python source/test file for `build_packet`, `seal_stage1`, and `stage2_release_allowed`. Only the utility definitions in `hei_core/review_packet.py` and unit-test uses in `tests/test_review_packet.py` matched. No production call site or in-repository host adapter was found in the frozen tree. This establishes that the packet-integrity utility is standalone in this snapshot; it does not exclude an external/private host integration. The artifact proposal records this narrower conclusion. Static inspection only; no tests run.
