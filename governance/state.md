@@ -193,3 +193,16 @@
 - Important correction: Amendment 2's earlier source/scope/capture classification fields were subsequently removed by later Owner correction. Do not retain the five-field provenance envelope as current product requirement.
 - Durable pause belongs to TC-004; notification delivery TC-003; Chrome/Android producers TC-005/TC-006; composer insertion TC-008; instrumentation TC-009. These are not T-002 acceptance gaps.
 - No tests/builds/platform actions were executed during this traceability work. All CI references are historical exact-head records. No writes to canonical SEI, Shouter, Odin or Notion. No Memory Gate pass, task promotion/start, merge or release claimed.
+
+
+## SHOUTER-T-002 core acceptance-readiness audit — 2026-12-21
+
+- Created `reviews/ORVILLE-SHOUTER-T002-CORE-ACCEPTANCE-READINESS-AUDIT-001.md`, commit `171191878b1fce650b3cffb8d85f7578984a16bf`.
+- Reviewed the authoritative T-002 task record and source candidate append-only corrections, PR #20 exact-head source/patch/tests at `fea2a0a79f4931d3b22389fb3929095111e86fe4`, and PR #11 adapter-contract evidence at `1e2895c354856dfa6abe69d6bf71834cc6ba5b0c`.
+- Core parser/processor/ingress source appears to implement the corrected bounded T-002 requirements: three command mappings, exact reserved syntax, anywhere-in-snapshot placement, quote/fence handling, ambiguous/malformed rejection, typed notification/activation requests, no completion/finality gate, and no external side effects.
+- PR #20 exact-head workflow #454 / `50112409106` is recorded SUCCESS for JVM unit tests + debug APK assembly. No new test/build run was performed in this audit.
+- PR #11 exact-head workflow #344 / `50079554691` is recorded SUCCESS; AI B accepted only the narrow adapter-contract increment with limitations. That review is not an independent review of combined PR #20 head.
+- Small test-evidence gaps: no explicit empty/whitespace-only input regression assertion and no dedicated trailing-whitespace assertion, although source behavior appears to handle both. No property/fuzz test evidence recorded.
+- T-002 remains OPEN; no task-level closure/acceptance record identified. PR #11/#20 remain OPEN / DRAFT / UNMERGED at last metadata retrieval.
+- Current review label: SELF-REVIEW — NOT INDEPENDENT REVIEW. No live platform producers, external notification delivery, durable Master state, composer insertion, Android instrumentation or end-to-end acceptance claimed.
+- No tests/builds/platform actions executed during audit. No writes to canonical SEI, Shouter, Odin or Notion. Memory Gate remains unresolved for gated engineering.
