@@ -650,3 +650,14 @@
 - PR review timeline returned no comments/reviews at audit time. Wilbur handoff remains a request, not independent review evidence.
 - Recommendation: keep PR #1 draft/unmerged; reconcile base divergence, improve review scope, obtain exact-SHA independent review, and retain formal Gate block.
 - Read-only audit only; no tests/builds run and no canonical/adjacent repository changes.
+
+
+## PR #2 clean-baseline verification — 2026-12-22
+
+- PR #2 remains OPEN/DRAFT/UNMERGED. Exact audited head before this audit note: `0a4bd9b7f4b0fcf97e8bfbdb5cb9da6d4ce72edb`; base/merge-base `a4985ff8e53b4b3814db7d4bfb85d8aef26c66b6`; 22 commits ahead, zero behind, 20 changed files.
+- Corrected the task record's workspace branch to `restart/SEIP-RESTART-001-clean-baseline-v2` and corrected the workflow push branch filter to the same branch.
+- Push run `50919139914` and pull-request run `50919144414` both completed SUCCESS, including the fail-closed missing-identity negative-test step. These are not Memory Gate passes; trusted identity remains unavailable and engineering remains gated.
+- PR #2 discussion/review timeline returned zero comments. No independent Wilbur review is established.
+- Historical `state.md` is retained unchanged in structure and content except for this dated append; its older PR #1 status is historical, not current PR #2 status.
+- Detailed audit: `reviews/ORVILLE-PR2-CLEAN-BASELINE-VERIFICATION-001.md`.
+- PR #2 remains draft/unmerged. Canonical SEI and adjacent repositories remain untouched. No engineering implementation or merge occurred.
