@@ -429,3 +429,17 @@
 - Positive finding: PR #37/#40 insertion path avoids overwriting non-empty drafts and does not submit/send. PR #41 remains incompatible due to automatic IME submission.
 - Proposed a typed Designated Message Snapshot Contract, trusted intended-surface identity, event/window binding, completeness/truncation status, whole-message parsing, same-window revalidation and 16 future tests. Proposal only; no implementation or tests.
 - No tests/builds/deployments/device actions/permission changes/live app interactions/external messages. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
+
+
+## Designated Message Snapshot Contract proposal — 2026-12-22
+
+- Created `proposals/SEIP-DESIGNATED-MESSAGE-SNAPSHOT-CONTRACT-001.md`, proposal commit `396d58948d9bac49ac23d87c6e4bc0bfde060d9d`.
+- Defines a platform-neutral separation of intended surface identity, originating window binding, designated message scope, complete snapshot evidence, whole-message parser result, and separate effect authorization.
+- Explicitly rejects treating Chrome package identity as ChatGPT Web origin, non-editable source node as proof of completeness, digest as proof of source truth/completeness, parser success as effect authorization, or same-package active window as originating-window binding.
+- Specifies typed conceptual records: SurfaceIdentity, WindowBinding, DesignatedMessageScope, MessageSnapshot, ParseAttestation, EffectAuthorizationContext.
+- Specifies fail-closed processing states and stable failure reasons; no caller-supplied `complete=true` as sole evidence; no event fallback bypass; no joining arbitrary event fragments; no author-classification heuristic; no automatic Send/Submit.
+- Adds 30 proposed conformance cases covering surface/window identity, scope/capture completeness, parser semantics, and effect revalidation. No tests executed.
+- Requires a provider capability dossier before implementation; if no provider can establish complete designated-message scope, result is NOT IMPLEMENTABLE ON THAT SURFACE rather than weakening the contract.
+- Proposal is design-only, not adopted; no code, tests, builds, app/device interactions, permission changes, notifications, sends, or external messages.
+- Procedural context check remains PASS_WITH_LIMITATIONS for proposal-only work; technical Memory Gate remains BLOCKED for gated engineering.
+- Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion remain untouched.
