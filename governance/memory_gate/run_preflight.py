@@ -83,7 +83,7 @@ def main() -> int:
             "validator": result.as_dict(),
             "trusted_identity_source": "UNAVAILABLE",
             "task_id_source": "Owner-authorized SEI-perposal task record",
-            "role_source": "Owner-authorized task assignment recorded in SEI-perposal",
+            "role_source": "Local task-role assignment; not independently authenticated by a trusted workflow service",
             "canonical_source_commit": CANONICAL_COMMIT,
             "snapshot_file_count": len(manifest["files"]),
             "snapshot_tree_sha": manifest["tree_sha"],
