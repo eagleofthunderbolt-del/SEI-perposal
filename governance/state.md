@@ -39,7 +39,7 @@
 - Run #34 tested commit: `2cba138756dc9470d008aed359e8adc3421395ba`.
 - CI conclusion: SUCCESS; the negative-test step and job completed successfully.
 - Interpretation: the preflight negative test passed because the Gate correctly failed closed. **The Memory Gate has not passed for Orville's engineering actions.**
-- A subsequent commit `73fd44f3a5973a3eb2d415a68680d7d95111167b` adds an Owner decision brief. No workflow run was returned for that exact commit at the time of this update.
+- Subsequent documentation commits have no workflow run returned for their exact heads at the time checked.
 
 ## Source and proposal work completed
 
@@ -58,10 +58,9 @@
 ## Current PR #1 status
 
 - Draft PR #1 remains open and unmerged.
-- Latest observed head: `73fd44f3a5973a3eb2d415a68680d7d95111167b`.
-- PR #1 currently reports 37 commits, 25 changed files, 1,885 additions and 0 deletions.
 - GitHub reports `mergeable: false`; the cause has not been established.
-- CI run #34 on predecessor head `2cba138...` passed the fail-closed negative test. No workflow run was returned for the newest head at the time of this update.
+- The latest completed CI evidence is run #34 on commit `2cba138756dc9470d008aed359e8adc3421395ba`. Newer documentation heads have not yet returned workflow runs.
+- Commit counts and changed-file totals are intentionally not maintained here because they change with each workspace update; consult the live PR metadata.
 
 ## Remaining blockers
 
