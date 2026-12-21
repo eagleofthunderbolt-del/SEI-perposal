@@ -106,3 +106,14 @@
 - Fetched C6 Owner Decision Package `43856164-cab4-816e-9f30-f9571a2da1cc`; the separate C6 decision remains unresolved. Its R2 security-boundary candidate has no Task ID, task-specific roles, action-specific R2 authorization or implementation permission. No Gate bypass.
 - Created `governance/updates/2026-12-21-participant-application-identity-correction-001.md`, commit `8950be88bd5fe758f7aee20e72ea7b78e2e412ad`.
 - No identities invented/authenticated; no task promotion, roles, implementation, tests, builds, runtime probes, deployments or outbound messages. No Memory Gate VALID result. Canonical SEI and adjacent repositories unchanged.
+
+
+## Shouter pilot task and terminal-command reconciliation — 2026-12-21
+
+- Re-inspected HEI-PILOT-002 and later Shouter Notion records. Corrected the earlier inventory: HEI-PILOT-002 does contain a concrete proposed Shouter activation-repeater task, but it remains NOT QUALIFIED / NOT PROMOTED / NOT ASSIGNED / NOT STARTED.
+- Later Shouter Owner direction supersedes the older finish-signal wording: the current semantic contract is the exact designated terminal command grammar in a fully captured current assistant-message snapshot; no separate response-finished signal, Stop-button heuristic, quiet-period timer or generation-finality inference is required. Shouter remains insertion-only; automatic Send/Submit is excluded absent a separate Owner decision and gates.
+- SHOUTER-T-002 is an existing STARTED task in its own workflow, limited to a platform-independent normalized-event core and local durable state. Its explicit exclusions include live GPT Web/ChatGPT Android interaction and finish-signal producer implementation. PR #20's parser increment was accepted with limitations, not full task closure. It cannot be retroactively represented as the full HEI-PILOT-002 end-to-end trial.
+- Read-only review of Shouter PR #46 found its description still requires completion/finality dispositions and a trustworthy completion signal, which appears inconsistent with the later Owner clarification. PR #46 is OPEN/DRAFT/UNMERGED; this is a reconciliation finding, not a conclusion about current default-branch code.
+- Created `governance/updates/2026-12-21-shouter-pilot-task-reconciliation-001.md`, commit `ac8ed22eec202cc9e3a2eb261c894e3fcc4bcd36`.
+- No Shouter/Odin/canonical SEI writes, no task promotion/assignment, no implementation/tests/builds/device actions/live UI interaction/outbound messages. SEIP-RESTART-001 Memory Gate remains BLOCKED for gated engineering; this was proposal-only R0 evidence reconciliation.
+- No independent authenticated Wilbur review is claimed.
