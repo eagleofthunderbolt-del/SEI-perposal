@@ -44,9 +44,9 @@ This is a proposed conservative portability policy. It must be independently rev
 ### 2.3 Git tree entry modes
 
 - `100644` and `100755`: regular blob candidates; include eligible `.py` paths in path inventory. The current reference fixture contains only `100644`.
-- `120000`: symlink. Record as unsupported for this profile; do not follow target. If path ends in `.py`, report a typed unsupported-entry finding and make the evaluation INCOMPLETE.
-- `160000`: gitlink/submodule. Do not recurse into the referenced commit. Record typed unsupported-entry finding and make evaluation INCOMPLETE if within the declared root.
-- Any other mode/type combination: typed unsupported-entry finding; fail closed.
+- `120000`: symlink. Record as unsupported for this profile; do not follow target. If path ends in `.py`, report a typed unsupported-entry finding with `evaluation_result=FAIL` and `coverage_status=INCOMPLETE`.
+- `160000`: gitlink/submodule. Do not recurse into the referenced commit. Record a typed unsupported-entry finding with `evaluation_result=FAIL` and `coverage_status=INCOMPLETE` if within the declared root.
+- Any other mode/type combination: typed unsupported-entry finding; set `evaluation_result=FAIL` and `coverage_status=INCOMPLETE` (or `ERROR` only if the evaluator cannot safely classify the entry); fail closed.
 - A non-Python entry is outside the declared Python-path population, but must be counted in an explicit exclusion ledger. The evaluator must not silently discard unsupported entries under the root.
 
 Whether non-Python symlinks/gitlinks under the root should block the Python-only claim is an explicit review question. Conservative default in this draft: any unsupported tree mode under `hei_core/` blocks a complete result.
@@ -98,9 +98,9 @@ All cases are proposed. Expected outcomes are design expectations, not observed 
 | DSA-05a | Traversal | Absolute path, drive-prefix, `.` or `..` component | REJECT; no out-of-scope access |
 | DSA-05b | Separator/encoding | Backslash, repeated slash, NUL, invalid UTF-8 or non-NFC | REJECT with typed path-policy code |
 | DSA-05c | Case collision | Two paths collide under Unicode case-fold | REJECT; report both colliding entries |
-| DSA-06a | Symlink | In-scope `120000` entry named with `.py` suffix | INCOMPLETE; classify symlink; never follow |
-| DSA-06b | Gitlink | In-scope `160000` entry | INCOMPLETE; classify gitlink; never recurse |
-| DSA-06c | Unsupported mode | Unsupported mode/type combination | INCOMPLETE or ERROR per fixed schema; never treat as regular blob |
+| DSA-06a | Symlink | In-scope `120000` entry named with `.py` suffix | `evaluation_result=FAIL`; `coverage_status=INCOMPLETE`; classify symlink; never follow |
+| DSA-06b | Gitlink | In-scope `160000` entry | `evaluation_result=FAIL`; `coverage_status=INCOMPLETE`; classify gitlink; never recurse |
+| DSA-06c | Unsupported mode | Unsupported mode/type combination | `evaluation_result=FAIL` and `coverage_status=INCOMPLETE`; use `ERROR` only when safe classification itself fails; never treat as regular blob |
 | DSA-07a | Malformed JSON | Truncated or syntactically invalid JSON | ERROR; structured parse error; no PASS |
 | DSA-07b | Schema | Unknown schema version | REJECT/BLOCKED per frozen compatibility rule; no silent fallback |
 | DSA-07c | Field types | Wrong type, missing required field, duplicate JSON key | REJECT; stable validation code |
