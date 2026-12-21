@@ -1,7 +1,7 @@
 {
   "schema_version": "dsa-minimal-01-fixture-catalog-0.1-draft",
   "record_id": "SEI-DSA-MINIMAL-01-SYNTHETIC-FIXTURE-CATALOG-001",
-  "status": "PARTIAL_GIT_OBJECT_FIXTURES_CREATED_TREE_READBACK_PENDING_NOT_EXECUTED",
+  "status": "PARTIAL_GIT_FIXTURES_TREE_READBACK_VERIFIED_NOT_EXECUTED",
   "source_binding": {
     "repository": "eagleofthunderbolt-del/SEI",
     "commit": "3fef0d93d0438209a50f014eb65cf5cddd349c1c",
@@ -263,5 +263,12 @@
     "Read-only and attempted-write tests require an isolated harness with auditable write instrumentation; these cases cannot be simulated by report assertions alone.",
     "No target code is to be imported or executed."
   ],
-  "fixture_object_set": "pilot-candidates/fixtures/SEI-DSA-MINIMAL-01-GIT-FIXTURE-OBJECT-SET-001.json"
+  "fixture_object_set": "pilot-candidates/fixtures/SEI-DSA-MINIMAL-01-GIT-FIXTURE-OBJECT-SET-001.json",
+  "tree_readback_verification": {
+    "path": "pilot-candidates/reviews/SEI-DSA-MINIMAL-01-TREE-READBACK-VERIFICATION-001.json",
+    "blob_sha": "2fc2e3badf862208e7511ec9deecadd9f3f7ad0e",
+    "trees_verified": 4,
+    "all_truncated_flags_false": true,
+    "all_expected_leaf_path_sets_match": true
+  }
 }
