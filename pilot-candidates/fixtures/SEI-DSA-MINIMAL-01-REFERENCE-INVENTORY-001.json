@@ -1,0 +1,32 @@
+{
+  "schema_version": "dsa-minimal-01-source-inventory-0.1",
+  "record_id": "SEI-DSA-MINIMAL-01-REFERENCE-INVENTORY-001",
+  "source": {
+    "repository": "eagleofthunderbolt-del/SEI",
+    "commit": "3fef0d93d0438209a50f014eb65cf5cddd349c1c",
+    "tree": "4389b30729f371406b25a43efa4f714a6ca567db",
+    "commit_signature_status": "UNSIGNED",
+    "enumeration": {
+      "endpoint": "Git Trees API recursive=1",
+      "truncated": false,
+      "total_repository_entries": 37,
+      "scope_root": "hei_core/",
+      "scope_rule": "tracked .py blobs directly beneath hei_core/; no recursive subdirectories were present in this observed tree"
+    }
+  },
+  "expected_entries": [
+    {"path":"hei_core/__init__.py","mode":"100644","type":"blob","blob":"7a12309a493a475be82211b5cab72bbc7c682904","size":80},
+    {"path":"hei_core/cli.py","mode":"100644","type":"blob","blob":"02488046a28cd9d1218f0b1da3a142e482a26fe6","size":1586},
+    {"path":"hei_core/diagnostics.py","mode":"100644","type":"blob","blob":"a25333b8b886d7e47d3a881c232376f2dc99504c","size":4022},
+    {"path":"hei_core/event_store.py","mode":"100644","type":"blob","blob":"1852868f123344449c6d95c0e8646181f022d183","size":62195},
+    {"path":"hei_core/memory_gate.py","mode":"100644","type":"blob","blob":"e9fdaa8d462ee222c869f475c23b39f5d7085aa9","size":18307},
+    {"path":"hei_core/review_packet.py","mode":"100644","type":"blob","blob":"25c5d4d9ac6f2b3b25b5102188454912d5cb41a0","size":8340}
+  ],
+  "limitations": [
+    "This is a point-in-time Git-tree inventory, not a complete system boundary inventory.",
+    "The source commit is unsigned; the commit hash identifies bytes but does not authenticate author identity.",
+    "The scope is limited to tracked Python file paths beneath hei_core/ at the specified tree.",
+    "This record does not inventory symbols, runtime-loaded modules, external services, application adapters, deployment state, or behavior.",
+    "This fixture is preparatory and has not been independently reviewed or approved as an authoritative test oracle."
+  ]
+}
