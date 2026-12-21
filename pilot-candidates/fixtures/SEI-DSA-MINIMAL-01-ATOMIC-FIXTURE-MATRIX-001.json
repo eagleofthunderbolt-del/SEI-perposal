@@ -26,15 +26,17 @@
     "status": "PROPOSED_NOT_APPROVED"
   },
   "mode_policy_candidate": {
-    "100755": "UNRESOLVED_POLICY_DECISION",
+    "100755": "ACCEPT_AS_REGULAR_BLOB; PRESERVE_MODE_METADATA; DO_NOT_EXECUTE",
     "accept": [
-      "100644"
+      "100644",
+      "100755"
     ],
     "reject": [
       "120000",
       "160000",
       "100664"
-    ]
+    ],
+    "status": "PROPOSED_CLARIFICATION_NOT_APPROVED"
   },
   "cases": [
     {
@@ -201,9 +203,9 @@
       "case_id": "DSA-06d",
       "fixture_id": "executable_blob_mode",
       "mutation": "In-scope .py entry has mode 100755",
-      "expected_result": "POLICY_DECISION_REQUIRED",
-      "expected_coverage": "UNKNOWN",
-      "assertion": "Before freeze choose explicitly whether executable regular blobs are eligible; do not infer.",
+      "expected_result": "PASS",
+      "expected_coverage": "COMPLETE_WITHIN_DECLARED_SCOPE",
+      "assertion": "Accept as a regular tracked blob path; preserve 100755 mode in source evidence. For this path-only inventory, 100644 and 100755 both represent regular blob entries. Do not execute the file.",
       "fixture_status": "SPECIFICATION_ONLY_NOT_EXECUTED",
       "oracle_status": "SELF_AUTHORED_NOT_INDEPENDENTLY_APPROVED"
     },
@@ -405,7 +407,7 @@
     "Raw-byte cases require byte-preserving Git object fixtures, not JSON strings alone.",
     "No-write cases require isolated OS-level harness and attempted-write instrumentation.",
     "The path-only claim does not establish blob content integrity, symbol/interface coverage, system boundary completeness, or source authorship.",
-    "The 100755 policy remains unresolved.",
-    "No implementation or tests have run."
+    "No implementation or tests have run.",
+    "Acceptance of 100755 is a proposed clarification based on Git 2.47.3 local object validation; independent review and Owner approval remain pending."
   ]
 }
