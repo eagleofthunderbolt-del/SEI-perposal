@@ -134,3 +134,16 @@ A service name or URL alone is insufficient. Evidence must include an owner, tru
 This report is a bounded, source-backed inventory, not a claim that no host exists anywhere. The next valid step is to obtain a concrete host/repository/service pointer and inspect its identity, task authority, artifact resolution, application gateway and deployment boundaries.
 
 Memory Gate remains blocked. No tests or implementation were performed. Canonical SEI and adjacent repositories were not modified.
+
+
+## 10. Live PR and preflight refresh (2026-12-21)
+
+A live refresh after the bounded host inventory found:
+
+- Draft PR #1 remains **OPEN, DRAFT, UNMERGED**.
+- Current PR head: `90786c112684e5135693e79e6698fb10a81ca776` on `restart/memory-gate-preflight-001`.
+- PR metadata reports 75 commits and 35 changed files; GitHub currently reports `mergeable: false`. This is a transient repository assessment, not an approval or a diagnosis of the cause.
+- Workflow run #110 / ID `50869084676` completed with conclusion SUCCESS on this exact head. Its job and substantive step, `Run canonical Gate snapshot and missing-identity negative test`, completed SUCCESS.
+- Interpretation remains strictly negative-test success: the harness succeeded because the canonical Gate rejected the missing trusted identity and failed closed. **This is not a VALID Memory Gate result and does not unblock engineering work.**
+
+The current PR description continues to state that Memory Gate has NOT passed. No implementation or tests beyond the fail-closed preflight were performed. Canonical SEI remains read-only; no adjacent repository was changed.
