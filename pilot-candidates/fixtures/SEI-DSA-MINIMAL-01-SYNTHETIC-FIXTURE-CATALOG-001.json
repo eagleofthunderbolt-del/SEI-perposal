@@ -30,7 +30,7 @@
       "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED",
       "git_fixture_binding": {
         "tree_sha": "c0823f07deb8ac9cc304156f84abbaa4cc9e2684",
-        "status": "TREE_OBJECT_CREATED_BLOB_READBACK_VERIFIED_TREE_READBACK_PENDING"
+        "status": "TREE_READBACK_VERIFIED_PATHS_AND_MODES_RECONCILED"
       }
     },
     {
@@ -44,7 +44,7 @@
       "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED",
       "git_fixture_binding": {
         "tree_sha": "849b85d28dd583f0a3f6f982a4d6385a44d9d016",
-        "status": "TREE_OBJECT_CREATED_BLOB_READBACK_VERIFIED_TREE_READBACK_PENDING"
+        "status": "TREE_READBACK_VERIFIED_PATHS_AND_MODES_RECONCILED"
       }
     },
     {
@@ -118,7 +118,7 @@
       "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED",
       "git_fixture_binding": {
         "tree_sha": "5601038c1d0baf5b9a6c7581245d46c62132e112",
-        "status": "TREE_OBJECT_CREATED_BLOB_READBACK_VERIFIED_TREE_READBACK_PENDING"
+        "status": "TREE_READBACK_VERIFIED_PATHS_AND_MODES_RECONCILED"
       }
     },
     {
@@ -132,7 +132,7 @@
       "oracle_status": "PROPOSED_NOT_INDEPENDENTLY_APPROVED",
       "git_fixture_binding": {
         "tree_sha": "e28b1d3d43c6e7eb1b4e1e17468aa1f9a0b47e03",
-        "status": "TREE_OBJECT_CREATED_BLOB_READBACK_VERIFIED_TREE_READBACK_PENDING"
+        "status": "TREE_READBACK_VERIFIED_PATHS_AND_MODES_RECONCILED"
       }
     },
     {
@@ -269,6 +269,8 @@
     "blob_sha": "2fc2e3badf862208e7511ec9deecadd9f3f7ad0e",
     "trees_verified": 4,
     "all_truncated_flags_false": true,
-    "all_expected_leaf_path_sets_match": true
+    "all_expected_leaf_path_sets_match": true,
+    "status": "FOUR_TREES_READ_BACK_AND_RECONCILED",
+    "oracle_review": "NOT_INDEPENDENTLY_APPROVED"
   }
 }
