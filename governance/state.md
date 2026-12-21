@@ -412,3 +412,20 @@
 - No inspected Shouter PR demonstrates SEI Memory Gate invocation, trusted SEI principal, authoritative task/role resolution, or protected-action enforcement.
 - Recommendation: do not use Shouter main, PR #22, or PR #41/#43 as a current-contract baseline. For future proposal review only, consider #25/#26/#28 as separate candidate control/core components and #37/#40 as insertion-only candidate components, but do not compose branches without an immutable tree/dependency review and exact-current-contract validation.
 - No tests/builds/deployments/device actions/permission changes/live app interactions/external messages. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
+
+
+## Shouter accessibility ingress and composer boundary audit — 2026-12-22
+
+- Created `reviews/ORVILLE-SHOUTER-ACCESSIBILITY-INGRESS-AND-COMPOSER-BOUNDARY-AUDIT-001.md`, commit `048adc38150a48bd13a289b09ab21e047dd1f7e1`.
+- Procedural context check: PASS_WITH_LIMITATIONS for exact-PR-patch source audit and proposal-side reporting. Technical Memory Gate remains BLOCKED for gated engineering.
+- Audited exact Shouter PR patches:
+  - PR #37 head `df42153c6d02105ad3dde0fca38f0445d5e9b674`.
+  - PR #40 head `bda4a9a77b8c005abf45892ef2a5dffc56311086`.
+  - PR #43 head `8af3e9a21970d535d75bb51034031dbf2652e176`.
+- F-INGRESS-01: `com.android.chrome` package allowlist does not establish GPT Web site/origin identity; Shouter docs state Chrome observation can include any page in Chrome.
+- F-INGRESS-02: one event source node or one event text item is not proof of a complete designated-message snapshot, non-clipping, or whole-message ambiguity scan.
+- F-INGRESS-03: PR #43 rejects source-unavailable fallback for TYPE_VIEW_TEXT_CHANGED, but still permits event-text fallback for TYPE_WINDOW_CONTENT_CHANGED when source is unavailable/access fails. Such items lack source-node editability proof and do not establish message scope/completeness.
+- F-COMPOSER-01: PR #37 focused composer inserter checks `rootInActiveWindow` package and focused editable empty input, then ACTION_SET_TEXT only. It does not bind to the exact originating event window ID; same-package multi-window/split-screen race remains unresolved.
+- Positive finding: PR #37/#40 insertion path avoids overwriting non-empty drafts and does not submit/send. PR #41 remains incompatible due to automatic IME submission.
+- Proposed a typed Designated Message Snapshot Contract, trusted intended-surface identity, event/window binding, completeness/truncation status, whole-message parsing, same-window revalidation and 16 future tests. Proposal only; no implementation or tests.
+- No tests/builds/deployments/device actions/permission changes/live app interactions/external messages. Only SEI-perposal modified; canonical SEI, Shouter, Odin, Hooker and Notion untouched.
