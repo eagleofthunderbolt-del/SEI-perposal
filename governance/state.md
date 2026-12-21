@@ -180,3 +180,16 @@
 - Later Owner product behavior supersedes the historical PR #13/#14 Resume Shouter/D2 authentication premise: NotifyOwner -> Master OFF until manual Owner ON. Historical review of those narrow old artifacts remains historical, not current product policy.
 - PR #11/#20 are narrow core references; PR #24 is TC-010 qualification-only. None establishes full product acceptance or live platform integration.
 - No tests/builds/platform actions executed; no writes to canonical SEI, Shouter, Odin or Notion. No downstream task promotion/start, Memory Gate pass, R2/R3 authorization, merge or release claimed.
+
+
+## SHOUTER-T-002 requirement traceability — 2026-12-21
+
+- Created `reviews/ORVILLE-SHOUTER-T002-REQUIREMENT-TRACEABILITY-001.md`, commit `800aa2f4bc465ba15ccd93d1150a86bbf0b79321`.
+- Maps 13 retained T-002 requirements to exact PR heads, test/CI evidence, review disposition and limitations.
+- Current core evidence: PR #20 exact head `fea2a0a79f4931d3b22389fb3929095111e86fe4`, exact-head run #454 / `50112409106` SUCCESS for JVM unit tests + debug APK; parser/typed-request self-review only.
+- Adapter contract evidence: PR #11 exact head `1e2895c354856dfa6abe69d6bf71834cc6ba5b0c`, run #344 / `50079554691` SUCCESS; AI B independently accepted only the narrow adapter-contract increment with limitations, explicitly noting that PR #11's parser syntax was stale. PR #20 is the current parser syntax reference.
+- TC-010 harness evidence: PR #24 exact head `9c924cb3c4e847fcf08df4c61c9c5d89707eb9cf`, run #458 / `50114782001` SUCCESS for qualification-harness JVM/build only; self-review only; TC-010 remains not promoted/assigned/started.
+- Traceability applies later Owner corrections: exact `> //Shouter-` syntax, anywhere in supplied conversation text, quoted/fenced exclusions, ambiguity rejection, no response-completion/finality gate, manual Master ON after NotifyOwner, no automatic submission.
+- Important correction: Amendment 2's earlier source/scope/capture classification fields were subsequently removed by later Owner correction. Do not retain the five-field provenance envelope as current product requirement.
+- Durable pause belongs to TC-004; notification delivery TC-003; Chrome/Android producers TC-005/TC-006; composer insertion TC-008; instrumentation TC-009. These are not T-002 acceptance gaps.
+- No tests/builds/platform actions were executed during this traceability work. All CI references are historical exact-head records. No writes to canonical SEI, Shouter, Odin or Notion. No Memory Gate pass, task promotion/start, merge or release claimed.
