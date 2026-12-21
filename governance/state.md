@@ -40,3 +40,26 @@
 - Immediate bounded work is read-only pilot-readiness/integration-evidence consolidation. No new task promotion, implementation, tests, runtime probes or deployment.
 - The Owner-intent portfolio explicitly preserves canonical SEI authority and current workflow requirements. It does not waive Memory Gate or authenticate agent identity.
 - No independent Wilbur review is claimed. Canonical SEI and adjacent repositories remain untouched.
+
+
+## Diagnostic Self-Assurance design-stack integration review — 2026-12-21
+
+- Reviewed five exact DSA proposal revisions from SEI-perposal/main:
+  - Qualification Addendum: `3e8ba42761ead4bff73d414560690e4e41022940`.
+  - Inventory Trust Boundary: `65fdf0147939694ff45f10a30035e601a9a79f69`.
+  - Oracle Independence: `b78be1dd2e5792e80cb52627a3105b2d51cfb7fe`.
+  - Report Integrity: `baecee16e261124a4c1654b84df59a2fb95b6534`.
+  - Evaluator Compromise: `7a551253132d9dbcf4c0772aa1dd95d71b6c6ea6`.
+- Created `reviews/ORVILLE-DSA-STACK-INTEGRATION-REVIEW-001.md`, commit `4e2bfce0f607fe2bb180027633a8a8834d0ddfe3`.
+- Result: strong design direction, but no integrated implementation contract yet. Seven findings recorded, five blocking/high priority:
+  - DSA-INT-01: no identified trusted provider for expected source commit/tree and scope.
+  - DSA-INT-02: same-host supervisor separation does not resist host compromise.
+  - DSA-INT-03: registry/check-set authorization is not bound to a trusted invocation source.
+  - DSA-INT-04: cross-axis PASS semantics and acceptance table remain unspecified.
+  - DSA-INT-05: mutation catalogue/test collection authority must be frozen independently.
+  - DSA-INT-06: independence must reflect actual control boundaries, not labels.
+  - DSA-INT-07: coverage must remain separate from execution success and repository-wide assurance claims.
+- Recommended retaining DSA as third priority behind actual application integration and pilot-readiness work from the Owner Idea Portfolio.
+- Review was document-level only. No code, tests, schema compilation, runtime probes or deployment occurred.
+- No task promotion or assignment; no Memory Gate VALID result; no independent authenticated Wilbur review.
+- Canonical SEI and adjacent repositories remain unchanged.
