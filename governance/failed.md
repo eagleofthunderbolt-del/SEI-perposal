@@ -16,4 +16,5 @@ Preserve failed and blocked attempts. Do not relabel an expected fail-closed res
   - `event agent identity does not match independently authenticated identity`
 - **Root cause:** Confirmed. No trusted agent-authentication provider or independently authenticated Orville identity is exposed to this workspace.
 - **Disposition:** Expected negative test passed. The engineering Memory Gate remains BLOCKED; no VALID header was created.
+- **Repeat run:** Workflow [50850133656](https://github.com/eagleofthunderbolt-del/SEI-perposal/actions/runs/50850133656), tested commit `4280c07ad5c1020d5432b91677b24dac78ad9211`, also passed the fail-closed test and verified the checked-in manifest/event evidence.
 - **Recovery required:** Obtain trusted agent identity and task/role values from an authoritative workflow provider. Do not replace the missing identity with a self-asserted string.
