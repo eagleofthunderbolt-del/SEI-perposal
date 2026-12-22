@@ -161,3 +161,17 @@ Assessment commit: `1dd7e9a7ace941003d923c76be2f722a33e3aba7`.
 ## 12. Follow-up scope
 
 No tests, builds, device experiments, live sends, or external endpoint probing were performed. No adjacent repository or canonical SEI files were changed. No independent Wilbur review is represented. The evidence assessment is proposal-only and does not authorize implementation.
+
+
+## 13. Scope clarification and current branch recheck
+
+Sections 1–8 record the original seven-artifact audit snapshot and remain historical findings, not a claim that the later branch contains only seven artifacts. Sections 9–12 document subsequent additions. The destination-evidence assessment is a separate follow-up review and is not included in the original seven-artifact consistency comparison.
+
+At the current follow-up retrieval on 2026-12-22:
+- Destination-evidence assessment blob: `8f4d82c3871bf1f5d7ae05ca8a929815c7570862`.
+- Coordinator API contract blob: `166603f03d4913aeb52158159743213a45a15b03`.
+- Owner decision register blob: `2b68b5f95210aa92c3e88b48a07fca53af7dfc16`.
+- PR #5 head: `cf46035d2deb4d8ac99bf7f931e5bb9d63e591a6`; open, draft, unmerged; GitHub reports mergeable.
+- Queried PR conversation comments, submitted reviews, and inline review threads were empty at this check.
+
+The PR description's artifact inventory must include the destination-evidence assessment. This is a documentation correction only. The assessment remains proposal-only; no destination receipt issuer or trust root has been qualified. No implementation, tests, builds, device experiments, live sends, or adjacent-repository changes are authorized or claimed.
