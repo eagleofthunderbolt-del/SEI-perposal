@@ -302,3 +302,61 @@ The original conclusion remains: no public programmatic lookup by X-Client-Reque
 However, the earlier description "no provider-side correlation" was too broad. There is a documented provider-side diagnostic correlation mechanism through X-Client-Request-Id and Support. It is operational/support-assisted, not an automatic recovery API.
 
 **Readiness remains DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.**
+
+
+## 14. Error-response taxonomy and retry observability (research follow-up, 2026-12-22)
+
+Official Python and TypeScript SDK documentation provides more precise retry behavior than the broad "up to two retries" summary.
+
+### 14.1 Documented SDK retry classes
+
+The official Python SDK says it retries up to twice by default for connection errors and HTTP 408, 409, 429, and 5xx responses, and only if it can safely resend the request body. It supports client-wide and per-request `max_retries=0`. It also documents `on_retry` and `on_call_finished` hooks, including attempt counts and total wait time.
+
+The official TypeScript/Node SDK documents default retries for connection errors, 408, 409, 429, and >=500, and supports client-wide or per-request `maxRetries=0`. Its observability hooks expose SDK send counts and retry metadata. It specifically notes that each custom-transport call counts as one SDK send and retries internal to a custom transport are invisible to the SDK; token-acquisition failures before dispatch count as zero sends.
+
+These details matter to an operation journal: an application-level call is not necessarily one wire attempt. Instrumentation must cover the transport boundary, not only the wrapper method.
+
+Official sources:
+- https://developers.openai.com/api/reference/python/
+- https://developers.openai.com/api/reference/typescript
+
+### 14.2 HTTP response versus transport ambiguity
+
+The SDK references distinguish typed HTTP status errors from connection errors. A received HTTP response provides a status, headers and response body (including a request ID where available); a connection error may occur without a usable response.
+
+The docs give examples of specific validation failures, such as an invalid negative token limit returning HTTP 400. They do not establish a universal rule that every HTTP error status proves a Responses object was never created, nor that every connection failure means the request was accepted.
+
+Therefore the coordinator must not map status families mechanically to "not accepted" or "accepted":
+- A fully received, documented request-validation rejection can be recorded as a definitive request rejection when the actual error code/body establishes that interpretation.
+- 408, 409, 429, and 5xx remain non-retryable automatically at the coordinator layer unless the endpoint-specific contract or returned error semantics establish safe non-acceptance. Their inclusion in SDK retry defaults is not an idempotency guarantee.
+- A connection timeout/reset after dispatch with no complete response remains UNKNOWN.
+- A failure proven to occur before any transport send (for example, documented token-acquisition failure before dispatch) can be classified as NOT_DISPATCHED.
+- A partial/truncated HTTP response must not be treated as a complete rejection.
+
+This is a conservative application policy derived from the documented distinctions; it is not a claim that OpenAI documents every status as ambiguous.
+
+### 14.3 Required instrumentation and state fields
+
+Persist, per logical create operation:
+- stable local operation ID;
+- X-Client-Request-Id;
+- SDK version and configured retry count;
+- each transport send attempt number and dispatch timestamp;
+- whether the transport confirms no bytes sent, request transmission began, or a complete response was received (only where the transport can reliably establish this);
+- HTTP status and sanitized error code/body classification, if received;
+- server x-request-id and Response ID, when present;
+- retry decision, reason, delay and authority.
+
+Do not log API keys, authorization headers, unredacted request/response bodies, or sensitive raw SDK diagnostics. The official Go SDK documentation separately warns that raw diagnostic fields may expose authorization headers, URLs and sensitive request/response bodies.
+
+### 14.4 Updated recommendation
+
+For the first implementation of API-owned create:
+1. Set SDK retries to zero for the create call.
+2. Instrument the HTTP transport so every actual send is journaled.
+3. Treat pre-dispatch failure, complete provider rejection, and post-dispatch unknown outcome as distinct states.
+4. Do not infer idempotency from SDK retry defaults, HTTP status class, retry-after headers, or request IDs.
+5. Permit automated retry only for a state proven NOT_DISPATCHED or a provider response explicitly documented as a definitive non-acceptance for that operation.
+6. Keep ambiguous post-dispatch outcomes in CREATE_OUTCOME_UNKNOWN and require reconciliation.
+
+**Readiness remains DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.**
