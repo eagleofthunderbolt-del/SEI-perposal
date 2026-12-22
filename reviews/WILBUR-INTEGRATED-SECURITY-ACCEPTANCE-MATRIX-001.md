@@ -141,3 +141,16 @@ Full audit: `reviews/WILBUR-S18-AND-INTEGRATED-MAPPING-REVISION-AUDIT-002.md`, m
 S-18 has materially improved: CT-127 resolves lexical negative-zero handling in design; CT-129 substantially specifies verified-handle integrity; CT-130 clarifies single-parser runtime vs offline differential parsers. Remaining: CT-090/098 still contain ambiguous independent-parser wording; the issuer claim schema remains a template until a concrete profile supplies NumericDate bounds/max lifetime and exact identifier/audience choices. No parser/provider selected or tests executed.
 
 Orville's mapping is accepted as a working traceability draft, not closure index. MAP-01…MAP-06 require: current matrix/test inventory references through CT-130; dependency graph with separate C and C_d sinks; proposal-scope rather than verified-host N/A labels; updated S-18 mapping; explicit OPEN D14-01…03; and host-specific quantitative CT-112 oracle. Implementation NO-GO.
+
+
+## 12. Canonical Stage 1 read-surface audit — 2026-12-22
+
+Wilbur independently inspected the frozen canonical SEI baseline `3fef0d93d0438209a50f014eb65cf5cddd349c1c` (EventStore blob `1852868f123344449c6d95c0e8646181f022d183`, workflow contract blob `6f95d056ce3a9d578389015b40a1c38c803d858a`, tests blob `7d88a38ae1ce88005d4203d73a0ed1b23437d82f`, README blob `e692add43ebf6e8e1f4257e6f437303644fb7fd5`).
+
+Audit: `reviews/WILBUR-STAGE1-READ-SURFACE-INDEPENDENT-AUDIT-001.md`, proposal main commit `9284aa2a5c21f95b5bdccc58070a8bbf8e38130f`; PR #3 comment `7947386225`.
+
+Confirmed reference-store/API gap: generic getters for task, handoff, review, block, recovery, candidate and events do not accept ActorContext or enforce task/role projection; authenticated mutations return raw getter aggregates. Stage 1 submission stores raw reviewer_id/actor_id and returns get_review(), so the host must keep raw records private and return a separate pseudonymous field-allowlisted DTO.
+
+Important qualification: no agent-facing production caller path was demonstrated. README says application entry points are not integrated. This is not a demonstrated production exploit. Candidate assessment release remains an Owner-reserved decision.
+
+Track two linked but distinct acceptance layers: blind Stage 1 packet/context isolation, and general task-scoped read authorization across all read/event/mutation-receipt surfaces. No canonical source or tests were changed/run.
