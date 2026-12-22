@@ -239,8 +239,17 @@ The combined synthetic suite contains **27 tests**: 19 signed-context verifier t
 
 ## 14. Current branch verification
 
-The latest branch head after the prototype and documentation updates is `223815817801ef878049b9392f77ecf5b0cdfe2c`. GitHub Actions run `51020605659` completed successfully for that exact commit. The job log confirms **27 tests ran** and the concurrency and storage-failure fail-closed tests passed.
+The branch head at the time of the latest 27-test run was `223815817801ef878049b9392f77ecf5b0cdfe2c`. GitHub Actions run `51020605659` completed successfully for that exact commit. The job log confirms **27 tests ran** and the concurrency and storage-failure fail-closed tests passed.
 
-The earlier failing run on the first implementation is retained in the history and described above. The corrected code was tested on commit `829744fa2ba67378ec22bea19cac39a29ca03c40`, and the latest head was then retested after the README and proposal documentation changes.
+Subsequent commits updated documentation and added `proposals/SEIP-DISTRIBUTED-REPLAY-CONSUMPTION-CONTRACT-001.md`. No replay implementation code changed after the successful 27-test run. The current branch head must be checked independently before relying on any later CI result.
 
 This remains a synthetic CI result. It does not validate production deployment, multi-host atomicity, external identity, or canonical Memory Gate acceptance.
+
+
+## 15. Distributed replay contract follow-up
+
+Added `proposals/SEIP-DISTRIBUTED-REPLAY-CONSUMPTION-CONTRACT-001.md` as a design-only follow-up. It defines the required single-winner/linearizable outcome, durable acknowledgement, issuer-scoped token IDs, fail-closed partition behavior, revocation ordering, anti-rollback retention, idempotent retries, and the separation between assertion consumption and protected-action completion.
+
+The document deliberately does not select a cloud vendor or claim a distributed implementation exists. It also identifies the crash window between replay consumption and operation-journal persistence, which must be addressed before claiming crash-safe integration.
+
+**Status: DISTRIBUTED CONTRACT PROPOSED / NO MULTI-NODE IMPLEMENTATION / NO FAILURE-INJECTION EVIDENCE / NO TRUST PROVIDER / NO CANONICAL GATE.**
