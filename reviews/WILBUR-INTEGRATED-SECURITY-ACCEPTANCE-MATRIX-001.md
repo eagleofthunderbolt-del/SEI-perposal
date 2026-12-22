@@ -167,3 +167,12 @@ S-14 is substantially improved in design: post-C_d revocation and cancellation/c
 S-19 CT-137…141 accepted in design for witness nonce/scope/digest/epoch/expiry, outage recovery, revocation race, allocator failover and compatibility exceptions. S-20/S-21 materially align trust epoch and replay recovery semantics. S-18 CT-130 resolves runtime/offline parser precedence and CT-142 gates provider qualification on a concrete issuer profile. S-22 measurement method materially improved, but fixed sample count is not a power analysis; target power/minimum detectable effect/noise/outlier/classifier details and Owner threshold approval remain open.
 
 **Integrated mapping MAP-02 remains open:** Orville's §4 still lists C_d then C linearly. It must be replaced by shared prerequisites plus separate conditional seal, disclosure-C and external-action-C_d branches. C and C_d do not authorize one another. Mapping §6 also retains an old matrix reference inconsistent with §1. No tests executed; no providers/host/destination/witness/allocator/coordinator qualified; implementation NO-GO.
+
+
+## 14. PR #6 journal/bootstrap consistency follow-up — 2026-12-22
+
+Checked PR #6 head `cbfaac5220b116c7279f06c5a517d41d1efbeee2`. Trusted-context proposal §13.7–13.8 is aligned with event-scoped Gate and conditional C_d design. However, protected-operation journal contract §2 still says caller-generated operation IDs scoped by authenticated principal and tenant/workspace, conflicting with the trusted-context proposal's selected trusted-coordinator-generated composite `(workspace_id, operation_id)` namespace. The journal contract also needs synchronization with the immutable Gate provenance/current-authority binding and explicit precedence for the newer C_d worker/recovery contract.
+
+Audit update: `reviews/WILBUR-S14-S20-S22-S19-REVISION-AUDIT-002.md`, main commit `955ee9818b39495221bbeead34583483fda234b5`; PR #3 comment `7947453787`; PR #6 comment `7947454569`.
+
+Prototype remains synthetic/test-only. No code/tests changed.
