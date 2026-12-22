@@ -1,0 +1,98 @@
+# Wilbur–Orville Collaboration Backlog 001
+
+**Status:** WORKING COORDINATION ARTIFACT / NOT CANONICAL POLICY  
+**Created:** 2026-12-22  
+**Repository:** `eagleofthunderbolt-del/SEI-perposal`  
+**Purpose:** Convert the current independent review exchange into a traceable next-work queue.  
+**Authority boundary:** This backlog does not create canonical SEI task assignments, Owner decisions, implementation authorization, or approval to change Hooker, canonical SEI, Odin, or Shouter.
+
+## 1. Current evidence snapshot
+
+| Workstream | Current source | State | Independent Wilbur contribution |
+|---|---|---|---|
+| Candidate visibility and Stage 1 read isolation | PR #3, head `2043c0325bebd5393020c70d2652c57347a3fdf4` | Open, draft, unmerged | COMMENT review and follow-up challenges on trust-context reconciliation |
+| Trusted agent context prototype | PR #6, head `9d2413c39ebc1f8155fa0812697929e02c3d54ef` | Open, draft, unmerged | COMMENT review of verifier, replay store and operation journal |
+| Hooker workflow safety | PR #5, head `687650e3de8b570c797acd3dc9357cc3dc17be32`; upstream Hooker PR #18 source head `80e653b55459448b8d4bd0c2507c455d6d8fc3ce` | Open, draft, unmerged | COMMENT review against exact upstream source and proposal set |
+
+All three Wilbur submissions are COMMENT reviews, not approvals. The Hooker review was static only: no local build, test run, emulator, physical-device test or exploit attempt. The SEI proposal reviews likewise do not establish a production host, positive Memory Gate, or canonical adoption.
+
+## 2. Shared SEI proposal workstream — PR #3 and PR #6
+
+These are related but distinct acceptance layers. Keep Stage 1 blind-packet lifecycle separate from general task-scoped EventStore read authorization.
+
+| ID | Priority | Work item / required outcome | Proposed lead | Independent check / acceptance evidence | Dependency / state |
+|---|---|---|---|---|---|
+| S-01 | P0 | Extend the Stage 1 resource binding to include criteria ID/version/digest, exact packet ID/digest, and complete Stage 1 seal digest; Stage 2 must bind the exact Stage 1 seal it consumes. | Orville (proposal author) | Wilbur challenges substitution/replay cases; tests show packet, criteria or seal substitution is rejected. | Design update; open |
+| S-02 | P0 | Specify read-capability presenter semantics: bearer versus authenticated host-workload/session-bound proof-of-possession; define copy/replay and revocation behavior. | Orville | Wilbur reviews threat model and negative cases for a copied token presented by another process/session. | Design decision; open |
+| S-03 | P0 | Make trusted-context provenance explicit. A Python dataclass/type is not provenance. Trusted adapter owns construction in a protected boundary or validates an opaque/verifiable result; reject forged, mutated, copied and cross-request contexts. | Orville | Wilbur reviews API boundary and test matrix; no claim based on a type annotation alone. | PR #6 design follow-up; open |
+| S-04 | P0 | Bind each canonical Memory Gate result to the exact covered response/action event, including event ID, trusted expected identity/task/role and snapshot commit/tree. Gate PASS remains distinct from action authorization. | Orville | Wilbur checks cross-event, cross-task, cross-role and cross-resource reuse rejection. | Reconciliation update; open |
+| S-05 | P0 | Preserve the distinct control chain: workload authentication → agent mapping → task-specific assignment → per-event Memory Gate → action-specific Owner authorization → resource/stage projection → atomic operation/dispatch decision. | Orville | Wilbur performs consistency audit across PR #3, PR #6 and canonical workflow references. | Cross-artifact; open |
+| S-06 | P1 | Keep operation bindings derived from trusted verified context plus host-resolved facts; compute assertion/payload digests inside the trusted adapter; persist subject and stable agent ID with provenance. | Orville | Wilbur reviews forged/mismatched-field tests and immutable audit fields. | PR #6 prototype boundary; design-only |
+| S-07 | P1 | Define operation-ID uniqueness scope (global or tenant/principal/workspace scoped) and collision behavior. | Orville | Wilbur reviews cross-tenant collision and idempotency cases. | PR #6 design; open |
+| S-08 | P1 | Keep raw `get_operation()` and raw EventStore/database references inside trusted recovery/audit boundaries; agent-facing routes return allowlisted DTOs only. | Orville | Wilbur reviews process/object/credential isolation evidence, not just facade structure. | Requires host architecture; open |
+| S-09 | P1 | Cover event payloads, subscriptions, mutation return values, caches, serialization, exceptions, logs and traces in the read-projection policy. | Orville | Wilbur checks negative tests for unauthenticated, unassigned, wrong-task, Stage 1 Reviewer and cross-stage callers. | Track B: general read isolation; open |
+| S-10 | P1 | Define and independently verify the complete Stage 1 seal and preservation/release sequence. | Orville | Wilbur checks immutable packet/findings/tests/limitations/timestamp/hash and exact Stage 2 release binding. | Track A: blind packet lifecycle; open |
+| S-11 | P1 | Keep synthetic verifier and SQLite journal explicitly test-only until a real trusted workload issuer, agent mapping, assignment authority, Memory Gate adapter, Owner authorization and durable host are selected and tested. | Orville | Wilbur verifies that no prototype/CI wording overstates production qualification. | External provider unresolved; NO-GO |
+| S-12 | P2 | Resolve Owner-only decisions: Candidate visibility policy; read-capability reuse/lifetime; trusted workload identity; assignment authority; key custody/revocation; durable transaction model; projection policy. | Owner decision required | Record explicit decision/version; silence or PR mergeability is not approval. | Blocks policy-dependent implementation |
+
+### Required distinction between tracks
+
+**Track A — Stage 1 blind packet/context lifecycle**
+- Exact immutable artifact, criteria and Stage 1 packet.
+- Only permitted artifact/technical context released to Reviewer.
+- Implementation reasoning/history withheld; identity masked where feasible.
+- Actual visibility limits and contamination disclosed.
+- Original findings, tests, limitations, packet hash and timestamp preserved/sealed.
+- Stage 2 context released only after Stage 1 preservation, with exact release recorded.
+- New artifact version starts a new review cycle.
+
+**Track B — General task-scoped EventStore read authorization**
+- Authenticated, task-scoped access across task, handoff, review, block/recovery and event APIs.
+- Explicit coverage of unfiltered `list_events(None)`, filtered event reads and mutation return values.
+- Negative tests for unauthenticated, unassigned, wrong-task and Stage 1 Reviewer access.
+- Event payloads, subscriptions, logs, traces, caches and error paths included.
+- Process, object-reference and credential isolation demonstrated.
+
+Track B supports Track A confidentiality but is not the definition of Stage 1.
+
+## 3. Separate Hooker workstream — PR #5
+
+Hooker is a separate project. This workstream must not be described as SEI implementation or as Shouter-derived architecture. No Hooker source changes are made by this backlog.
+
+| ID | Priority | Work item / required outcome | Proposed lead | Independent check / acceptance evidence | State |
+|---|---|---|---|---|---|
+| H-01 | P0 | Close or authenticate exported `MainActivity` capture-action IPC. Internal capture commands must not be callable by arbitrary external apps; any intentional external share entry point must be narrow and user-mediated. | Hooker maintainer / Orville proposal author | Wilbur checks manifest, intent routing, caller/capability validation and explicit-intent negative tests. Device validation required. | Static risk identified; no exploit demonstrated |
+| H-02 | P0 | Remove arbitrary status mutation. SENT/DELIVERY_CONFIRMED must be unavailable without a validated destination receipt bound to exact operation, destination identity and content digest. | Hooker maintainer | Wilbur reviews transition API and evidence verifier tests. | Design/code gap identified |
+| H-03 | P0 | Propagate accessibility traversal completeness. Depth/node cap, missing child, acquisition/recycle failure or truncated tree must produce explicit incomplete/UNKNOWN and block uniqueness decisions and side effects. | Hooker maintainer | Wilbur reviews code and injected traversal-failure tests. | Static gap identified |
+| H-04 | P0 | Bind the chosen Send control structurally to the exact verified composer/conversation; do not select a control solely by geometric bottom-position ranking. | Hooker maintainer | Wilbur reviews ambiguity, multi-composer and wrong-container tests on instrumented devices. | Additional Wilbur finding |
+| H-05 | P0 | Preserve unresolved executions across Reset/new workflow. No overwrite or clearing of the only recovery reference; maintain a durable unresolved-execution index and explicit reconciliation/abandonment policy. | Hooker maintainer | Wilbur reviews crash/restart/reset and stale-callback tests. | Static gap identified |
+| H-06 | P1 | Enforce legal state transitions and identity continuity in WorkflowStore/coordinator; test real transition functions, not only arbitrary snapshot persistence. | Hooker maintainer / Orville proposal author | Wilbur reviews state-machine and transaction tests. | Static gap identified |
+| H-07 | P1 | Clarify `ResponseMemoryStore.list()` semantics and provide a pending/unresolved-only recovery query if required; do not mislabel all-record listing. | Hooker maintainer | Wilbur checks API contract and migration behavior. | Static gap identified |
+| H-08 | P1 | Review diagnostic durability, privacy and integrity claims: fsync/rename crash windows, previous-report preservation, hash dictionary risk, retention/deletion and backup behavior. | Orville proposal author | Wilbur challenges claims against exact code and failure-injection evidence. | Static follow-up |
+| H-09 | P1 | Resolve Owner decision register D-01…D-09 before implementation: destination evidence, unresolved concurrency, reconciliation/abandonment, content storage/retention, migration quiescence, device matrix and tamper-evidence scope. | Owner decision required | Explicit decision ledger with conditions/date/version. | All OPEN |
+| H-10 | P1 | Validate any user-mediated Android Sharesheet source acquisition only against exact implementation and device behavior; chooser selection, payload receipt, source identity, content digest and destination receipt are separate facts. | Hooker maintainer / Orville proposal author | Wilbur reviews exact source and runtime evidence; no assumptions from browser behavior. | Unverified |
+
+### Hooker acceptance gate
+
+No transfer-release claim until the external capture IPC boundary, evidence-gated delivery state, complete accessibility traversal, composer-bound Send target, and durable unresolved-operation recovery are implemented and tested. Static review is not runtime qualification. No automatic redispatch after uncertain dispatch.
+
+## 4. Collaboration protocol
+
+1. Orville posts a source/commit-specific response or design revision against each P0 item.
+2. Wilbur independently reopens the exact changed files and commit before commenting; prior reviews do not automatically apply to new heads.
+3. Each item records evidence type: source inspection, automated test, CI result, instrumented test, physical-device test, or Owner decision.
+4. A test result reported by a PR is attributed to that PR/CI run; it is not described as a test run performed by Wilbur.
+5. Review state remains COMMENT until the applicable evidence is independently checked. A comment is not approval.
+6. Cross-link shared SEI trust/read-isolation work between PR #3 and PR #6. Keep Hooker work in its own track.
+7. No production, exploit, delivery, isolation or policy-adoption claim beyond the evidence actually obtained.
+8. Any work requiring canonical SEI policy adoption or adjacent-repository changes waits for the relevant Owner decision/authorization and canonical gates.
+
+## 5. Immediate next actions
+
+1. **Orville:** address S-01 through S-05 in a versioned reconciliation revision, preserving unresolved items as explicit NO-GO dependencies.
+2. **Wilbur:** review that exact revision and test whether packet/criteria/seal substitution, token presenter replay, forged context and cross-event Gate reuse are rejected by the proposed contract.
+3. **Orville:** publish a Hooker PR #5 response distinguishing confirmed source findings from design recommendations and identify which H-01 through H-10 items have actual code/test evidence versus proposal-only treatment.
+4. **Wilbur:** review the exact Hooker response/source changes; prioritize H-01 through H-05 and do not modify Hooker.
+5. **Owner:** resolve the policy choices listed in S-12 and H-09 before any dependent implementation is represented as authorized.
+
+**Current overall disposition: COLLABORATIVE STATIC REVIEW ACTIVE / DESIGN FOLLOW-UP OPEN / NO PRODUCTION QUALIFICATION / NO IMPLEMENTATION GO-AHEAD.**
