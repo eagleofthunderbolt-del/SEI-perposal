@@ -311,3 +311,19 @@ Proposed acceptance cases include noncanonical base64url, malformed lengths, dup
 - **PR #6:** no substantive new response observed; prototype remains unchanged and synthetic.
 
 No canonical SEI, Hooker, Shouter or production repository was modified.
+
+
+## 16. Update — 2026-12-22: integrated S-17…S-22 acceptance matrix
+
+Wilbur created `reviews/WILBUR-INTEGRATED-SECURITY-ACCEPTANCE-MATRIX-001.md` at proposal-repo main commit `ae92c42f30da412610d237de156c0fea6f4fabf1` and posted PR #3 comment `7947201871`.
+
+The matrix consolidates:
+- seven shared invariants (strict interpretation, current review cycle, event-scoped Gate, exact read-release authorization, authenticated issuer chain, no hidden downgrade, bounded replay/retry);
+- status and acceptance gates for S-13…S-22;
+- dependency order from parser contract through trust/anti-rollback, Gate binding, dispatch commit, read-release commit and integrated tests;
+- fourteen end-to-end adversarial scenarios; and
+- evidence labels and implementation-readiness exit criteria.
+
+Key integration rule: S-17 read-release linearization does not automatically close S-14 dispatch TOCTOU. A local digest/counter stored beside mutable data is not independent anti-rollback authority. Synthetic tests, host integration and canonical Gate evidence remain distinct levels.
+
+This is a review artifact only. No tests or implementation were executed; no canonical SEI, Hooker, Odin or Shouter changes were made. S-17…S-22 remain subject to their individual OPEN gates until mapped to normative clauses and test IDs or explicitly dispositioned.
