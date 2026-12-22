@@ -154,3 +154,16 @@ Confirmed reference-store/API gap: generic getters for task, handoff, review, bl
 Important qualification: no agent-facing production caller path was demonstrated. README says application entry points are not integrated. This is not a demonstrated production exploit. Candidate assessment release remains an Owner-reserved decision.
 
 Track two linked but distinct acceptance layers: blind Stage 1 packet/context isolation, and general task-scoped read authorization across all read/event/mutation-receipt surfaces. No canonical source or tests were changed/run.
+
+
+## 13. Orville revision re-audit — S-14/S-19/S-20/S-21/S-22 — 2026-12-22
+
+Reviewed exact PR #3 head `8cc60bcc4a5bb55d23ee816f9d1b23dfbd68cab0`.
+
+Full audit: `reviews/WILBUR-S14-S20-S22-S19-REVISION-AUDIT-002.md`, proposal main commit `0fa31db09ec488660e9c45dc1b5809b65bde277b`; PR #3 comment `7947432789`.
+
+S-14 is substantially improved in design: post-C_d revocation and cancellation/claim ordering, stale-worker non-transferability/UNKNOWN behavior, and the named split-authority PREPARED → REPLAY_CONSUMED → OPERATION_COMMITTED → OUTBOX_COMMITTED → READY recovery protocol are now explicit. CT-131…134 exercise important new races/failures. Recommended CT-143 combines revocation after claim but before send with worker pause/resume and actual destination fencing. Non-transferable UNKNOWN recovery/operator disposition still needs exact proof criteria; lease expiry is never proof of worker death.
+
+S-19 CT-137…141 accepted in design for witness nonce/scope/digest/epoch/expiry, outage recovery, revocation race, allocator failover and compatibility exceptions. S-20/S-21 materially align trust epoch and replay recovery semantics. S-18 CT-130 resolves runtime/offline parser precedence and CT-142 gates provider qualification on a concrete issuer profile. S-22 measurement method materially improved, but fixed sample count is not a power analysis; target power/minimum detectable effect/noise/outlier/classifier details and Owner threshold approval remain open.
+
+**Integrated mapping MAP-02 remains open:** Orville's §4 still lists C_d then C linearly. It must be replaced by shared prerequisites plus separate conditional seal, disclosure-C and external-action-C_d branches. C and C_d do not authorize one another. Mapping §6 also retains an old matrix reference inconsistent with §1. No tests executed; no providers/host/destination/witness/allocator/coordinator qualified; implementation NO-GO.
