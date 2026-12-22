@@ -155,3 +155,20 @@ This may be an intentional representation: the immutable review row plus event c
 **Acceptance:** define whether the append-only review row/event is the seal. If so, test update/delete denial, exact artifact/packet/criteria binding, and durable preservation of raw test outputs and limitations. If not, add an explicit seal record binding the Stage 1 review ID, artifact digest, packet digest, criteria digest, findings digest, evidence manifest digest and timestamp.
 
 These findings refine the earlier conclusion: the code has a Stage 1 write gate and transactional state transition, but host-side packet construction, evidence resolution, criteria binding and durable sealing remain unproven.
+
+
+## 8. Review-mode declaration: this is not a formal blind Stage 1 result
+
+This artifact is an Orville-authored static source assessment prepared with prior access to repository history, implementation discussions, proposal reasoning and the canonical workflow contract. That context is useful for technical analysis but is incompatible with claiming that this was a clean, blind Stage 1 review under §6.
+
+Accordingly:
+
+- **Formal Stage 1 status:** NOT PERFORMED.
+- **Blindness claim:** NOT MADE; prior context contamination cannot be ruled out and is affirmatively present.
+- **Stage 1 packet:** NOT PREPARED or sealed as a formal review packet.
+- **Independent Reviewer identity/access conditions:** NOT established by a trusted host.
+- **Stage 2:** NOT PERFORMED.
+- **Review verdict:** none. The technical conclusions above are static findings, not an ACCEPT/REJECT decision under the workflow.
+- **Permitted use:** preliminary design analysis and preparation of acceptance criteria only.
+
+A genuine Stage 1 cycle requires a clean Reviewer context, a host-enforced allowlisted packet, exact immutable artifact and criteria digests, verified access/identity masking conditions, durable preservation of raw findings and evidence, and a seal before any Stage 2 context is released. If those conditions cannot be provided, the review must be labelled as non-blind and must not be represented as satisfying Stage 1.
