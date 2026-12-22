@@ -172,3 +172,38 @@ Accordingly:
 - **Permitted use:** preliminary design analysis and preparation of acceptance criteria only.
 
 A genuine Stage 1 cycle requires a clean Reviewer context, a host-enforced allowlisted packet, exact immutable artifact and criteria digests, verified access/identity masking conditions, durable preservation of raw findings and evidence, and a seal before any Stage 2 context is released. If those conditions cannot be provided, the review must be labelled as non-blind and must not be represented as satisfying Stage 1.
+
+
+## 9. Mutation-return projection audit
+
+A complete pass over the frozen `hei_core/event_store.py` snapshot found **13 mutation methods that return the result of an unscoped getter**. This is a distinct response-disclosure path: authorization to perform a write does not automatically authorize the caller to receive every field in the getter's aggregate response.
+
+| Frozen source line | Mutation method | Returned getter | Projection concern |
+|---:|---|---|---|
+| 383 | `create_candidate` | `get_candidate` | Returns all candidate assessments and priority assessments. |
+| 442 | `assess_candidate` | `get_candidate` | Assessment writer receives the complete candidate and both agents' assessment records. |
+| 472 | `add_candidate_evidence` | `get_candidate` | Evidence writer receives the complete candidate/assessment aggregate. |
+| 507 | `record_priority_assessment` | `get_candidate` | Priority assessor receives the complete candidate and assessment history. |
+| 577 | `promote_candidate` | `get_task` | Returns task aggregate, assignment, handoffs, blocks, recoveries and reviews. |
+| 715 | `select_task` | `get_task` | Returns the full task aggregate after selection. |
+| 758 | `assign_task` | `get_task` | Returns assignment and all task-related records. |
+| 788 | `accept_implementer_assignment` | `get_task` | Returns the full task aggregate to the accepting Implementer. |
+| 846 | `submit_handoff` | `get_handoff` | Returns the stored handoff record and evidence references. |
+| 916 | `record_stage1_review` | `get_review` | Returns the full Stage 1 report, evidence references and reviewer identity. |
+| 986 | `record_stage2_review` | `get_review` | Returns the full Stage 2 report, evidence references and reviewer identity. |
+| 1028 | `block_task` | `get_task_block` | Returns block reason, evidence references and actor metadata. |
+| 1081 | `recover_task` | `get_task_recovery` | Returns recovery reason, evidence references and actor/authorization metadata. |
+
+The first eight candidate/task methods return aggregate objects; the final five return individual handoff, review, block or recovery records. The exact return sites are at the frozen source lines shown above.
+
+**Interpretation boundary:** these return statements prove what the reference-store method returns to its caller. They do not prove that an external agent-facing host exposes the returned object, nor that every caller is unauthorized to see every field. A host may constrain access before the call or discard/project the result. No such host boundary was available in this source snapshot.
+
+**Required acceptance extension:**
+
+1. For each of the 13 methods, test the caller's authorized write role separately from the caller's authorized read fields.
+2. Ensure every mutation returns a minimal receipt by default, or a DTO produced by the same task/role/stage projection used for explicit reads.
+3. Include Stage 1 and Stage 2 reviewer cases for both review-write return values and subsequent getter calls.
+4. Include candidate-pair isolation cases: one assessor must not learn the other assessor's private assessment or priority record unless policy explicitly permits it.
+5. Verify denied fields are absent from serialized output, logs, exceptions and retry/idempotency responses.
+
+This audit expands the earlier statement that mutation return paths require coverage: it now enumerates all 13 source-level return sites. It remains static analysis only; no tests were run.
