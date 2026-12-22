@@ -168,6 +168,34 @@ The Android API documentation states that without `FLAG_RETRIEVE_INTERACTIVE_WIN
 
 This correction narrows the implementation recommendation to public APIs and identifies the missing configuration prerequisite. It remains a static design assessment; no Hooker implementation or device test was performed.
 
+### 4.8 Additional tested helpers are not connected to endpoint discovery or source acquisition
+
+A broader pass over the same exact PR #18 snapshot found two more helper/test pairs whose runtime reachability must be kept separate from their unit-test coverage.
+
+**Target application classification**
+- `TargetAppClassifier.kt` defines package-plus-launcher-label classification and duplicate/missing endpoint rejection.
+- `TargetAppClassifierTest.kt` tests those rules.
+- The inspected `MainActivity` does not call `TargetAppClassifier.classify()` or `uniqueEndpoints()`. Its `endpoints` list is hard-coded to `agogo.browser` and `com.openai.chatgpt`, filtered only by whether `getLaunchIntentForPackage()` returns a launch intent.
+- The accessibility service uses package-name checks and workflow-selected package strings; it does not establish launcher-label classification through this helper.
+
+**Response segment assembly**
+- `ResponseSegmentAssembler.kt` defines strict response-ID, contiguous-ordinal, start/end-boundary, and truncation checks.
+- `ResponseSegmentAssemblerTest.kt` exercises those assembly rules.
+- The inspected service's `navigateAndCopy()` does not collect response segments or call `ResponseSegmentAssembler.assemble()`; it unconditionally marks the workflow UNKNOWN because it cannot prove latest-response identity, boundaries, and generation completion.
+- Therefore the assembler tests validate a standalone algorithm, not an active source-capture pipeline.
+
+**Conclusion:** The classifier and segment-assembly unit tests cannot be counted as runtime enforcement or operational source-capture capability in this PR snapshot. The source path remains deliberately fail-closed for acquisition, while endpoint selection uses a simpler hard-coded package-availability check.
+
+**Required traceability rule:** For each safety helper, maintain an explicit status: (a) production-called and covered through the caller; (b) production-called but only helper-tested; (c) unused/dead for this snapshot; or (d) test-only reference model. Do not report test coverage of an uncalled helper as evidence that the workflow enforces its contract.
+
+**Proposed tests:**
+- A runtime endpoint-discovery test proves that launcher-label and package classification is invoked before endpoints become selectable; duplicate/missing roles fail closed.
+- A source-acquisition integration test proves that captured segments flow through the production assembler and that incomplete/truncated/mixed-response segments cannot be persisted as a complete response.
+- A static call-graph or architecture test flags production helpers with security-relevant tests but no production caller.
+- Workflow tests assert that source acquisition remains UNKNOWN until a complete response has passed the production assembly and identity checks.
+
+**Scope:** Static inspection of exact PR #18 source and tests only. No build or test execution; no Hooker source changes.
+
 ### 4.7 Composer policy tests are not wired into the service decision path
 
 The exact PR #18 source also separates the tested composer policy from the runtime composer-selection logic.
