@@ -134,6 +134,40 @@ This makes the concern concrete: the current configuration intentionally request
 
 This is a source-backed configuration/design gap. It is not evidence that a wrong-window action has occurred; no runtime reproduction or device test was performed.
 
+### 4.4 API-level correction: there is no public root-by-window-ID service method
+
+The previous section's recommendation to obtain a root "tied to the intended window" needs an API-accurate implementation path. The public `AccessibilityService` API does **not** expose `getRootInActiveWindow(windowId)`. Its `getRootInActiveWindow()` method returns the currently active window's root, which is exactly the unstable lookup that caused the concern.
+
+The public window-specific path is:
+
+1. Enable `AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS` (or the corresponding XML flag `flagRetrieveInteractiveWindows`) while `canRetrieveWindowContent=true`.
+2. Obtain the interactive `AccessibilityWindowInfo` collection through `getWindows()` on API 21+, or the per-display collection through `getWindowsOnAllDisplays()` on API 30+ where required.
+3. Find the window whose `getId()` equals the event's `windowId`.
+4. Obtain that window's root using `AccessibilityWindowInfo.getRoot()` (API 21+) or the prefetch overload on API 33+.
+5. Verify the root's `getWindowId()` equals the selected window ID, and verify every target node remains bound to that same window before acting.
+
+The Android API documentation states that without `FLAG_RETRIEVE_INTERACTIVE_WINDOWS`, `getWindows()` returns an empty list, the service will not receive `TYPE_WINDOWS_CHANGED` events, and `AccessibilityNodeInfo.getWindow()` returns null. The current Hooker XML sets `canRetrieveWindowContent=true` but its flags are only `flagDefault|flagReportViewIds`; it does not set `flagRetrieveInteractiveWindows`. Thus the current configuration cannot implement the proposed window-list lookup as written.
+
+**Compatibility boundary:** `getWindows()`, `AccessibilityWindowInfo.getId()`, and `getRoot()` are available from API 21, so they are within Hooker's minSdk 26. `getWindowsOnAllDisplays()` is API 30+, and `getRoot(prefetchingStrategy)` is API 33+; these require guarded use or a baseline-compatible alternative. Do not make API 30/33 methods unconditional in a minSdk 26 application.
+
+**Additional fail-closed conditions:**
+- If the event window ID is invalid, not present in the current interactive-window snapshot, or the root cannot be retrieved, do not fall back to `rootInActiveWindow`.
+- If `getWindows()` does not expose the target window because it is non-interactive, obscured, or otherwise unavailable, do not infer a match from package name or title.
+- `AccessibilityWindowInfo` is a snapshot; reacquire/revalidate the window and target node immediately before side effects. The platform may still revoke access or change windows between retrieval and action.
+- Treat window ID as a short-lived binding within the active UI context, not a globally durable identity across app restarts or window recreation.
+- The event's source node may be useful as an additional event-bound reference, but it must not be treated as a complete root or proof that a later independently retrieved root is identical.
+
+**Proposed tests added to the existing six-case set:**
+- With `FLAG_RETRIEVE_INTERACTIVE_WINDOWS` disabled, verify the implementation refuses to act when no window list is available.
+- With the flag enabled, retrieve the root for the exact event window and assert root/node window IDs match.
+- Change or remove the window between list acquisition and root retrieval; assert fail-closed behavior.
+- Verify API 26–29 use only baseline APIs, API 30–32 guard all-display APIs, and API 33+ guard prefetch overloads.
+- Verify there is no fallback from missing event-window root to `getRootInActiveWindow()`.
+
+**Evidence:** Android Developers API references for `AccessibilityService.getWindows()`, `AccessibilityService.getWindowsOnAllDisplays()`, `AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS`, `AccessibilityWindowInfo.getId()`, `AccessibilityWindowInfo.getRoot()`, and `AccessibilityNodeInfo.getWindowId()`; Hooker PR #18 exact XML at `app/src/main/res/xml/accessibility_service_config.xml`.
+
+This correction narrows the implementation recommendation to public APIs and identifies the missing configuration prerequisite. It remains a static design assessment; no Hooker implementation or device test was performed.
+
 ### 4.3 Repository API hardening remains useful, but for a narrower reason
 
 `WorkflowStore.save()` still accepts arbitrary snapshots and has no transition graph, identity-continuity check, or version contract. The inspected default execution path does not establish concurrent writers, so this is not by itself evidence of a currently reachable concurrent overwrite. It remains a weak repository boundary and becomes a real concurrency concern if future code introduces background work, multiple processes, or additional writers.
