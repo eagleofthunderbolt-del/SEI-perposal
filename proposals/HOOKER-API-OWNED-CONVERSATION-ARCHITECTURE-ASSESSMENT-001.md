@@ -245,3 +245,60 @@ If an API-owned mode is later approved, its provider adapter must specify:
 - no automatic duplicate create while in CREATE_OUTCOME_UNKNOWN.
 
 **Readiness remains DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.** The official documentation supports same-ID retrieval and background lifecycle recovery, not safe re-submission of an ambiguous create request.
+
+
+## 13. Request-correlation and SDK retry findings (research follow-up, 2026-12-22)
+
+A further review of the official API reference and official client-library documentation refines the unknown-create analysis.
+
+### 13.1 X-Client-Request-Id: support correlation, not an idempotency key
+
+The API reference documents a caller-supplied X-Client-Request-Id header:
+- the caller chooses a unique ASCII value up to 512 characters;
+- OpenAI logs it internally for supported endpoints, explicitly including Responses;
+- when a timeout/network issue prevents receipt of the server-generated x-request-id, the caller can give X-Client-Request-Id to OpenAI Support so Support can look up whether OpenAI received the request and when.
+
+This is useful. It creates a documented support-assisted correlation path for a request whose response header was lost.
+
+It does NOT document:
+- a public API to search/retrieve a Response by X-Client-Request-Id;
+- automatic association of that header with a Response ID available to the caller;
+- server-side deduplication or idempotency semantics;
+- a guarantee that Support can disclose the resulting Response ID or response content.
+
+Therefore X-Client-Request-Id must be treated as a diagnostic correlation token, not as an idempotency key, response locator, or delivery receipt. In a rare ambiguous-create case it can support an operational support inquiry, but does not enable automatic recovery in Hooker.
+
+Official source: https://developers.openai.com/api/reference/overview
+
+### 13.2 Official SDKs retry create requests by default
+
+The current official OpenAI Python and Node SDK documentation says that HTTP requests are retried up to two times by default for connection errors and selected statuses (including 408, 409, 429, and 5xx). Both SDKs expose a setting to disable retries (Python max_retries=0; Node maxRetries=0).
+
+The SDK docs describe when the HTTP request/body can be resent. That is transport replay behavior. It is not, by itself, a provider guarantee that repeating a Responses create operation is semantically idempotent or that only one response will be created.
+
+For an API-owned conversation coordinator, this creates an important hidden-retry risk: application code may believe it issued one create call while the SDK performed multiple HTTP attempts. Until endpoint-specific idempotency is established, the provider adapter should disable automatic SDK retries for the create operation, record every attempt at the transport boundary, and surface uncertainty instead of silently issuing another create. This is a design recommendation, not a statement that the SDK retries every error or that every retry creates a duplicate.
+
+The official Node SDK also documents per-request maxRetries configuration. The official Python SDK documents client-wide and per-request configuration.
+
+Official sources:
+- https://github.com/openai/openai-python
+- https://github.com/openai/openai-node/blob/main/docs/configuration.md
+
+### 13.3 Revised create-timeout handling
+
+For every create attempt:
+1. Generate one unique X-Client-Request-Id and persist it with the local operation before dispatch.
+2. Disable SDK automatic retries for the create call unless a separately documented endpoint-specific idempotency contract is verified.
+3. Capture and persist the server x-request-id and Response ID immediately when available.
+4. If the connection fails after dispatch and neither ID is received, mark CREATE_OUTCOME_UNKNOWN. Do not automatically repeat the create.
+5. Preserve the X-Client-Request-Id for a support-assisted receipt inquiry. Do not treat an affirmative "received" result as proof of a retrievable Response ID, successful completion, or output availability.
+6. Resume automated polling/webhook processing only after a Response ID has been authoritatively bound to the local operation.
+7. Require explicit resolution for the remaining unknown state. A new create, if chosen, must be a separately recorded user-authorized operation that acknowledges possible duplicate processing/cost.
+
+### 13.4 Updated conclusion
+
+The original conclusion remains: no public programmatic lookup by X-Client-Request-Id or documented Responses-create idempotency contract was established in the reviewed sources.
+
+However, the earlier description "no provider-side correlation" was too broad. There is a documented provider-side diagnostic correlation mechanism through X-Client-Request-Id and Support. It is operational/support-assisted, not an automatic recovery API.
+
+**Readiness remains DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.**
