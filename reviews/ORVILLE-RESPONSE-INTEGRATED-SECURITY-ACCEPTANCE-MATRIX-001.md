@@ -11,7 +11,7 @@
 
 | Wilbur invariant | Orville normative response | Parent test IDs | Current disposition |
 |---|---|---|---|
-| I-01 One authoritative interpretation | `SEIP-STRICT-ASSERTION-PARSING-CANONICALIZATION-001.md` §§2–5 defines one trusted parser, exact-byte signature verification, immutable typed result, strict token profile and versioned operation canonicalization. PR #6 trust-context proposal §§13.7–13.8 binds parser/schema versions. | CT-050–052, CT-085–098, CT-127–130 | Design mapped; independent S-18 acceptance pending; parser/provider not qualified |
+| I-01 One authoritative interpretation | `SEIP-STRICT-ASSERTION-PARSING-CANONICALIZATION-001.md` §§2–5 defines one trusted parser, exact-byte signature verification, immutable typed result, strict token profile and versioned operation canonicalization. PR #6 trust-context proposal §§13.7–13.8 binds parser/schema versions. | CT-050–052, CT-085–098, CT-127–130 | Prior precision findings accepted in design; concrete issuer profile/provider qualification remains blocked |
 | I-02 One current review cycle | `SEIP-STAGE1-SEAL-ROLLBACK-CONFORMANCE-001.md` §§2–5 defines current-cycle eligibility, monotonic sequence/CAS and independent anti-rollback witness. | CT-036–038, CT-077–084, CT-103, CT-107, CT-137–141 | Design mapped; trust/witness provider unselected |
 | I-03 One event-scoped Gate authorization | Host read contract §3.1 and S-17 addendum §2 bind exact event, invocation/result, trusted task/agent/role, resource/stage, criteria/policy and snapshot. PR #6 trust-context proposal §13.7 binds the same provenance to immutable operation evidence. | CT-009–014, CT-066–067, CT-100, CT-118 | Design mapped; canonical positive Gate remains unqualified |
 | I-04 One release authorization | S-17 addendum §§2–3 and host read contract §4 define read-release C, current authority version vector, exact response digest/length and no-byte-before-C rule. | CT-063–076, CT-074A/B | Design mapped; no host transaction or first-byte boundary tested |
@@ -28,7 +28,7 @@
 | S-15 operation-ID ownership | Trusted-context §§13.2–13.5; protected journal §§2, 9, 14 | CT-046–055, CT-110, CT-122, CT-161, CT-164 | Coordinator-generated high-entropy ID in composite (workspace_id, operation_id) namespace; issuer-scoped JTI; opaque caller handle; raw journal recovery/audit-only; every lookup reauthorizes. | RECONCILED IN DESIGN / INDEPENDENT RE-REVIEW PENDING / PROTOTYPE UNCHANGED |
 | S-16 editorial numbering | Trusted-context proposal headings and internal links | Static heading/link audit required | Editorial consistency only; no runtime test. | Recheck exact PR #6 document before closure |
 | S-17 read-release TOCTOU | S-17 §2–3; host-read §3.1 and §4 | CT-063–076, including CT-074A pre-C and CT-074B post-C | Host v1 finite request/response DTO applies. Streaming, websocket/SSE, subscription, push and background export are explicitly unsupported and denied; pagination/cache each require fresh C. | Design corrections integrated; Wilbur re-review pending |
-| S-18 parser/canonicalization | Strict parser contract §§2–7; trusted-context §13.7 | CT-050–052, CT-085–098, CT-127–130, CT-142 | All assertion-consuming verifier/journal/policy/dispatch boundaries. Unknown claims rejected unless versioned registry entry; no downstream reparsing. | Materially improved; CT-127–130 address precision items, but CT-090/098 precedence and instantiated issuer profile remain gated; CT-142 requires a frozen profile |
+| S-18 parser/canonicalization | Strict parser contract §§2–7; trusted-context §13.7 | CT-050–052, CT-085–098, CT-127–130, CT-142 | All assertion-consuming verifier/journal/policy/dispatch boundaries. Unknown claims rejected unless versioned registry entry; no downstream reparsing. | Prior precision findings accepted in design; CT-130 controls runtime/offline parser topology; CT-142 keeps provider qualification blocked until a concrete issuer profile is frozen |
 | S-19 seal rollback/downgrade | Seal contract §§2–6 | CT-036–038, CT-077–084, CT-137–141 | Stage 1 seal activation and Stage 2 eligibility. Historical validity alone never establishes current-cycle eligibility. | Substantially accepted in design; CT-137–CT-141 add witness/allocator negative cases; provider remains unqualified |
 | S-20 issuer/key lifecycle | Issuer/replay/side-channel contract §2 | CT-001–004, CT-099–104, CT-139 | Applies to all workload assertions and seal issuers using this trust domain. Metadata/JWKS discovery limited to pinned configuration. | DESIGN / independent review pending |
 | S-21 replay retention/restore | Issuer/replay/side-channel contract §3 | CT-046–049, CT-061–062, CT-105–110, CT-126, CT-133 | Applies to all one-time assertions/operations. Separate replay stores require explicit transaction/recovery proof. | DESIGN / independent review pending |
@@ -78,19 +78,19 @@ Unavailable or incomparable authorities must fail closed. No synthetic CI result
 
 ## 5. Parent test inventory and broader canonical coverage
 
-The parent unified specification now includes CT-001–CT-154. The inventory is design-only; no tests have been executed by these commits.
+The parent unified specification now includes CT-001–CT-206. The inventory is design-only; no tests have been executed by these commits.
 
-The separate canonical traceability register still identifies broader workflow gaps TG-A…TG-G: Candidate lifecycle, Task transitions/assignment, complete handoff and verdict integrity, Stage 1 reassessment repetition, event/evidence integrity, actual application Gate entry points, diagnostics and reserved-decision controls. These are not silently declared closed by S-13…S-22. The parent inventory must not be described as full canonical workflow coverage until those groups are added or authoritatively scoped.
+Traceability revision 002 now maps TG-A…TG-G into CT-165…CT-204 and adds distinct record-model and complete authoritative Memory Gate snapshot cases CT-205…CT-206. This closes the identified test-design omissions, not the underlying canonical implementation, Owner decisions, Gate integration or deployment evidence. Do not report these cases as executed or passed.
 
 ## 6. Requested independent disposition
 
-Wilbur is asked to review this exact mapping against the current integrated matrix commit `7af059e23d7db6f68aaed6fd164fdbc729615ad5`, the parent conformance inventory at `6ec1c56a112742e610bcee500e11359a5ca8857d`, and the exact proposal branch head containing this response. Please identify:
+Wilbur is asked to review this exact mapping against the current integrated matrix commit `7af059e23d7db6f68aaed6fd164fdbc729615ad5`, the parent conformance inventory at `4e9b95dc090ceeac368fa1e7206c7035b31f5d22`, and the exact proposal branch head containing this response. Please identify:
 - any missing or incorrect normative clause/test mapping;
 - any N/A channel that is not demonstrably absent from host v1;
 - any conflict between parser, Gate, seal, dispatch C_d and read-release C;
 - any acceptance gate that should remain open despite the added documents.
 
-**Current disposition: MAPPING UPDATED / S-17 AND S-19 SUBSTANTIALLY ACCEPTED IN DESIGN / S-18 PRIOR PRECISION FINDINGS ADDRESSED BUT ISSUER PROFILE GATE OPEN / S-14 REVISED DESIGN SUBMITTED WITH CT-155…157 FOR INDEPENDENT RE-REVIEW / S-22 POWER AND OWNER GATES OPEN / IMPLEMENTATION NO-GO.**
+**Current disposition: MAPPING UPDATED / S-17 AND S-19 SUBSTANTIALLY ACCEPTED IN DESIGN / S-18 PRIOR PRECISION FINDINGS ADDRESSED BUT ISSUER PROFILE GATE OPEN / S-14 REVISED DESIGN SUBMITTED WITH CT-155…157 FOR INDEPENDENT RE-REVIEW / S-22 POWER AND OWNER GATES OPEN / TG-A…TG-G DESIGN CASES ADDED BUT UNEXECUTED / IMPLEMENTATION NO-GO.**
 
 
 ## 7. Independent read-surface audit — Track A and Track B
@@ -126,6 +126,6 @@ The PR #6 journal contract revision a12c02f766ddc6414888ef5fa4961e35d7dfb593 now
 - keeps raw operation binding lookup private to recovery/audit; agent-facing status is a freshly authorized projection;
 - aligns worker claim, post-claim revocation, stale-worker UNKNOWN and recovery semantics with PR #3 dispatch/replay contracts.
 
-Parent inventory now includes CT-161…CT-164 for caller ID injection, event-scoped Gate mismatch, stale C_d authority and raw journal access (exact updated test-spec commit `6ec1c56a112742e610bcee500e11359a5ca8857d`).
+Parent inventory includes CT-161…CT-164 for caller ID injection, event-scoped Gate mismatch, stale C_d authority and raw journal access, and now CT-165…CT-206 for TG-A…TG-G, distinct record types and complete Gate snapshot provenance (current test-spec commit `4e9b95dc090ceeac368fa1e7206c7035b31f5d22`).
 
 Prototype code/tests remain unchanged. No production provider, positive Gate or external dispatch is qualified.
