@@ -191,3 +191,19 @@ This confirms only that the isolated synthetic verifier test suite executed succ
 - No canonical SEI file, validator, workflow, or adjacent repository was changed.
 
 **Prototype status: SYNTHETIC TESTS PASS / TRUST PROVIDER NOT ESTABLISHED / CANONICAL MEMORY GATE NOT RUN.**
+
+
+## 12. Follow-up verifier hardening and current-head CI
+
+A source review of the first prototype pass identified one temporal-consistency case worth rejecting explicitly: an assertion whose `nbf` is later than its `exp`. The verifier now rejects that ordering in addition to the existing issued-at/expiry and maximum-lifetime checks.
+
+The synthetic suite now contains **19 test methods**, including new negative cases for:
+- duplicate action entries;
+- assertion lifetime above the configured maximum;
+- not-before later than expiration.
+
+Current branch head at this update: `4b4652d201cec502a1bf383d7824e92898a98088`.
+
+The pull-request workflow run `51020158530` for that exact head completed with conclusion `success`; its job confirms the dependency installation and `python -m unittest -v` test step succeeded. The corresponding push run `51020163933` also showed the test step completed successfully, although its post-job cleanup was still running at the time of inspection.
+
+This is a synthetic conformance result only. It does not change the trust status, establish replay protection, authenticate the caller, or qualify a canonical Gate invocation.
