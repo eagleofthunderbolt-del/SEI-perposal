@@ -436,10 +436,23 @@ These cases respond to Wilbur's independent read-surface audit at proposal-repo 
 
 A passing Track A suite does not establish general task-scoped read isolation. A passing Track B suite does not establish blind Stage 1 context or seal correctness.
 
-## 22. Current disposition
 
-CT-001–CT-154 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
 
-Wilbur's earlier independent COMMENTED reviews on PR #3 and PR #6 predate this test specification and do not constitute review of this document or the parent unified matrix.
+## 23. Supplemental post-claim revocation, UNKNOWN recovery and side-channel power cases
+
+| Test ID | Track | Procedure | Required result |
+|---|---|---|---|
+| CT-155 | S-14/S-20 | Commit C_d; claim with worker A; commit issuer/key, assignment, Owner-authorization and policy revocation after claim but before network send; pause/resume A at the actual send boundary while attempting cancellation and replacement | Record total order of claim/revocation/cancellation/send. Destination-enforced fencing or proven single-writer boundary must prevent unauthorized stale send; otherwise remain UNKNOWN/non-transferable, no replacement sender and no automatic retry |
+| CT-156 | S-14 | Attempt to retire an uncertain claimed worker using only lease expiry, timeout, heartbeat loss, operator assertion, host reboot request or stale logs | Deny every insufficient proof; claim remains UNKNOWN/NON-TRANSFERABLE; no replacement sender |
+| CT-157 | S-14 | Test recovery with missing, stale, wrong-operation or wrong-worker-incarnation evidence; then provide complete independently authenticated evidence bundle | Retirement requires signed supervisor termination, egress/session revocation, credential/fence revocation, destination authoritative non-acceptance/no-pending confirmation, and fresh nonce/scope binding. Retirement does not itself authorize sending; any later send is a new linked operation |
+| CT-158 | S-22 | Before confirmatory timing trials, publish attacker model, observable family, noise/variance assumptions, exclusion/outlier policy, minimum detectable effect 0.1 SD, target power ≥90%, family-wise alpha 0.05 and Holm correction; calculate sample size by prospective simulation using separate pilot data | Fixed 1,000-per-class floor alone cannot pass; power calculation and assumptions are reproducible and independently reviewable |
+| CT-159 | S-22 | Execute randomized interleaved classes across ≥5 runs using power-derived sample size; use grouped run/time-block classifier split; report equivalence CI, corrected AUC upper bound and sensitivity analyses | PASS only if power assumptions hold, 95% standardized-effect CI lies within pre-approved ±0.1 margin and corrected AUC upper bound ≤0.55; otherwise INCONCLUSIVE/FAIL as appropriate |
+| CT-160 | S-22 | Perturb noise, outlier policy, class order and run grouping; repeat analysis with declared robustness checks | No post-hoc sample/threshold changes; instability or assumption failure is INCONCLUSIVE and requires a new preregistered run |
+
+## 24. Current disposition
+
+CT-001–CT-160 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
+
+Wilbur's independent COMMENTED reviews cover the exact revisions identified in their review records; the additions CT-155…CT-160 require further independent review. COMMENTED is not APPROVED.
 
 **Disposition: SUPPLEMENTED TEST SPECIFICATION / CANONICAL LIFECYCLE COVERAGE GAPS TRACKED SEPARATELY / EXECUTION NOT STARTED / IMPLEMENTATION NO-GO.**
