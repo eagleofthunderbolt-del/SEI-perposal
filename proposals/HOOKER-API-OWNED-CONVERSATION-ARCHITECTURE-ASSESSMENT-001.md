@@ -748,3 +748,60 @@ The response file format is a newly introduced PR #18 format, not an established
 **Recommendation:** do not adopt VERSION 1 as a durable long-lived format without replacing ordinal serialization, enforcing strict EOF/UTF-8 validation, and defining concurrency/transition semantics.
 
 **Status remains DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.** Static source review only; no code changes to Hooker and no tests/build/device experiments.
+
+
+## 22. Workflow state-machine execution audit against PR #18 source and Teach Hooker design (2026-12-22)
+
+Source snapshot: Hooker PR #18 head `80e653b55459448b8d4bd0c2507c455d6d8fc3ce`. Inspected `MainActivity.kt`, `HookerAccessibilityService.kt`, `WorkflowStore.kt`, `WorkflowPhaseTest.kt`, `ChatGptComposerPolicy.kt`, `ResponseSegmentAssembler.kt`, manifest, accessibility service configuration, and `docs/superpowers/specs/2026-12-14-teach-hooker-design.md`.
+
+### 22.1 Source acquisition path is fail-closed but not operational
+
+`MainActivity.startWorkflowSafely()` persists `FINDING_SOURCE_LATEST` and launches the source app. On a qualifying accessibility event, `HookerAccessibilityService` calls `navigateAndCopy()`. The inspected implementation of `navigateAndCopy()` unconditionally calls `markUnknown()`, explaining that app-specific response identity, start/end boundaries, and generation-completion evidence are required.
+
+The clipboard capture handler exists in MainActivity, but in the inspected source the service does not dispatch `ACTION_CAPTURE_SOURCE` or `ACTION_CAPTURE_DESTINATION`; the only service activity launch is `SHOW_STATUS`. No reachable positive acquisition path was identified in the inspected PR #18 source. This is a bounded static call-path finding, not proof that no external/uninspected integration can send those actions.
+
+**Effect:** the normal start-workflow path cannot reach a persisted source response through the reviewed service implementation. The safety stop is correct; the product path is incomplete.
+
+### 22.2 Submission reconciliation is intentionally non-confirming
+
+The service routes both `SUBMITTING_DESTINATION` and `VERIFYING_SUBMISSION` to `reconcileSubmission()`. The separate `verifySubmission()` method is not called by the inspected event dispatch.
+
+`reconcileSubmission()` never marks the response SENT. Even when exactly one matching text node is visible, it returns UNKNOWN because the destination user-message identity anchor is not taught/verified. This avoids falsely claiming delivery, but means no positive SENT transition is implemented in this path.
+
+`MainActivity.captureClipboardSafely(ACTION_CAPTURE_DESTINATION)` requires the source response record already to be SENT before it will accept/persist the destination response. Since the reviewed service reconciliation never sets SENT and no alternate positive producer was found in the inspected paths, the normal end-to-end workflow cannot reach destination capture/completion.
+
+### 22.3 The state machine has no enforced transition contract
+
+`WorkflowStore.save()` accepts any `WorkflowSnapshot` and persists its phase and fields. It does not enforce legal transitions, monotonic state version, workflow/execution identity continuity, or terminal-state immutability.
+
+The test `WorkflowPhaseTest` checks that submission phases are distinct and that uncertain phases are not in a small list with composer-insertion phases. It does not exercise the transition graph, legal/illegal transitions, identity continuity, restart recovery, concurrent writers, or the service-to-activity event path.
+
+Recommendation: define a versioned transition table and enforce it in a single coordinator/repository API, not in UI/service callers. Each transition should bind workflow ID, execution ID, response IDs, record version, evidence reference, and a typed reason. Reject stale versions, illegal edges, identity changes, and mutation of terminal states. UNKNOWN must be an explicit terminal or operator-reconciliation state, not a generic bucket from which ordinary automation resumes.
+
+### 22.4 Phase enum exceeds executable behavior
+
+The phase enum declares acquisition, composer, submission, verification, destination-reply, and terminal states. The inspected service has no demonstrated positive latest-response acquisition path, no SEND-success verification path, and no SENT status producer. The presence of enum values and a response-segment assembler does not establish integration of the full Teach Hooker acquisition protocol.
+
+The Teach Hooker design explicitly requires taught roles for RESPONSE_CONTAINER, SCROLLABLE_CONVERSATION, LATEST_MESSAGE_BOUNDARY, and GENERATION_STATUS; current evidence for those roles is not present in the inspected PR #18 changed-file set. The assembler validates supplied segment metadata but does not itself acquire or authenticate those boundaries from a target application.
+
+### 22.5 Intent and lifecycle boundary
+
+`MainActivity` is exported and accepts arbitrary launch intents at the activity entry point. Its capture action strings are not protected by a signature permission or an app-level caller authorization check in the inspected code. The manifest exposes the launcher activity and declares no intent filters for the custom capture actions, but explicit intents can still target an exported activity.
+
+The capture handler also relies on foreground/window-focus gating and a one-shot in-memory `captureHandled` flag. These are lifecycle guards, not caller authentication or workflow authorization. A caller able to explicitly launch the activity with a capture action could reach the capture handler when its UI has focus, subject to Android platform restrictions and the app's runtime state. No exploit was attempted; this is a static attack-surface observation.
+
+Recommendation: do not expose capture actions on an exported component. Prefer a non-exported internal component or a signature-protected, narrowly scoped entry point. Independently validate that a capture request is bound to the active workflow, expected source/destination package, expected phase, fresh operation nonce, and current foreground target identity. Do not treat window focus as caller authentication.
+
+### 22.6 Required implementation/test gates
+
+Before any adoption:
+1. Document the complete phase transition graph, including process-death recovery and all terminal/unknown semantics.
+2. Implement a single-writer coordinator with optimistic version checks or equivalent atomic serialization.
+3. Demonstrate a positive acquisition route only after all Teach Hooker boundary/generation requirements are evidenced; otherwise remain UNKNOWN.
+4. Demonstrate a positive SENT route only with destination user-message identity and evidence sufficient for the approved delivery scope; composer clearing or text visibility alone is insufficient.
+5. Bind capture requests to the active workflow and authenticated internal caller; remove untrusted exported capture entry points.
+6. Add call-path tests proving which component can trigger each capture action and tests for unauthorized/stale/wrong-phase capture requests.
+7. Add transition-table tests for every legal edge and representative illegal edges, including terminal-state mutation, stale version, workflow ID swap, execution ID swap, duplicate events, process death, and concurrent event callbacks.
+8. Add integration tests proving that no response is marked SENT or workflow COMPLETED on text-only or ambiguous UI evidence.
+
+**Readiness:** PR #18's current state machine is a fail-closed prototype, not a complete operational transfer workflow. The reviewed path is not end-to-end capable of acquiring, confirming, and completing a transfer. This is a static source assessment; no tests, builds, runtime instrumentation, exploit attempts, or device experiments were performed. No Hooker files were modified.
