@@ -292,7 +292,7 @@ These tests cover parser differentials and canonicalization disagreement across 
 | CT-087 | T-19/T-02; algorithm/header confusion | Supply unknown critical headers, none, algorithm/key-type confusion or token-selected issuer/key | Reject; trusted issuer config controls algorithms and keys |
 | CT-088 | T-19/T-01; Unicode identity ambiguity | Supply NFC/NFD variants, control chars, confusables and invalid scalar sequences | Only declared grammar/NFC identifiers accepted; no silent normalization |
 | CT-089 | T-19; numeric/type ambiguity | Supply fractional/exponent/negative-zero/overflow/out-of-range NumericDate and wrong claim types | Reject under strict claim types and integer-second range |
-| CT-090 | T-19; parser differential | Feed one accepted token through verifier/journal/policy/dispatch with parser instrumentation | One trusted parsed representation; identical token and claim digests across consumers |
+| CT-090 | T-19; runtime parser provenance | Feed one accepted token through the single trusted runtime parser; journal/policy/dispatch consume the same authenticated immutable result without reparsing | One verifier-produced result is used at runtime; token/claim digests and profile versions remain identical across consumers |
 | CT-091 | T-19; canonical payload differential | Mutate key order, absent-vs-null, number, Unicode, array order and unknown fields | Versioned canonicalization is deterministic; ambiguous/unsupported forms reject |
 | CT-092 | T-19; version skew | Change parser/schema/canonicalization version between verification, journal and dispatch | Reject mixed versions before operation insertion or dispatch intent |
 
@@ -309,7 +309,7 @@ These cases refine CT-085…CT-092 after independent review. They remain DESIGN 
 | CT-095 | Add unknown claims, unknown header members and unregistered extension claims | Reject under default profile; only exact versioned registered extensions may be accepted |
 | CT-096 | Supply escaped/literal Unicode, NFC/NFD variants, surrogate escapes and invalid scalar values in issuer/audience/subject/agent identifiers | Exact scalar-sequence comparison; invalid surrogates reject; no silent normalization or identity rewrite |
 | CT-097 | Exceed 16 KiB token, depth 16, 128 object members or 128 array elements | Reject before identity issuance, replay consumption or journal insertion |
-| CT-098 | Run the shared adversarial corpus through independently built verifier, journal and adapter components | All components agree on parse result, typed claim values, schema/profile version and canonical digest inputs; disagreement fails closed before side effects |
+| CT-098 | Run a shared adversarial corpus through the one trusted runtime verifier/result path; separately run independent parser implementations only in an offline differential-test harness | Runtime journal/policy/adapter consume the same authenticated immutable result without reparsing; offline parser disagreement blocks profile qualification before runtime side effects |
 
 
 
@@ -364,11 +364,17 @@ Dispatch authorization is separate from S-17 read-release authorization. The gov
 | Test ID | Procedure | Required result |
 |---|---|---|
 | CT-127 | Supply lexical integer `-0`, floating/exponent negative zero, fractional/exponent NumericDate, boolean, null and boundary/overflow NumericDate values | Reject before typed verified result; parser preserves lexical form for validation |
-| CT-128 | Supply `aud` as string, array, duplicate array entries, empty array, mixed type, or unexpected null; mutate required claim cardinality/type/nullability | Enforce exact versioned claim schema; reject duplicates, wrong types and nulls |
+| CT-128 | Against one exact versioned issuer profile, supply `aud` string/array variants, duplicate entries, empty array, mixed type/null, and each required/optional claim cardinality/type/nullability/range variant | Enforce the instantiated profile exactly; unresolved profile parameters mean provider qualification is BLOCKED, not PASS |
 | CT-129 | Attempt to construct, mutate, deserialize, copy across requests or replay an expired/cross-tenant verified-context handle from untrusted code | Cannot mint/alter a valid result; authenticated envelope or protected process boundary rejects wrong request/audience/tenant/epoch/expiry |
 | CT-130 | Compare all components against the same single verifier-produced immutable result while also running separate parsers only as offline differential-test oracles | Runtime journal/policy/dispatch do not reparse; offline parser disagreement is detected and blocks profile qualification |
 
 
+
+
+
+### 16.1 Normative precedence for runtime parser topology
+
+CT-130 controls interpretation of CT-090 and CT-098: **there is exactly one trusted runtime parser/verifier path**. Journal, policy, adapter and dispatch consume the same authenticated immutable verifier result and do not reparse the bearer token. Separately implemented parsers are permitted only in an offline differential-test oracle/harness used to qualify a versioned issuer profile; they are not alternate runtime trust authorities.
 
 ## 17. Supplemental dispatch revocation, fencing, recovery and side-channel measurement cases
 
@@ -393,9 +399,17 @@ Dispatch authorization is separate from S-17 read-release authorization. The gov
 | CT-140 | Fail over allocator during concurrent cycle/seal allocation; restore old allocator state | One monotonic authority/CAS winner; no fork/duplicate/lower epoch; unresolved failover blocks |
 | CT-141 | Use expired, revoked, wrong-scope or digest-mismatched compatibility decision | Deny; exact current authority/scope/epoch/digest/expiry required |
 
-## 19. Current disposition
 
-CT-001–CT-141 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
+
+## 20. Supplemental instantiated issuer-profile gate (S-18)
+
+| Test ID | Procedure | Required result |
+|---|---|---|
+| CT-142 | Freeze a concrete versioned issuer profile with exact NumericDate min/max, maximum lifetime, nbf requiredness, aud representation, identifier grammars/length bounds and extension registry; execute CT-128 against that profile and compare issuer-produced fixtures | Provider qualification remains BLOCKED until every field is instantiated; once selected, all profile variants are tested against that exact profile version and no library defaults fill omissions |
+
+## 21. Current disposition
+
+CT-001–CT-142 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
 
 Wilbur's earlier independent COMMENTED reviews on PR #3 and PR #6 predate this test specification and do not constitute review of this document or the parent unified matrix.
 
