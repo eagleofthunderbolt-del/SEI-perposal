@@ -37,19 +37,23 @@ class SQLiteReplayStore:
         return connection
 
     def _initialize(self) -> None:
+        connection = None
         try:
-            with self._connect() as connection:
-                connection.execute("""
-                    CREATE TABLE IF NOT EXISTS consumed_assertions (
-                        issuer TEXT NOT NULL,
-                        token_id TEXT NOT NULL,
-                        expires_at INTEGER NOT NULL,
-                        consumed_at INTEGER NOT NULL,
-                        PRIMARY KEY (issuer, token_id)
-                    )
-                """)
+            connection = self._connect()
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS consumed_assertions (
+                    issuer TEXT NOT NULL,
+                    token_id TEXT NOT NULL,
+                    expires_at INTEGER NOT NULL,
+                    consumed_at INTEGER NOT NULL,
+                    PRIMARY KEY (issuer, token_id)
+                )
+            """)
         except sqlite3.Error as exc:
             raise ReplayStoreError("could not initialize replay store") from exc
+        finally:
+            if connection is not None:
+                connection.close()
 
     def consume_once(
         self,
@@ -78,8 +82,9 @@ class SQLiteReplayStore:
         if expires_at <= current - clock_skew_seconds:
             return False
 
-        connection = self._connect()
+        connection = None
         try:
+            connection = self._connect()
             connection.execute("BEGIN IMMEDIATE")
             connection.execute(
                 "DELETE FROM consumed_assertions WHERE expires_at <= ?",
@@ -94,10 +99,13 @@ class SQLiteReplayStore:
             connection.commit()
             return True
         except sqlite3.IntegrityError:
-            connection.rollback()
+            if connection is not None:
+                connection.rollback()
             return False
         except sqlite3.Error as exc:
-            connection.rollback()
+            if connection is not None:
+                connection.rollback()
             raise ReplayStoreError("replay check failed closed") from exc
         finally:
-            connection.close()
+            if connection is not None:
+                connection.close()
