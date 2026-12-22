@@ -554,6 +554,6 @@ These cases close the traceability gaps identified in the frozen canonical imple
 
 CT-001–CT-206 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
 
-Wilbur's independent COMMENTED reviews cover the exact revisions identified in their review records; the additions CT-155…CT-204 require further independent review. COMMENTED is not APPROVED.
+Wilbur's independent COMMENTED reviews cover the exact revisions identified in their review records; the additions CT-155…CT-206 require further independent review. COMMENTED is not APPROVED.
 
-**Disposition: SUPPLEMENTED TEST SPECIFICATION / CANONICAL LIFECYCLE COVERAGE GAPS TRACKED SEPARATELY / EXECUTION NOT STARTED / IMPLEMENTATION NO-GO.**
+**Disposition: SUPPLEMENTED TEST SPECIFICATION / CANONICAL TG-A…TG-G DESIGN COVERAGE ADDED / EXECUTION NOT STARTED / EXECUTION NOT STARTED / IMPLEMENTATION NO-GO.**
