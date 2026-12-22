@@ -154,3 +154,30 @@ However, the action dispatcher in `HookerAccessibilityService` does **not** use 
 **Refined F-03:** Truncation reporting and boundary tests exist for read-only diagnostic serialization, but the separate action-sensitive collector remains uninstrumented and does not fail closed on truncation. The finding is limited to that action collector; it is not a claim that all Hooker accessibility traversal lacks truncation reporting.
 
 The required correction remains to share a completeness-aware traversal result with action code, or otherwise expose and enforce an explicit complete/incomplete result before any uniqueness-based side effect. Add action-path tests with the second matching composer/Send control beyond each traversal bound.
+
+
+## Follow-up — action-collector ownership and incompleteness audit
+
+A targeted comparison of the exact Hooker PR #18 head `80e653b55459448b8d4bd0c2507c455d6d8fc3ce` examined `HookerAccessibilityService.collect()`, `AccessibilityTreeDumper`, `AccessibilityDiagnostics.appendNodeTree()`, and `TraversalBoundsTest`.
+
+### F-03 refinement: acquired child handles can escape cleanup at action-collector bounds
+
+The action collector obtains each child with `node.getChild(i)` before recursively calling `collect(child, out, depth + 1)`. The recursive method returns immediately when `depth > 80` or `out.size >= 3000`, before adding that child to `out`. The service's `finally` block recycles only entries in `nodes`. Consequently, a child obtained at either stopping boundary is not added to the cleanup list and is not recycled by this path. At the node cap, later siblings can each be obtained and immediately rejected by the same early return, multiplying the unrecycled handles. This is a source-level resource-lifecycle defect; no runtime leak measurement was performed.
+
+The collector also silently skips a null/inaccessible child and has no structured result for traversal completeness, truncation, or child-access errors. The resulting partial list is still consumed by composer and Send uniqueness checks. This strengthens, but does not change the scope of, F-03.
+
+### Positive controls and separation of traversal implementations
+
+- `AccessibilityTreeDumper` wraps an obtained root and obtained children in `AndroidDiagnosticNode`; its `visit()` recycles each child in `finally` and the root in its own `finally`.
+- `AccessibilityDiagnostics.appendNodeTree()` checks node/depth bounds, marks capture incomplete, counts unavailable children, and recycles each acquired child in `finally`.
+- `TraversalBoundsTest` tests the diagnostic serializer at depth 80/81 and 3000/3001 nodes. Its fake-node recycle method is a no-op, and these tests do not invoke the action collector.
+
+These are positive controls for the diagnostic paths only. They do not fix or test the separate action collector.
+
+### Recommended correction
+
+Use a single ownership-safe traversal abstraction that returns an explicit result such as `Complete(nodes, visitedCount)` or `Incomplete(reason, partialMetadata)`. Every acquired Android node must be placed under a guaranteed `try/finally` ownership scope, including nodes rejected by a bound. Track depth/node truncation, unavailable children, and traversal exceptions. Do not allow action selection to consume a partial node list as complete; incomplete collection must stop before `ACTION_SET_TEXT` or `ACTION_CLICK`.
+
+Add focused action-collector tests with an instrumented fake node that counts acquisition/recycling, including depth overflow, node-limit overflow with multiple siblings, unavailable children, and duplicate composer/Send controls beyond the bounds. The existing serializer tests are not substitutes.
+
+**Method limitation:** exact-head static source/test inspection only. No tests, build, emulator, physical-device run, or runtime leak measurement was performed. Hooker remains read-only in this review; no Hooker files were changed.
