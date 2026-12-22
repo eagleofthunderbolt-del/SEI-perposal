@@ -244,3 +244,22 @@ After the static review, GitHub Actions was checked for exact Hooker PR head `80
 - The #625 job log includes `> Task :app:testDebugUnitTest` followed by `BUILD SUCCESSFUL`.
 
 This corrects the scope of the earlier “tests not executed” caveat: Orville did not run tests locally, but CI did execute the unit-test task successfully at the exact reviewed PR head. Passing tests do not negate the identified coverage gaps; they establish only that the existing unit-test suite passes. No emulator or physical-device execution is evidenced by these runs.
+
+
+## F-06 — Exported capture activity accepts unauthenticated capture intents (High; static reachability)
+
+Exact PR #18 manifest sets `MainActivity` to `android:exported="true"` and declares no permission on the activity. The activity's intent handler accepts the custom actions `com.hooker.action.CAPTURE_SOURCE` and `com.hooker.action.CAPTURE_DESTINATION`. On window focus, `handlePendingCapture()` calls `captureClipboard()`, which reads the current primary clipboard and persists its text if non-empty and different from the workflow's prior clipboard hash. No caller identity, explicit user confirmation, capture nonce, source-app foreground binding, or copy-operation token is checked in this path.
+
+This creates a reachable trust-boundary concern: another app able to launch the exported activity with one of these action strings may cause Hooker to process the clipboard during an active workflow. Android background-activity-launch restrictions and clipboard-access rules may constrain when this can happen; no device test or exploit attempt was performed, so this is not claimed as a demonstrated cross-app exploit. The static design nevertheless exposes a capture entry point without an app-level authorization check.
+
+The freshness comparison does not bind clipboard content to the selected source app or intended copy event. It only rejects a value whose hash equals the earlier snapshot. A different clipboard value can have been produced by another app or user action. The later SHA-256 integrity check proves that the stored bytes match the captured bytes, not that the capture was authorized or originated from the intended source.
+
+**Recommendation:** make capture entry points non-exported where external invocation is unnecessary. If external invocation is required, protect it with a signature-level permission or authenticated, one-time capability. Bind capture to a workflow/execution ID, expected source package, bounded capture window, explicit copy event, and one-time nonce. Require the expected source to be foreground at capture and present a user-confirmed fallback where origin cannot be proven. Record capture provenance separately from content integrity.
+
+## F-07 — Capture action has no demonstrated internal positive producer (Medium; workflow reachability)
+
+In the inspected PR #18 `MainActivity`, the two capture actions are consumed by `handleIntent()` and handled on window focus. The inspected accessibility service's `navigateAndCopy()` implementation always transitions the workflow to `UNKNOWN`; it does not dispatch either capture action. No internal action producer was identified in the reviewed call paths. The manifest exposes the activity, so an external intent can reach the handler, but that is not a trusted source-capture mechanism.
+
+This means the reviewed source-navigation path does not itself establish a successful copy-and-capture sequence. This finding is bounded to the inspected PR snapshot and call paths; it is not proof that no external integration or uninspected caller exists.
+
+**Recommendation:** make the source-capture state machine explicit and testable. A trusted capture controller should bind the copy request, expected app/window identity, clipboard-change event, capture token, and response record. If no trustworthy origin signal exists, remain UNKNOWN rather than treating arbitrary changed clipboard text as a source response.
