@@ -156,6 +156,8 @@ def verify_context(
         raise ContextDenied("not yet valid")
     if claims["exp"] <= current - clock_skew_seconds:
         raise ContextDenied("expired")
+    if claims["nbf"] > claims["exp"]:
+        raise ContextDenied("not-before exceeds expiration")
     if claims["exp"] <= claims["iat"] or claims["exp"] - claims["iat"] > max_lifetime_seconds:
         raise ContextDenied("invalid assertion lifetime")
 
