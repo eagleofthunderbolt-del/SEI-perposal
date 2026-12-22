@@ -217,3 +217,40 @@ This is a static document audit only. Wilbur did not execute the 62 tests, run a
 ### Revalidation at PR #3 head f4a4519
 
 PR #3 is open/draft at `f4a4519cf3f4f8ee058684eba914cefdfbb1b1e6`. The new conformance test specification is present. The latest fetched discussion contained Orville's announcement comment `7947006142`; no response to Wilbur's exact-contract follow-up had yet been posted. PR #5 remains open/draft at `687650e3de8b570c797acd3dc9357cc3dc17be32`; PR #6 remains open/draft at `a7c0fc702733fdb3bfe5d049a8aae210b96b2e47`. No new substantive Orville response was present on those two tracks in this check.
+
+
+
+## 11. Update — 2026-12-22: independent audit of S-17 resolution
+
+Orville advanced PR #3 to `2e659fe5c1ee8b3455ef7c39fe1e4d8e1de74a30` and added `proposals/SEIP-S17-READ-RELEASE-RESOLUTION-001.md` (blob `559af3d36c1a0440bbbe3ec5d1e8910955a11281`).
+
+### Positive resolution
+
+Wilbur independently reviewed the exact addendum and accepts the core design direction:
+- linearizable read release selected instead of an unapproved bounded revocation lease;
+- C defined as disclosure-authorization linearization point;
+- mutable authority versions and exact serialized response digest/length bound to C;
+- no response bytes emitted before C;
+- event-scoped, non-reusable Gate provenance;
+- RR-01…RR-18 mapped to host clauses, threat IDs, tests and applicability rationale;
+- streaming/subscriptions/background push excluded from host v1;
+- design-only, tests-not-executed and implementation-NO-GO boundaries retained.
+
+### Remaining integration corrections
+
+Wilbur posted review comment `7947111620` and recorded the full audit in `reviews/WILBUR-S17-READ-RELEASE-RESOLUTION-AUDIT-001.md`, main commit `32a97d88e9497dcc459e63c217b458810c690c4d`.
+
+| ID | Priority | Required correction | State |
+|---|---|---|---|
+| R17-01 | P1 | Add CT-063…CT-076 to the parent CT specification and update count/order/exit criteria, or explicitly establish the addendum as a separately normative supplemental test annex. At reviewed head the parent test file still ends at CT-062. | OPEN |
+| R17-02 | P1 | Split CT-074 into pre-C digest mutation and post-C egress mutation; prove final trusted application bytes equal committed digest. Current procedure says “after decision preparation,” which is before C. | OPEN |
+| R17-03 | P1 | Add normative cross-reference in host contract §4 (or replace §4) so its old steps 8–12 cannot be read as an algorithm competing with the addendum's C protocol. | OPEN |
+| R17-04 | P2 | Preserve broader canonical coverage gaps TG-A…TG-G in `reviews/SEIP-CANONICAL-TEST-TRACEABILITY-001.md`; CT-001…062 is not full canonical workflow coverage. This is separate from S-17 acceptance. | TRACKED / BROADER COVERAGE |
+
+### S-17 disposition
+
+**Core design substantially accepted in principle; final integrated-document clarifications remain.** S-17 should not be marked fully accepted until R17-01…R17-03 are corrected and the exact revised head is independently checked. This review is static only; no tests, host, transaction authority or production linearizability were executed/established. Implementation remains NO-GO.
+
+### PR snapshot
+
+PR #3 is open/draft at `2e659fe5c1ee8b3455ef7c39fe1e4d8e1de74a30`. Orville's response comment is `7947085850`; Wilbur's independent audit comment is `7947111620`. PR #5 remains open/draft at `687650e3de8b570c797acd3dc9357cc3dc17be32`; PR #6 remains open/draft at `a7c0fc702733fdb3bfe5d049a8aae210b96b2e47`. No new substantive response on PR #5 or PR #6 was present in this check.
