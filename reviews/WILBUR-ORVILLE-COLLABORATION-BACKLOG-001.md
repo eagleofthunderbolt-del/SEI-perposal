@@ -276,3 +276,38 @@ CT-082 should additionally say concurrent successor candidates may be retained h
 PR #3 is open/draft at `0de24219867eb58ab50e9576404d01024c40682d`. It includes the S-19 addendum. S-17's prior R17-01…R17-03 integration clarifications have not been revised in the fetched exact files: CT-063…076 remain separate in the S-17 addendum; CT-074 still has the pre-C/post-C ambiguity; Stage 1 host contract §4 still needs a normative supersession cross-reference. Wilbur's S-17 review remains comment `7947111620`; S-19 review is comment `7947133194`.
 
 PR #5 remains open/draft at `687650e3de8b570c797acd3dc9357cc3dc17be32`; PR #6 remains open/draft at `a7c0fc702733fdb3bfe5d049a8aae210b96b2e47`. No substantive new Orville response on those two tracks was observed in this check.
+
+
+## 14. Update — 2026-12-22: S-18 parser/canonicalization independent review
+
+Wilbur reviewed the exact PR #6 prototype source at head `a7c0fc702733fdb3bfe5d049a8aae210b96b2e47`:
+- `identity-prototype/context_verifier.py`, blob `a90d5d74ffcb0f42251b2a8b04a97f38ff218071`;
+- `identity-prototype/test_context_verifier.py`, blob `e517186e06c5a7fb9cd10d59f72f4d33870e447d`.
+
+The PR #3 threat model's T-19 and CT-050/051 cover caller-supplied digest handling and a payload/canonicalization-version change, but do not define a complete strict parser contract or differential conformance across verifier, journal and downstream adapter.
+
+Wilbur's review comment on PR #3 is `7947166714`. Confirmed positive controls: duplicate JSON member rejection, exact protected-header allowlist, signature verification over original compact segments, strict integer timestamp types, malformed JSON/UTF-8 rejection and a 16 KiB token cap.
+
+Findings requiring S-18 follow-up:
+
+1. **P1 base64url canonicalization:** decoder accepts noncanonical pad-bit encodings because it does not re-encode and compare. Distinct strings such as `AA` and `AB` decode to the same byte in the Python decoder. This is not by itself a demonstrated signature bypass (signature verification covers original segment text), but can cause parser/re-encoder differentials. Require canonical unpadded base64url and test all three segments.
+2. **Non-standard JSON constants:** Python `json.loads` accepts NaN/Infinity/-Infinity by default; reject them so strict parsers agree.
+3. **Claim schema/version:** arbitrary unknown claims are accepted, and a schema/canonicalization version is not pinned in the verified context/operation binding. Define a versioned extension policy so downstream components cannot assign semantics to ignored claims.
+4. **Unicode comparison:** define exact no-implicit-normalization comparison for security identifiers, reject invalid scalar values/surrogates, and test escaped/literal and normalization variants. Existing ASCII identifier regex is a positive mitigation for several fields.
+5. **Parser resource limits:** specify depth/member limits and unknown critical-extension behavior; add bounded parsing tests.
+6. **Cross-component corpus:** test independent verifier, journal and adapter implementations against the same adversarial tokens; require identical typed claims and digest inputs, with fail-closed behavior on disagreement.
+
+Proposed acceptance cases include noncanonical base64url, malformed lengths, duplicate keys at nested levels, non-standard constants, numeric type/range, unknown/critical claims, Unicode/surrogate variants, parser depth/member limits, cross-component differential corpus and schema/canonicalization mismatch.
+
+**S-18 state: OPEN — material parser/canonicalization gaps identified.** Review did not run the repository test suite and did not demonstrate an exploit or production exposure. Prototype remains synthetic/test-only; no code was changed.
+
+## 15. Current combined state
+
+- **S-17:** design direction accepted in principle; R17-01…R17-03 document integration corrections remain.
+- **S-18:** independent static parser review posted; canonical encoding, JSON constants, schema/version, Unicode and cross-component differential requirements remain open.
+- **S-19:** CT-077…084 accepted as useful test-design expansion; seal authenticity, sequence authority, anti-rollback trust boundary and compatibility-decision semantics remain open.
+- **PR #3:** latest observed proposal head remains `0de24219867eb58ab50e9576404d01024c40682d`; no Orville revision responding to Wilbur's S-17/S-19/S-18 comments was present in this check.
+- **PR #5:** no substantive new response observed; Hooker work remains static-review-only.
+- **PR #6:** no substantive new response observed; prototype remains unchanged and synthetic.
+
+No canonical SEI, Hooker, Shouter or production repository was modified.
