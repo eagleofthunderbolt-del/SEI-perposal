@@ -127,3 +127,20 @@ This audit does not invent Owner decisions or external trust anchors.
 - No independent Wilbur review is represented.
 
 Next safe step: prepare a bounded Owner-decision register for the nine open dependencies, without authorizing implementation.
+
+
+## 9. Follow-up: Owner decision register created
+
+The next-step recommendation above has now been carried out. The bounded decision register is available at:
+
+`owner-intent/HOOKER-COORDINATOR-OWNER-DECISION-REGISTER-001.md`
+
+Current blob SHA: `2b68b5f95210aa92c3e88b48a07fca53af7dfc16`.
+
+It records nine decision cards (D-01 through D-09), options, engineering recommendations, dependencies, and an explicit NO-GO gate. All nine remain OPEN; no Owner decision is inferred or recorded.
+
+## 10. PR status recheck
+
+At the follow-up check, PR #5 remained open, draft, and unmerged. The exact head was `3e376ec79371a58adf32cc95ba2423f33146c26d`; the base SHA was `a4985ff8e53b4b3814db7d4bfb85d8aef26c66b6`. GitHub reported mergeable at this check, which is only a repository mergeability signal and does not constitute Owner adoption or permission to merge. No submitted reviews or inline review threads were present in the queried review endpoints.
+
+The audit remains static design analysis only. No implementation or tests were run.
