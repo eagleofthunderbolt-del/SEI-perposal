@@ -431,3 +431,75 @@ The safe guarantee is narrower: **at-most-one automatic dispatch attempt after a
 The transport boundary can be instrumented, and crash-consistent write-ahead intent can prevent the coordinator from forgetting that a send may have begun. Neither technique proves remote acceptance or supplies an automatic way to recover a missing Response ID.
 
 **Readiness remains DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.**
+
+
+## 17. Dispatch crash-window failure-injection matrix (design contract, 2026-12-22)
+
+This matrix converts section 16's write-ahead protocol into proposed deterministic coordinator tests. It is a test specification only; no implementation or tests have been run.
+
+### 17.1 Test harness contract
+
+Use a fake transport with explicit barriers at:
+- request fully prepared, before durable dispatch-intent commit;
+- after `DISPATCH_MAY_BEGIN` is durably committed, before transport invocation;
+- transport invoked, before any request bytes are handed off;
+- request bytes handed to the transport, before response headers;
+- response headers received, before complete body;
+- complete response parsed, before durable response record;
+- durable response record committed, before poll/webhook scheduling.
+
+The fake process must support abrupt termination at each barrier, followed by reconstruction from the durable journal only. In-memory callbacks, SDK observer objects, local variables and unflushed logs are discarded on restart.
+
+The fake provider records accepted create requests independently of the coordinator. It may return a Response ID, delay a response, or accept the request while the client observes a timeout. The provider ledger is a test oracle, not information available to the recovering coordinator unless the contract explicitly supplies a lookup.
+
+### 17.2 Failure-injection cases
+
+| ID | Crash/failure point | Durable record at restart | Required recovery classification | Automatic create retry |
+|---|---|---|---|---|
+| FI-01 | Before `PREPARED` commit | No operation | No operation exists | Not applicable |
+| FI-02 | After `PREPARED`, before dispatch-intent commit | `PREPARED` only | `NOT_DISPATCHED`, if architecture guarantees transport is unreachable before intent commit | Permitted only through normal first dispatch |
+| FI-03 | During dispatch-intent transaction, before commit confirmation | Commit outcome itself uncertain | Read journal transactionally; if no committed intent exists and transport is structurally unreachable, `NOT_DISPATCHED`; otherwise fail closed | No retry until resolved |
+| FI-04 | After durable `DISPATCH_MAY_BEGIN`, before transport invocation | `DISPATCH_MAY_BEGIN` | `OUTCOME_UNKNOWN` conservatively | Prohibited |
+| FI-05 | Transport invoked, transport proves no bytes handed off | Intent plus reliable transport-specific no-send evidence | `NOT_DISPATCHED` only if transport guarantee is explicit and durable | Permitted under policy |
+| FI-06 | Transport invoked; no reliable evidence whether bytes left process | Intent only or incomplete attempt telemetry | `OUTCOME_UNKNOWN` | Prohibited |
+| FI-07 | Request bytes handed to transport; no response headers | Intent plus dispatch telemetry | `OUTCOME_UNKNOWN` | Prohibited |
+| FI-08 | Provider accepts request; response is lost or times out | Intent, no Response ID | `OUTCOME_UNKNOWN`; provider may have created an object | Prohibited |
+| FI-09 | Partial response headers/body then process crash | Intent plus incomplete response telemetry | `OUTCOME_UNKNOWN`; partial response is not a complete rejection or usable receipt | Prohibited |
+| FI-10 | Complete valid response parsed, crash before durable Response ID commit | Intent only from recovery's perspective | `OUTCOME_UNKNOWN`; in-memory Response ID is lost | Prohibited |
+| FI-11 | Response ID and server request ID durably committed, crash before scheduling poll | Durable response receipt | Resume retrieval/polling for the same Response ID | No new create |
+| FI-12 | Webhook arrives before local scheduling completes | Durable Response ID exists; webhook may be duplicated | Verify signature, match Response ID, deduplicate webhook ID, retrieve same response | No new create |
+| FI-13 | SDK retry callback fires after a failed attempt | Callback/observer may be lost; retry config may permit another send | For create, configured retries must be zero; any second transport attempt fails invariant | Prohibited |
+| FI-14 | Custom transport internally retries without SDK visibility | Multiple provider-visible attempts may exist | Test must fail configuration/invariant; SDK attempt count is insufficient | Prohibited |
+| FI-15 | Crash after durable terminal rejection record | Complete provider rejection evidence and terminal record | Preserve typed rejection; retry only if endpoint-specific semantics prove safe non-acceptance | Conditional, separately authorized |
+| FI-16 | Crash after explicit user authorization for a new operation | New operation ID and authorization record | Treat as a distinct operation linked to the unresolved predecessor; disclose possible duplicate processing/cost | Only the new explicit operation may dispatch |
+
+### 17.3 Mandatory invariants
+
+- **I-01 Write-ahead:** no transport invocation is reachable until `DISPATCH_MAY_BEGIN` is durably committed.
+- **I-02 Conservative recovery:** every unclosed dispatch-intent record recovers as `OUTCOME_UNKNOWN`, unless durable transport evidence proves no send occurred under a documented transport guarantee.
+- **I-03 No blind retry:** `OUTCOME_UNKNOWN` never transitions automatically to a new create attempt.
+- **I-04 Response binding:** polling, webhook processing, cancellation and continuation require a durably bound Response ID.
+- **I-05 One create attempt:** SDK retries are disabled for create; custom transport retries are also disabled or independently journaled and proven safe.
+- **I-06 Complete response:** partial headers/body never qualify as a durable response receipt or definitive rejection.
+- **I-07 Durable-before-follow-up:** response receipt is committed before polling, webhook side effects, continuation, or UI success indication.
+- **I-08 New operation separation:** a user-authorized second create receives a new operation ID and retains an explicit link to the unresolved predecessor; it does not overwrite or resolve the predecessor.
+- **I-09 No false exactly-once claim:** tests assert the coordinator's local guarantees, not impossible knowledge of provider acceptance in an ambiguous network window.
+- **I-10 Recovery determinism:** identical durable journal state and policy version produce the same recovered classification, regardless of lost in-memory SDK callbacks.
+
+### 17.4 Test acceptance criteria
+
+A future implementation is not ready for release until:
+1. Every FI case is automated with process termination and fresh-process recovery, not merely thrown exceptions in one process.
+2. The fake provider ledger demonstrates no second automatic create for FI-04 and FI-06 through FI-10.
+3. FI-05 is accepted as `NOT_DISPATCHED` only for a transport whose no-send guarantee is documented and tested; absent that guarantee it must behave like FI-06.
+4. FI-11 and FI-12 resume only the stored Response ID and do not call create.
+5. FI-13 and FI-14 detect any hidden SDK/custom-transport retry on create.
+6. Journal durability tests cover transaction rollback, fsync/commit failure, storage-full, corruption, and recovery from a torn final record.
+7. Property-based/state-machine tests explore event reorderings, duplicate callbacks, duplicate webhooks, process death, and restart between every durable transition.
+8. The test report records SDK versions, transport implementation, platform/filesystem assumptions, provider simulator behavior, and the exact invariant-to-test mapping.
+
+### 17.5 Limits and decision
+
+The matrix can demonstrate that the coordinator does not knowingly issue a duplicate create after an ambiguous outcome. It cannot prove that a remote provider did or did not accept a request when the client lost the response and no provider reconciliation mechanism exists.
+
+**Status: DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.** Owner decisions, endpoint-specific evidence and formal engineering authorization remain prerequisites.
