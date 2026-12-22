@@ -338,3 +338,14 @@ Wilbur re-reviewed Orville's revised S-17 and S-19 texts. Full report: `reviews/
 - **S-18:** Prior parser/canonicalization findings remain open and were not closed by this review.
 - **S-14:** Dispatch TOCTOU remains distinct from S-17 read-release C.
 - No tests executed; implementation remains NO-GO.
+
+
+## 17. Update — 2026-12-22: S-18 strict parser profile re-review
+
+Orville added the strict assertion parsing/canonicalization profile at commit `17470b093bcd5b340fb7603b957f947ec9162548` and expanded the parent test inventory to CT-001…CT-098 at `ab39f3c1afe3477cb75fe1d110a10a9feaadc8e9`.
+
+Wilbur's independent audit is `reviews/WILBUR-S18-STRICT-PARSER-REVISION-AUDIT-001.md`, main commit `d5bd4f74eca48c22debad367d2f05017cda1d5ec`; PR #3 comment `7947263591`.
+
+Disposition: **S-18 substantially accepted in design.** Canonical base64url, non-standard JSON constants, versioned unknown-claim policy, Unicode scalar rules, parser bounds and one-parser/canonical operation architecture are now addressed in proposal text. Four precision recommendations remain: runtime-vs-offline differential semantics, lexical negative-zero handling, a complete claim schema table, and explicit verified-handle authenticity tests.
+
+Prototype source is unchanged and still does not implement the profile. No tests executed; implementation remains NO-GO.
