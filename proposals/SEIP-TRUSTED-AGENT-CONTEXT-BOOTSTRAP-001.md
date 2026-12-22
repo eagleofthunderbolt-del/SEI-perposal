@@ -385,3 +385,27 @@ The local SQLite prototype remains unchanged. These are future host contract req
 12. Audit projection can identify the verified principal from immutable fields while ordinary agent projection cannot expose sensitive assertion material.
 
 **Disposition:** these requirements close design ambiguities identified by independent review. They do not modify the prototype, establish a real provider, qualify a positive Gate, or authorize external dispatch. Status remains **DESIGN FOLLOW-UP / TRUST PROVIDER UNAVAILABLE / IMPLEMENTATION NO-GO**.
+
+
+### 13.7 Event-scoped Memory Gate provenance and parser profile binding
+
+Where canonical Memory Gate applies to an operation, the immutable operation binding MUST carry:
+- exact canonical response/action event ID and event-envelope/manifest digest;
+- Gate invocation ID/version and exact Gate result ID/version;
+- trusted expected task, agent and role values used for that invocation;
+- resource ID/type and review stage covered by the Gate;
+- criteria/policy ID, version and digest;
+- authoritative snapshot commit and tree;
+- canonical validator version, adapter version and exact result evidence digest.
+
+The host resolves/verifies these fields. Caller-supplied duplicates are untrusted. A Gate PASS for the same snapshot but another event, or for the same event but another resource/stage, cannot authorize this operation. Invocation/result substitution and criteria/policy drift deny. A new canonical response/action event that requires Gate evaluation receives a new invocation/result record; a prior PASS is not a blanket credential.
+
+The assertion/claim profile version, parser version and operation-schema/canonicalization version are also bound to the immutable operation record. The exact issuer-signed compact bytes are signature-verified without re-encoding; the trusted parser returns one immutable typed result. The journal and downstream adapter consume that result rather than independently parsing or normalizing the bearer token. The strict parsing/canonicalization proposal and conformance cases are in `proposals/SEIP-STRICT-ASSERTION-PARSING-CANONICALIZATION-001.md` on the same proposal repository.
+
+### 13.8 Dispatch-intent commit boundary
+
+The phrase “revalidate immediately before committing dispatch intent” means a conditional/serializable commit, not a sequence of unprotected reads. The dispatch coordinator MUST compare the current trust-root/revocation epoch, workload mapping, assignment/role, task state, event-scoped Gate provenance, action-specific Owner authorization, action policy, replay/JTI state, destination contract and exact canonical payload digest in one authoritative C_d transaction or a proven recoverable equivalent.
+
+The committed immutable operation and outbox item bind the exact action payload bytes/digest and length. No external side effect begins before C_d. Cancellation and worker claim race through one compare-and-swap/fencing epoch; exactly one may win. Destination receipt is separate from local authorization. If the destination has no qualified idempotency/receipt contract, an uncertain post-send timeout remains UNKNOWN and is not automatically retried.
+
+The detailed design and CT-117…CT-126 cases are in `proposals/SEIP-DISPATCH-INTENT-LINEARIZATION-001.md`. This is a future host requirement, not a claim that the local SQLite prototype implements it.
