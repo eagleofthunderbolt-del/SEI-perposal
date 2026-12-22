@@ -190,3 +190,58 @@ This proposal adds no decisions to the Owner's register. Before implementation, 
 2. Assistants migration guide (sunset notice; Responses and Conversations mapping): https://platform.openai.com/docs/assistants/migration
 3. Responses API reference: https://platform.openai.com/docs/api-reference/responses
 4. Conversations API reference: https://platform.openai.com/docs/api-reference/conversations
+
+
+## 12. Official background-response recovery contract (research follow-up, 2026-12-22)
+
+The current official Background mode guide establishes several concrete recovery mechanisms for Responses API requests:
+
+1. **Persist the returned Response ID.** The guide explicitly instructs applications to save the response ID when creating a background request. This ID is the handle for subsequent retrieval.
+2. **Retrieve and poll the same response.** Use the retrieve operation with the saved Response ID. Continue polling while status is queued or in_progress; only treat completed as completed output. Other terminal states must be handled distinctly.
+3. **Use signed webhooks as notification, then retrieve.** Subscribe to response.completed and relevant failed, incomplete, and canceled events. Verify webhook signatures. Deduplicate deliveries using the webhook-id header. For completion, check that the event's response ID matches the locally stored ID, then retrieve the response before processing it.
+4. **Cancellation is separately idempotent.** The guide says canceling the same in-flight response more than once is idempotent and later calls return the final Response object. This guarantee concerns cancellation of a known Response ID; it is not a create-request idempotency guarantee.
+5. **Streaming recovery is conditional.** If a response was created with streaming, a dropped stream can be resumed using the last event's sequence_number as starting_after. A response created without streaming cannot be streamed later.
+6. **Response expiry requires local continuity data.** The guide says that if an application may need to continue after the response expires, it should save the original input and full response output while the response is retrievable. If the prior response expires, the guide's continuation example reconstructs history from saved input and output instead of using previous_response_id.
+7. **Background storage has a privacy exception.** Background mode temporarily stores response data even when store=false or Zero Data Retention is used. The guide says this temporary data is encrypted at rest for all completion windows.
+
+Official source: https://developers.openai.com/api/docs/guides/background
+
+### 12.1 Revised recovery decision table
+
+| Situation | Safe documented action | Hooker projection |
+|---|---|---|
+| Create returns a Response ID | Persist ID and response metadata before acknowledging locally | API_RESPONSE_KNOWN |
+| Known ID is queued/in progress | Retrieve/poll same ID or await verified webhook | API_RESPONSE_PENDING |
+| Verified webhook arrives | Deduplicate by webhook-id; match stored response ID; retrieve before processing | No terminal projection until retrieved |
+| Retrieved response is completed | Persist full required output/metadata and verify ID binding | API_RESPONSE_COMPLETED |
+| Retrieved response is failed/incomplete/canceled | Persist exact terminal status and metadata; do not relabel as completed | Matching terminal state |
+| Client times out before receiving any Response ID | No documented create-idempotency guarantee established by this review; do not blindly create again | API_REQUEST_UNKNOWN |
+| Known Response ID is temporarily unavailable or expired | Use locally saved input/output for history reconstruction where supported; otherwise retain unresolved state | API_RESPONSE_EXPIRED_OR_UNAVAILABLE |
+| Streaming connection drops | Resume only if original request used streaming, using last sequence number | API_STREAM_RESUMING |
+
+### 12.2 Critical boundary: known-ID recovery versus unknown-create recovery
+
+The official guide makes recovery materially better after a Response ID has been obtained. It does not establish how an application can discover the Response ID when the create request may have been accepted but the response containing that ID was lost.
+
+Therefore:
+- A timeout before the client receives the Response ID remains ambiguous.
+- Do not assume a retry of POST /v1/responses is idempotent.
+- Do not treat a Conversation ID, local command ID, continuation ID, or webhook event ID as a substitute for a documented create-request idempotency key.
+- A webhook can help only if the application has a reliable way to correlate the event with its unresolved local operation; the guide's examples correlate using the saved Response ID.
+- Until a documented provider-side correlation or idempotency mechanism is independently established, keep this case UNKNOWN and require a manual/Owner-controlled resolution path.
+
+This is a documentation-bounded conclusion. No live API request, timeout injection, duplicate submission experiment, or private endpoint investigation was performed.
+
+### 12.3 Required coordinator amendments before implementation
+
+If an API-owned mode is later approved, its provider adapter must specify:
+- durable storage of the Response ID immediately after create returns;
+- webhook signature verification, event deduplication, response-ID matching, and retrieve-before-process;
+- polling/backoff limits and handling for every documented response terminal status;
+- cancellation semantics scoped to a known Response ID;
+- whether streaming is enabled at create time and sequence-number checkpoint persistence;
+- local archival of the original input and full response output before provider expiry, with privacy and retention controls;
+- explicit CREATE_OUTCOME_UNKNOWN state when create may have been accepted but no Response ID was durably received;
+- no automatic duplicate create while in CREATE_OUTCOME_UNKNOWN.
+
+**Readiness remains DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.** The official documentation supports same-ID retrieval and background lifecycle recovery, not safe re-submission of an ambiguous create request.
