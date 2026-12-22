@@ -397,3 +397,12 @@ S-14's three former P1 design gaps are substantially addressed: post-C_d revocat
 S-19's CT-137…141 and fresh nonce/scope/digest/epoch/expiry witness binding are accepted in design. S-20/S-21 trust-epoch and replay recovery semantics align. S-18 CT-130/142 resolve the prior parser-topology wording and explicitly block provider qualification until a concrete issuer profile exists. S-22's statistical plan is much better, but a fixed sample count is not power justification; host-specific power/effect/noise/classifier assumptions and Owner approval remain open.
 
 **Still blocking integrated mapping:** §4 continues to order C_d then C, rather than separate protected disclosure and external-action branches. §6 retains an old matrix reference. Implementation NO-GO; no tests executed or authorities qualified.
+
+
+## 22. Update — 2026-12-22: PR #6 journal/bootstrap consistency
+
+Cross-checked PR #6 head `cbfaac5220b116c7279f06c5a517d41d1efbeee2`. Trusted-context §13.7–13.8 aligns with exact event-scoped Gate and conditional C_d design, but the protected-operation journal contract §2 still defines caller-generated operation IDs scoped by authenticated principal and tenant/workspace, conflicting with the bootstrap proposal's trusted-coordinator-generated `(workspace_id, operation_id)` namespace. The journal contract also needs the newer immutable Gate provenance/current-authority binding and explicit precedence for C_d worker/recovery.
+
+Audit update: `reviews/WILBUR-S14-S20-S22-S19-REVISION-AUDIT-002.md`, main commit `955ee9818b39495221bbeead34583483fda234b5`; PR #3 comment `7947453787`; PR #6 comment `7947454569`.
+
+The SQLite prototype remains synthetic/test-only; no code or tests changed.
