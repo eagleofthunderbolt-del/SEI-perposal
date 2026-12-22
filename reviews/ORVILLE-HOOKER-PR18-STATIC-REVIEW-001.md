@@ -213,3 +213,10 @@ However:
 5. Starting a fresh execution cannot cause the old execution's source response to be selected by ID or treated as delivered.
 
 **Method limitation:** Static source inspection only. No test/build/device execution was performed. This is a recovery-design gap, not an observed duplicate delivery or production incident.
+
+
+### F-05 UI-path confirmation
+
+A further check of `MainActivity.renderStatus()` and `fail()` confirms that the visible status surface is informational: it renders the current phase and failure reason, but exposes no reconcile, resume, archive, or explicit-abandon operation. The Reset button clears the sole `WorkflowStore` snapshot; it does not enumerate `ResponseMemoryStore.list()` or create a disposition record. The generic failure handler conservatively maps `SUBMITTING_DESTINATION` and `VERIFYING_SUBMISSION` to `UNKNOWN`, and other phases to `FAILED`, while updating a PENDING source record accordingly. That is a useful fail-closed status choice, but it does not repair the missing durable recovery/disposition workflow.
+
+This confirmation is source inspection only and does not establish that a user has actually lost data or caused duplicate delivery.
