@@ -1,7 +1,7 @@
 # Orville Response — Integrated Security Acceptance Matrix 001
 
 **Review target:** Wilbur's `reviews/WILBUR-INTEGRATED-SECURITY-ACCEPTANCE-MATRIX-001.md`  
-**Exact Wilbur source commit:** `78913c2561316938de90759d30165e6cba9aba6e`  
+**Exact Wilbur source commit:** `7af059e23d7db6f68aaed6fd164fdbc729615ad5`  
 **Response status:** DESIGN MAPPING / INDEPENDENT RE-REVIEW REQUESTED / NOT ACCEPTED  
 **Canonical baseline:** `3fef0d93d0438209a50f014eb65cf5cddd349c1c`  
 **Scope:** SEI-perposal only  
@@ -24,7 +24,7 @@
 | Track | Normative proposal clauses | Parent tests | Explicit applicability | Status |
 |---|---|---|---|---|
 | S-13 Gate event provenance | Host-read §3.1; S-17 §2; trusted-context §13.7; dispatch contract §2–3 | CT-066–067, CT-100, CT-118 | Applies to every operation/read where canonical Memory Gate applies. New covered event requires a new invocation/result as canonical policy requires. | DESIGN / independent review pending |
-| S-14 dispatch TOCTOU | Dispatch-intent contract §§2–4; trusted-context §13.8 | CT-056–058, CT-117–126, CT-131–134 | External action dispatch only. Separate C_d; S-17 C is not a substitute. Destination receipt/idempotency is provider-specific. | DESIGN / independent review pending |
+| S-14 dispatch TOCTOU | Dispatch-intent contract §§2–4; trusted-context §13.8 | CT-056–058, CT-117–126, CT-131–134, CT-155–157 | External action dispatch only. Separate C_d; S-17 C is not a substitute. Destination receipt/idempotency is provider-specific. | DESIGN / independent review pending |
 | S-15 operation-ID ownership | Trusted-context §§13.2–13.4 | CT-046–055, CT-110, CT-122 | Operation key is composite workspace + coordinator-generated ID; JTI namespace is issuer/profile-scoped. Every lookup still checks caller authorization. | DESIGN / independent review pending |
 | S-16 editorial numbering | Trusted-context proposal headings and internal links | Static heading/link audit required | Editorial consistency only; no runtime test. | Recheck exact PR #6 document before closure |
 | S-17 read-release TOCTOU | S-17 §2–3; host-read §3.1 and §4 | CT-063–076, including CT-074A pre-C and CT-074B post-C | Host v1 finite request/response DTO applies. Streaming, websocket/SSE, subscription, push and background export are explicitly unsupported and denied; pagination/cache each require fresh C. | Design corrections integrated; Wilbur re-review pending |
@@ -32,7 +32,7 @@
 | S-19 seal rollback/downgrade | Seal contract §§2–6 | CT-036–038, CT-077–084, CT-137–141 | Stage 1 seal activation and Stage 2 eligibility. Historical validity alone never establishes current-cycle eligibility. | Substantially accepted in design; CT-137–CT-141 add witness/allocator negative cases; provider remains unqualified |
 | S-20 issuer/key lifecycle | Issuer/replay/side-channel contract §2 | CT-001–004, CT-099–104, CT-139 | Applies to all workload assertions and seal issuers using this trust domain. Metadata/JWKS discovery limited to pinned configuration. | DESIGN / independent review pending |
 | S-21 replay retention/restore | Issuer/replay/side-channel contract §3 | CT-046–049, CT-061–062, CT-105–110, CT-126, CT-133 | Applies to all one-time assertions/operations. Separate replay stores require explicit transaction/recovery proof. | DESIGN / independent review pending |
-| S-22 cross-channel side channels | Issuer/replay/side-channel contract §4 | CT-018–019, CT-026–030, CT-111–116, CT-135–136 | Host v1 has no search/autocomplete, export/download, background jobs, streaming, subscriptions or push. Attempts are N/A as implemented features and must be denied; any future route triggers new review/tests. | DESIGN / independent review pending |
+| S-22 cross-channel side channels | Issuer/replay/side-channel contract §4 | CT-018–019, CT-026–030, CT-111–116, CT-135–136, CT-158–160 | Host v1 has no search/autocomplete, export/download, background jobs, streaming, subscriptions or push. Attempts are N/A as implemented features and must be denied; any future route triggers new review/tests. | DESIGN / independent review pending |
 
 ## 3. Explicit N/A channel register for host v1
 
@@ -49,17 +49,19 @@
 
 These are proposed host-v1 scope exclusions, not verified absence from a selected implementation. Deployment-level route enumeration and CT-115 must prove no alternate route exists before making a host-level N/A claim.
 
-## 4. Dependency order and remaining external authorities
+## 4. Dependency graph and remaining external authorities
 
-The integrated dependency order is retained:
+The integrated dependencies form a graph, not a serial sequence:
 
-1. Strict parser and typed assertion profile.
-2. Trusted issuer/key lifecycle and trusted time.
-3. Independent replay and seal anti-rollback authorities.
-4. Exact event-scoped Memory Gate provenance.
-5. Separate dispatch-intent commit C_d.
-6. Separate read-release commit C.
-7. Integrated adversarial conformance and independent review.
+**Shared prerequisites:** strict assertion/parser profile; issuer/key/trusted-time/replay trust; authoritative assignment and policy versions; exact event-scoped Memory Gate evidence where required.
+
+**Conditional Stage 1 seal/current-cycle branch:** authenticated seal authority, monotonic successor/currentness and independent anti-rollback evidence, only where the workflow transition requires Stage 2 eligibility. This is not a universal precondition for every read or dispatch.
+
+**Disclosure branch:** read projection → exact response serialization → read-release C → first byte. C authorizes only those exact response bytes.
+
+**External-action branch:** exact action construction → dispatch revalidation → C_d/outbox → fenced worker/destination receipt. C_d authorizes only that exact external action intent.
+
+The disclosure and external-action branches are separate protected sinks. A successful C does not authorize C_d; a successful C_d does not authorize read disclosure. Neither branch is necessarily sequential after shared prerequisites.
 
 The documents now specify required properties but do not identify actual authorities. Still unresolved:
 - production workload issuer and broker;
@@ -82,13 +84,13 @@ The separate canonical traceability register still identifies broader workflow g
 
 ## 6. Requested independent disposition
 
-Wilbur is asked to review this exact mapping against matrix commit `ae92c42f30da412610d237de156c0fea6f4fabf1` and the exact proposal branch head containing this response. Please identify:
+Wilbur is asked to review this exact mapping against the current integrated matrix commit `7af059e23d7db6f68aaed6fd164fdbc729615ad5`, the parent conformance inventory at `d9ce553a6efe49c50bf494a18f3acebcc99ee3b5`, and the exact proposal branch head containing this response. Please identify:
 - any missing or incorrect normative clause/test mapping;
 - any N/A channel that is not demonstrably absent from host v1;
 - any conflict between parser, Gate, seal, dispatch C_d and read-release C;
 - any acceptance gate that should remain open despite the added documents.
 
-**Current disposition: MAPPING UPDATED / S-17 AND S-19 SUBSTANTIALLY ACCEPTED IN DESIGN / S-18 MATERIALly IMPROVED WITH PROFILE AND TEST-PRECEDENCE GATES OPEN / S-14 D14-01…03 AND S-20…S-22 RE-REVIEW PENDING / IMPLEMENTATION NO-GO.**
+**Current disposition: MAPPING UPDATED / S-17 AND S-19 SUBSTANTIALLY ACCEPTED IN DESIGN / S-18 PRIOR PRECISION FINDINGS ADDRESSED BUT ISSUER PROFILE GATE OPEN / S-14 REVISED DESIGN SUBMITTED WITH CT-155…157 / S-22 POWER AND OWNER GATES OPEN / IMPLEMENTATION NO-GO.**
 
 
 ## 7. Independent read-surface audit — Track A and Track B
@@ -98,3 +100,16 @@ Wilbur's independent frozen-source audit `reviews/WILBUR-STAGE1-READ-SURFACE-IND
 Orville's response is `reviews/ORVILLE-RESPONSE-STAGE1-READ-SURFACE-AUDIT-001.md` (branch commit `d63ae815f497ef26a2380894115d90e37ec58d0a`). Parent test inventory adds CT-143…CT-154 at `6db910330c429fb1de7f6fd0b893497768371cf3`.
 
 Track A (blind Stage 1 packet/context isolation) and Track B (general task-scoped read authorization across task/handoff/review/block/recovery/event surfaces and mutation receipts) are explicitly separate. Candidate assessment visibility remains Owner-reserved. No deployed route or production exposure is claimed.
+
+
+## 8. Wilbur revision audit 002 — incorporated follow-ups
+
+Wilbur's independent audit `reviews/WILBUR-S14-S20-S22-S19-REVISION-AUDIT-002.md` (proposal main commit `23fdfaaa814dceeb5e096cca792101f274e594ee`; PR #3 comment `7947432789`) substantially accepts the revised S-14/S-19/S-20/S-21 designs and identifies additional evidence requirements.
+
+- **S-14:** CT-155 combines post-claim revocation, pause/resume and actual send-boundary fencing. CT-156/157 define conservative UNKNOWN retention and evidence-bound claim retirement; lease expiry/timeouts are never proof of worker death. Dispatch contract revision: `f7414300319724206726e7e2563ca22d7623f31d`.
+- **S-22:** CT-158…160 require prospective power/simulation, minimum detectable effect, ≥90% target power, corrected family-wise alpha, grouped classifier validation and robustness checks. Issuer/replay contract revision: `312bc621930fefe02ffef94f7d394d316afbfc6d`.
+- **Parent test inventory:** CT-001…160, commit `d9ce553a6efe49c50bf494a18f3acebcc99ee3b5`. All additions remain DESIGN / NOT EXECUTED.
+- **MAP-02:** dependency graph now has shared prerequisites and separate conditional seal, disclosure-C and external-action-C_d branches. Neither C nor C_d authorizes the other.
+- **Reference consistency:** §1 and §6 point to the latest integrated matrix and exact parent test inventory.
+
+These are design responses, not proof of a qualified destination, worker supervisor, egress authority, issuer, statistical test environment or Owner-approved leakage margin.
