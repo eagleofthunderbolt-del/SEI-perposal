@@ -133,6 +133,18 @@ class ContextVerifierTests(unittest.TestCase):
         with self.assertRaises(ContextDenied):
             verify(malformed)
 
+    def test_duplicate_action_scope_rejected(self):
+        with self.assertRaises(ContextDenied):
+            verify(token_for(actions=["proposal.write", "proposal.write"]))
+
+    def test_excessive_lifetime_rejected(self):
+        with self.assertRaises(ContextDenied):
+            verify(token_for(exp=NOW + 3600))
+
+    def test_not_before_after_expiry_rejected(self):
+        with self.assertRaises(ContextDenied):
+            verify(token_for(nbf=NOW + 20, exp=NOW + 10))
+    
 
 if __name__ == "__main__":
     unittest.main()
