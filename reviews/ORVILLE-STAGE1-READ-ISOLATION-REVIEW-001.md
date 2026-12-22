@@ -207,3 +207,40 @@ The first eight candidate/task methods return aggregate objects; the final five 
 5. Verify denied fields are absent from serialized output, logs, exceptions and retry/idempotency responses.
 
 This audit expands the earlier statement that mutation return paths require coverage: it now enumerates all 13 source-level return sites. It remains static analysis only; no tests were run.
+
+
+## 10. Event-log metadata and error-channel review
+
+The same frozen source contains two additional disclosure surfaces beyond getter and mutation-return values.
+
+### S1-09 — Stage 1 event records the Reviewer identity
+
+The shared `_event()` writer persists `actor_id` and `actor_kind` for every event. The Stage 1 event written by `record_stage1_review()` uses the authenticated Reviewer's `principal.subject` as actor identity and records the task entity, review ID, handoff ID, verdict, resulting status, state version, packet digest and isolation-evidence reference.
+
+The Stage 1 report itself is not copied into this event payload, which is a useful minimization boundary. However, the generic `list_events()` method returns raw event rows, and the source has no actor/stage-aware event projection. Thus packet-level identity masking does not, by itself, mask Reviewer identity in the event stream.
+
+**Acceptance:** Stage 1 Reviewer identity must be hidden or escrowed from principals who are not authorized to know it; authorized audit roles may retain it. Stage 1 agent-facing event projections must omit or pseudonymize `actor_id` and any correlating fields until the workflow permits release. Test direct and filtered event reads, including event IDs and timestamps that may enable correlation.
+
+### S1-10 — Event payloads preserve operational details that require field policy
+
+The event writer serializes its supplied payload without applying a field-level visibility policy. Several event producers include reasons, evidence references, authorization IDs, review IDs, packet digests or state transitions. Whether each field is sensitive depends on role and review stage; the generic raw event list does not make that distinction.
+
+This does not establish that every event contains confidential content or that a deployed host exposes raw events. It establishes that event serialization itself is not a redaction boundary.
+
+**Acceptance:** define an event-type/field visibility matrix; apply it in a host-owned projection before returning events; ensure unknown event types and fields fail closed for agent-facing consumers. Test both `list_events(None)` and entity-filtered reads, including cross-task identifiers and payload contents.
+
+### S1-11 — Exception chaining can preserve identity-provider details
+
+`_principal()` converts an identity-verifier exception into a generic `AuthorizationDenied` message using Python exception chaining (`raise ... from exc`). The public message is generic, but the chained cause retains the underlying exception and its text/traceback for callers or logging systems that inspect it.
+
+The source does not define the outer host's exception serialization or logging policy. Therefore this is a potential diagnostic-channel disclosure, not proof that a remote caller receives provider internals.
+
+**Acceptance:** keep detailed provider exceptions in a restricted diagnostic channel; expose a stable generic denial code/message to agent-facing callers; sanitize chained causes and tracebacks from API responses and broadly accessible logs. Verify observability tooling applies role-based access and retention controls.
+
+### S1-12 — Owner authorization denial includes target identifier
+
+`_require_authorization()` raises a message containing the action and target task ID when no active authorization exists. A task ID is not necessarily secret, but error responses should not become an enumeration oracle for unauthorized callers. The source does not establish that arbitrary callers can reach this path because the method is called from an Owner-only recovery operation.
+
+**Acceptance:** verify authorization occurs before target-existence or policy-detail disclosure where appropriate; use consistent external denial responses for unknown and unauthorized targets; keep detailed reasons in restricted audit records.
+
+**Limitations:** these are source-level observations of event construction and exception behavior. No API gateway, log collector, exception serializer, production database or deployed agent runtime was inspected. No disclosure incident or exploit is claimed.
