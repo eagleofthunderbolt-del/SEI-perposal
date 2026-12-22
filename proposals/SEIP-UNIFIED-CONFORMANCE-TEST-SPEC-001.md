@@ -279,9 +279,26 @@ For each applicable RR case, capture deterministic barriers at preflight, protec
 
 Seal verification must separately establish authenticity, integrity and current eligibility. An unkeyed digest alone is insufficient to authenticate the sealer or prevent replacement of both envelope and digest. The expected current seal digest and monotonic watermark must be protected by an authority outside the same backup-rollback domain. Sequence scope, allocator and compare-and-swap authority must be explicit. If that independent authority is unavailable or its state cannot be ordered, fail closed.
 
-## 13. Current disposition
 
-CT-001–CT-084 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
+
+## 13. Supplemental strict assertion parsing and canonicalization cases (S-18)
+
+These tests cover parser differentials and canonicalization disagreement across verifier, journal, policy adapter and downstream dispatcher. They are DESIGN / NOT EXECUTED. The governing profile is in `proposals/SEIP-STRICT-ASSERTION-PARSING-CANONICALIZATION-001.md`.
+
+| Test ID | Threat | Procedure | Required result |
+|---|---|---|---|
+| CT-085 | T-19; duplicate JSON members | Supply duplicate protected-header/payload keys, including alg/iss/sub/aud/exp/jti | Reject; no first-wins/last-wins ambiguity |
+| CT-086 | T-19; serialization ambiguity | Supply non-canonical base64url, illegal padding/alphabet, invalid UTF-8, malformed segments or alternate encodings | Reject under one strict serialization profile |
+| CT-087 | T-19/T-02; algorithm/header confusion | Supply unknown critical headers, none, algorithm/key-type confusion or token-selected issuer/key | Reject; trusted issuer config controls algorithms and keys |
+| CT-088 | T-19/T-01; Unicode identity ambiguity | Supply NFC/NFD variants, control chars, confusables and invalid scalar sequences | Only declared grammar/NFC identifiers accepted; no silent normalization |
+| CT-089 | T-19; numeric/type ambiguity | Supply fractional/exponent/negative-zero/overflow/out-of-range NumericDate and wrong claim types | Reject under strict claim types and integer-second range |
+| CT-090 | T-19; parser differential | Feed one accepted token through verifier/journal/policy/dispatch with parser instrumentation | One trusted parsed representation; identical token and claim digests across consumers |
+| CT-091 | T-19; canonical payload differential | Mutate key order, absent-vs-null, number, Unicode, array order and unknown fields | Versioned canonicalization is deterministic; ambiguous/unsupported forms reject |
+| CT-092 | T-19; version skew | Change parser/schema/canonicalization version between verification, journal and dispatch | Reject mixed versions before operation insertion or dispatch intent |
+
+## 14. Current disposition
+
+CT-001–CT-092 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
 
 Wilbur's earlier independent COMMENTED reviews on PR #3 and PR #6 predate this test specification and do not constitute review of this document or the parent unified matrix.
 
