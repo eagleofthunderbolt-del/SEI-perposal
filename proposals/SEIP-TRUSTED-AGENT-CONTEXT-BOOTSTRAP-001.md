@@ -165,3 +165,29 @@ The remaining external dependency is therefore precise: a trusted assertion from
 - GitHub Docs, REST API endpoints for workflows (workflow dispatch): https://docs.github.com/en/rest/actions/workflows
 
 This assessment is based on public GitHub documentation and the repository workflow inspection. No OIDC token was requested, no broker was deployed, no workflow was dispatched, and no identity-provider capability of the ChatGPT host was established.
+
+
+## 11. Synthetic verifier prototype implementation and CI result
+
+A deliberately isolated prototype now exists under `identity-prototype/` in this proposal branch:
+
+- `context_verifier.py`: compact EdDSA assertion verification, strict protected-header handling, duplicate-JSON-member rejection, issuer/key allowlisting, audience/agent/task/role/snapshot/action binding, expiry/not-before/future-issued/max-lifetime checks, and token-ID revocation input.
+- `test_context_verifier.py`: synthetic positive control and negative cases for audience, agent, task, role, snapshot commit/tree, action scope, revocation, expiry, future issue time, payload tampering, untrusted issuer, unknown key, malformed token, and duplicate JSON members.
+- `requirements-test.txt`: isolated cryptography test dependency.
+- `.github/workflows/trusted-context-prototype.yml`: least-permission CI job; contents read only; no OIDC permission requested; no secrets; runs only the synthetic test suite.
+
+### Verification evidence
+
+GitHub Actions workflow `Trusted context verifier prototype` completed successfully for the prototype test suite. The two observed runs (push and pull_request) both completed with conclusion `success`; job steps included checkout, Python setup, dependency installation, and `python -m unittest -v`.
+
+This confirms only that the isolated synthetic verifier test suite executed successfully in GitHub-hosted Actions. It does **not** authenticate the runner as Orville or Wilbur, does not issue a production assertion, does not establish a trusted issuer, and does not run the canonical SEI Memory Gate.
+
+### Deliberate limitations
+
+- The signing key is a fixed, publicly visible test fixture. It is intentionally unsuitable for deployment.
+- Trust roots and expected claims are injected by the caller; caller authentication and assignment resolution are out of scope.
+- Revocation is an input set, not a live revocation service. Replay prevention is not atomic or durable.
+- The workflow does not request `id-token: write`; no OIDC token is issued or inspected.
+- No canonical SEI file, validator, workflow, or adjacent repository was changed.
+
+**Prototype status: SYNTHETIC TESTS PASS / TRUST PROVIDER NOT ESTABLISHED / CANONICAL MEMORY GATE NOT RUN.**
