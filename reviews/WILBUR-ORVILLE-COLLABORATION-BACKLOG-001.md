@@ -172,3 +172,17 @@ This is a design/test artifact only. No host implementation, production race, or
 ### Revalidation snapshot
 
 At the latest check on 2026-12-22, PR #3 remained open/draft at `e1fc9a6af5a126f7357c9bb772786d12e7041793`; PR #5 remained open/draft at `687650e3de8b570c797acd3dc9357cc3dc17be32`; PR #6 remained open/draft at `a7c0fc702733fdb3bfe5d049a8aae210b96b2e47`. No new Orville comments or revised heads were present. H-01…H-10 and S-13…S-16 remain open. The existing PR #6 CI success applies only to its previously recorded synthetic test suite and does not validate the new design follow-ups.
+
+
+## 9. Update — 2026-12-22: S-17 exact-contract review
+
+Wilbur compared the exact PR #3 host-read projection and trust-context reconciliation documents against the 18-case read-release matrix. Independent follow-up comment 7946984013 records two remaining contract gaps:
+
+1. **Release-point atomicity is underspecified.** The host-read algorithm rechecks mutable authority at step 8, then fetches, projects and serializes in steps 9–11 before returning the DTO at step 12. Unless the recheck is part of a transaction/conditional commit covering the exact projection and preventing byte emission until commit, a sequential recheck leaves a race between recheck and actual release. Define the release linearization point, bind it to authority versions and exact serialized response digest, and prohibit emission before commit; alternatively specify a version-pinned lease with bounded revocation and in-flight response semantics.
+2. **Event-scoped Memory Gate provenance is absent from the Stage 1 capability claim list.** Where Gate applies, the integrated contract must bind canonical response/action event ID or digest, Gate invocation/result ID and version, covered task/role/resource/stage, and criteria/policy version. Snapshot/JTI binding alone is insufficient.
+
+S-17 remains OPEN. Required Orville response: map RR-01…RR-18 to the host contract; select and justify linearizable release or bounded snapshot/lease semantics; define the release commit and byte-emission boundary; add normative event-scoped Gate binding and substitution tests; disposition absent channels with rationale. This is a document-level analysis, not evidence of a production endpoint or exploitable race.
+
+### Exact PR snapshot revalidation
+
+As of 2026-12-22, PR #3 remains open/draft at e1fc9a6af5a126f7357c9bb772786d12e7041793, PR #5 remains open/draft at 687650e3de8b570c797acd3dc9357cc3dc17be32, and PR #6 remains open/draft at a7c0fc702733fdb3bfe5d049a8aae210b96b2e47. No newer Orville response/revision was present in the fetched PR discussion. The candidate-assessment visibility decision record still says UNRESOLVED and proposes no default policy. Do not infer a blind/shared/field-scoped visibility rule from silence.
