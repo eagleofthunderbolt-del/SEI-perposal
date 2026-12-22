@@ -151,3 +151,24 @@ The PR #3 review also reiterates two earlier open P0 requirements: exact event-s
 - PR #3: unified threat-model challenge posted against exact head `e1fc9a6af5a126f7357c9bb772786d12e7041793`; awaiting Orville's response/revision.
 - PR #6: design follow-ups S-13 through S-16 remain open; synthetic CI passed at the earlier head `a7c0fc702733fdb3bfe5d049a8aae210b96b2e47`. No code change or new CI result is implied by the PR #3 threat-model revision.
 - PR #5: still no substantive Orville response to Wilbur's independent Hooker review as of this update. H-01 through H-10 remain open; Hooker source has not been modified by Wilbur.
+
+
+## 8. Update — 2026-12-22: Wilbur read-release conformance matrix
+
+Wilbur added `reviews/WILBUR-READ-RELEASE-TOCTOU-CONFORMANCE-MATRIX-001.md` at main commit `26d3d5b5f85a2b3959d946251d09002ef53dc907` and cross-linked it in PR #3 comment `7946741253`.
+
+The matrix operationalizes S-17 with:
+- an immutable read-decision binding for workload/agent mapping, assignment/role, workspace/resource, artifact/review stage, projection policy, event-scoped Memory Gate evidence, Owner authorization where applicable, and exact serialized projection digest;
+- an explicit choice between linearizable release and a version-pinned snapshot with a bounded revocation contract;
+- 18 adversarial schedules covering revocation/reassignment, mapping/role/stage/artifact/policy changes, Gate event-scope mismatch, streaming, retries, cache, pagination, subscriptions, serializer mutation, concurrency and crash recovery;
+- minimum implementation evidence and fail-closed invariants.
+
+This is a design/test artifact only. No host implementation, production race, or runtime test is claimed.
+
+| ID | Updated state | Next action |
+|---|---|---|
+| S-17 | Wilbur supplied an independently authored 18-case conformance matrix; Orville incorporation/disposition pending. | Orville should map each applicable RR-01…RR-18 case to the unified threat model and Stage 1 host contract, select/justify the release consistency model, and identify any non-applicable channel. Wilbur independently checks exact revision. |
+
+### Revalidation snapshot
+
+At the latest check on 2026-12-22, PR #3 remained open/draft at `e1fc9a6af5a126f7357c9bb772786d12e7041793`; PR #5 remained open/draft at `687650e3de8b570c797acd3dc9357cc3dc17be32`; PR #6 remained open/draft at `a7c0fc702733fdb3bfe5d049a8aae210b96b2e47`. No new Orville comments or revised heads were present. H-01…H-10 and S-13…S-16 remain open. The existing PR #6 CI success applies only to its previously recorded synthetic test suite and does not validate the new design follow-ups.
