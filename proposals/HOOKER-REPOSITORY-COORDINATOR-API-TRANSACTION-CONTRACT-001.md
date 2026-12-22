@@ -250,20 +250,6 @@ function reserveOperation(cmd):
     return reservation token
 ```
 
-### Dispatch boundary
-
-After Transaction A commits:
-1. Re-read operation and verify reservation token, state, epoch, response digest, destination binding, and execution identity.
-2. Ensure migration has not fenced the repository since reservation.
-3. Atomically claim the one permitted automatic dispatch attempt using a transaction.
-4. Commit `DISPATCH_INTENT_RECORDED` before interacting with Android UI.
-5. Invoke UI adapter once.
-6. Record local dispatch return in a later transaction.
-
-If the process dies after dispatch intent commits, startup recovery marks the operation UNKNOWN. It must not infer whether the click happened and must not redispatch.
-
-There remains a race between the final local validation and the external UI action. The reservation/intent protocol limits and records this race but cannot make it atomic with another app's UI.
-
 ### Transaction B: claim dispatch attempt
 
 ```text
@@ -282,16 +268,28 @@ function claimDispatch(operation_id, reservation_token, expected_epoch):
     append DISPATCH_INTENT_RECORDED
     op.state = DISPATCH_INTENT_RECORDED
     op.dispatch_attempt_count = 1
+    op.adapter_claim_state = IN_FLIGHT
     commit
 
     return oneShotDispatchPermit
 ```
 
-The permit is consumed once by the in-process adapter. It is not a durable authorization to retry after process restart.
+The commit of Transaction B is the dispatch-claim linearization point. A permit is issued only if this transaction commits while migration state is ACTIVE and the epoch matches. The permit is a one-shot in-process capability; it is never persisted as reusable authority.
 
-## 8. Migration fence serialization
+### Adapter protocol
 
-Migration and dispatch reservation must contend on the same authoritative database transaction boundary.
+After Transaction B commits, the adapter:
+1. Receives the one-shot permit for the exact operation and destination binding.
+2. Rechecks that the permit has not been consumed locally and that the target UI binding still matches.
+3. Marks the permit consumed before invoking the UI action.
+4. Invokes the UI adapter at most once.
+5. Reports local dispatch return or uncertainty through a later coordinator command.
+
+The UI call is outside the database transaction. A process death after the claim but before, during, or after the UI call leaves an uncertain outcome. Recovery must not redispatch.
+
+## 8. Migration fence and dispatch serialization
+
+Migration and dispatch claim must contend on the same authoritative database transaction boundary.
 
 ### Migration request
 
@@ -304,16 +302,29 @@ function requestMigration(cmd):
     repository.migration_state = QUIESCING
     repository.epoch += 1
     append MIGRATION_REQUESTED event with new epoch
+    mark every RESERVED operation with no dispatch intent as CANCELLED_NOT_DISPATCHED
     commit
 ```
 
-### Dispatch reservation
+### Linearization rule
 
-The reservation transaction requires state ACTIVE and exact repository epoch. If migration commits first, reservation fails. If reservation commits first, migration observes an in-flight operation and must wait or abort according to policy.
+There are two valid orderings:
 
-Migration cannot proceed to SNAPSHOT_FROZEN while any repository transaction is active or any dispatch operation remains in the in-flight critical section.
+- **Migration request commits first:** subsequent reserve/claim transactions fail because state is QUIESCING or the epoch is stale. A RESERVED operation without a dispatch claim is cancelled and cannot be used to dispatch.
+- **Dispatch claim commits first:** that operation has crossed the dispatch-claim boundary. Migration request may commit afterward, but it must observe the IN_FLIGHT claim and must not freeze the inventory or complete cutover until the adapter reports completion/uncertainty or the process-recovery protocol marks it UNKNOWN.
 
-A dispatch intent already committed before migration request is not cancelled by changing a boolean. It must be observed as in-flight/uncertain and handled by the migration policy. It must never be resent.
+A claim committed before the fence remains a one-shot capability for that already-admitted adapter invocation. The migration epoch change does not retroactively create a second invocation or authorize reuse. The adapter must not queue the permit for later execution; it must consume it immediately in the current call path. If it cannot begin promptly, it records uncertainty and relinquishes the in-flight claim.
+
+Migration quiescence requires:
+- no new commands admitted;
+- no active repository transaction;
+- no outstanding adapter invocation in the in-flight critical section;
+- no unclassified dispatch claim;
+- every pre-fence claim either completed locally or marked UNKNOWN.
+
+A timeout transitions migration to MIGRATION_BLOCKED. It does not cancel a possibly dispatched operation, assume non-delivery, or trigger retry. After process death, an IN_FLIGHT claim without a terminal adapter observation becomes UNKNOWN.
+
+This protocol orders the local dispatch claim against the migration fence. It cannot make the actual Android UI action atomic with SQLite. A crash at that boundary remains uncertain and must be reconciled, never automatically repeated.
 
 ## 9. Destination evidence and reconciliation
 
@@ -407,6 +418,7 @@ Rollback must not automatically replay Send operations or rewrite history. If th
 - stale callback after new execution creation;
 - simultaneous migration request and operation reservation;
 - migration request after dispatch reservation but before intent;
+- migration request after dispatch claim but before adapter invocation;
 - duplicate claim of same dispatch permit;
 - concurrent content acceptance and reset.
 
