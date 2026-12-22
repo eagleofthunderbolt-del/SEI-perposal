@@ -26,17 +26,18 @@ This contract does not select a JWT library, issuer, cryptographic algorithm, JS
 The selected issuer profile must explicitly define the accepted compact serialization and algorithms. At minimum:
 
 - Require the exact expected segment count and non-empty required segments.
-- Reject padding or non-canonical base64url encodings where the selected profile requires unpadded canonical base64url.
+- Require canonical unpadded base64url for all three segments. Decode, re-encode without padding and require byte-for-byte equality with the input segment; reject non-zero unused pad bits, illegal padding/alphabet and invalid lengths.
 - Reject invalid alphabet, impossible lengths, invalid UTF-8 and non-canonical alternate encodings.
 - Verify the signature over the exact original encoded header and payload segments. Never decode, normalize and re-encode the token before signature verification.
 - Enforce a fixed algorithm allowlist from trusted issuer configuration. Reject `none`, algorithm substitution, key-type/algorithm confusion and token-selected trust roots.
 - Enforce trusted issuer, audience, token type/profile and critical-header policy. Reject unknown critical headers and unsupported extensions.
-- Reject duplicate JSON member names in protected header and claims payload. Reject duplicate security-relevant claims even if the parser would otherwise keep first/last.
-- Reject unsupported nested/unknown security-bearing structures rather than silently dropping them.
+- Reject duplicate JSON member names at every nesting level in protected header and claims payload. Reject duplicate security-relevant claims even if the parser would otherwise keep first/last. Reject non-standard JSON constants (NaN, Infinity, -Infinity) using an explicit parser hook; do not inherit permissive library defaults.
+- Reject unsupported nested/unknown security-bearing structures rather than silently dropping them. The default claim-schema policy is reject unknown claims. An extension is accepted only when a versioned issuer-profile registry names its exact claim, type, semantics and criticality; downstream components cannot assign semantics to a claim ignored by the verifier.
 - Validate claim types strictly: subject, issuer, audience, JTI, agent/task/role/action identifiers must have the declared scalar/array type; NumericDate fields use the profile's declared integer-seconds representation and range.
 - Reject non-finite values, floats/exponents where integer seconds are required, negative zero, overflow and out-of-range timestamps.
-- Define Unicode policy for identifiers. This profile requires valid UTF-8 and NFC-normalized identifier strings; non-NFC identifiers are rejected, not silently normalized into another principal. Comparisons are exact after validation.
+- Define Unicode policy for identifiers. Require valid UTF-8 and valid Unicode scalar values; reject surrogate code points/escapes. Security identifiers (issuer, audience, subject, agent, role, task, resource and workspace) are compared exactly and are never silently normalized. Where the issuer profile requires NFC, reject non-NFC values rather than rewriting them. Escaped and literal forms are equivalent only when they decode to the exact same Unicode scalar sequence.
 - Reject whitespace, control characters and confusable/unsupported forms in identifiers according to a versioned identifier grammar. Do not use display labels as principal identifiers.
+- Enforce bounded parser resources in the profile: 16 KiB maximum compact token, maximum JSON nesting depth 16, maximum 128 object members per object and maximum 128 elements per array. Reject before trust/replay side effects when any limit is exceeded. A future issuer profile may tighten these limits; increasing them requires a new profile version and conformance run.
 
 ## 4. Versioned operation canonicalization
 
@@ -79,7 +80,17 @@ Add CT-085–CT-092 to the parent conformance specification:
 | CT-091 | Mutate operation payload using key-order, absent-vs-null, number, Unicode, array-order and unknown-field variants | Canonicalization behavior matches the declared version; ambiguous or unsupported forms reject; digest is reproducible |
 | CT-092 | Change parser/schema/canonicalization version between verification, journal insertion and dispatch | Reject version disagreement; no operation insertion or dispatch intent under mixed interpretation |
 
-## 7. Evidence requirements
+## 7. Additional S-18 acceptance refinements
+
+The following requirements are explicit acceptance conditions, not optional parser hardening:
+
+- Canonical base64url round-trip equality is required for header, payload and signature segments.
+- JSON non-standard constants are rejected at every depth, including otherwise-unused registered extension claims.
+- Unknown claims are rejected unless a versioned issuer-profile extension registry defines them. Header extensions remain rejected under the exact-header profile unless a new profile version explicitly registers them as critical/non-critical with semantics.
+- Parser depth/member/array limits are enforced before identity, replay or journal side effects.
+- Security identifiers use exact scalar-sequence comparison; no verifier-to-journal normalization or case-folding is permitted.
+
+## 8. Evidence requirements
 
 A future implementation review must preserve:
 - exact parser/library versions and build digests;
@@ -94,7 +105,7 @@ A future implementation review must preserve:
 
 Synthetic parser tests do not qualify issuer trust, key custody, workload identity or production deployment.
 
-## 8. Disposition
+## 9. Disposition
 
 S-18 is addressed at design level only. No parser, verifier, journal, adapter or dispatch code has been modified or tested by this proposal. Provider/library selection and qualification remain open. Implementation remains NO-GO.
 
