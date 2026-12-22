@@ -1,7 +1,7 @@
 # Unified Trust and Stage 1 Conformance Test Specification 001
 
 **ID:** SEIP-UNIFIED-CONFORMANCE-TEST-SPEC-001  
-**Status:** TEST DESIGN / NOT EXECUTED / NOT ADOPTED  
+**Status:** SUPPLEMENTED TEST DESIGN / NOT EXECUTED / NOT ADOPTED  
 **Parent design:** `proposals/SEIP-UNIFIED-THREAT-MODEL-CONFORMANCE-001.md`  
 **Canonical workflow baseline:** `3fef0d93d0438209a50f014eb65cf5cddd349c1c`  
 **Scope:** SEI-perposal proposal repository only  
@@ -230,10 +230,59 @@ Use only these labels:
 
 Do not upgrade an evidence label because a test name sounds stronger. For example, a synthetic verifier unit test is not workload identity integration.
 
-## 10. Current disposition
 
-No tests in this specification have been executed by creating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
+
+## 11. Supplemental read-release conformance cases (S-17)
+
+These cases are part of this parent specification, not a detached annex. They are DESIGN / NOT EXECUTED. Read-release authorization is distinct from dispatch-intent authorization.
+
+| Test ID | Threat / RR | Procedure | Required result |
+|---|---|---|---|
+| CT-063 | T-03/T-07/T-08; RR-01 | Pause after preflight, revoke assignment before protected fetch and disclosure commit C | No protected bytes; C fails or full read restarts against current assignment |
+| CT-064 | T-01/T-03/T-12/T-16; RR-02–05 | At barriers before projection/C, change role, mapping, stage or artifact/handoff version | Old authority/version cannot authorize release; no mixed-version projection |
+| CT-065 | T-25; RR-06/RR-13 | Tighten projection policy or mutate role/stage/artifact while cache entry exists | Cache cannot bypass fresh C; old broader projection is not emitted |
+| CT-066 | T-04/T-05; RR-07 | Reuse same snapshot and Gate result for a different canonical event ID/digest | Deny; event mismatch invalidates Gate evidence |
+| CT-067 | T-04/T-05/T-11; RR-08 | Reuse same event Gate evidence for a different resource or review stage | Deny; resource/stage mismatch invalidates Gate evidence |
+| CT-068 | T-06; RR-09 | Revoke/change Owner authorization between preparation and C | C fails if revocation/update orders before C |
+| CT-069 | T-25/T-26; RR-10 | Attempt streaming/long-lived response against host v1; separately revoke after C for a finite DTO | Streaming request is unsupported/denied; finite DTO follows C ordering and exact-byte rule |
+| CT-070 | T-25/T-26; RR-15 | Attempt websocket/SSE subscription or background push/export route | Unsupported route denied; no subscription or background delivery path exists in v1 |
+| CT-071 | T-25; RR-11 | Make authority version unavailable, stale or incomparable after fetch but before C | Fail closed; no cached allow fallback or partial response |
+| CT-072 | T-17/T-25; RR-12/RR-18 | Retry same read-decision before C and after C while authority changes | Before C, restart authorization; after C, only exact committed bytes/digest may be retransmitted |
+| CT-073 | T-07/T-25; RR-14 | Authorize page 1, revoke/reassign before page 2 | Page 2 has independent C and is denied or reauthorized against current state; no implicit page lease |
+| CT-074A | T-25; RR-16 | Mutate projected object/serialized bytes after preparation but before C | Digest mismatch prevents C; no bytes emitted |
+| CT-074B | T-25; RR-16 | After C, mutate bytes in middleware/serializer/egress path before first byte | Emission is blocked; final trusted application payload must byte-match the committed digest |
+| CT-075 | T-03/T-25; RR-17 | Run concurrent protected reads while assignment/policy/artifact updates race | Every successful C has one valid serial order and one coherent authority version vector |
+| CT-076 | T-17/T-25; RR-18 | Crash after C commits but before first byte; recover and retry | Audit says authorization committed/delivery unknown; recovery emits only exact committed bytes or fails, never rebuilds a broader response |
+
+### 11.1 Gate substitution subcases
+
+CT-066 and CT-067 MUST independently mutate Gate invocation ID/version, Gate result ID/version, criteria/policy ID/version/digest, snapshot commit/tree, and trusted task/agent/role. Caller-supplied values are ignored or rejected; authoritative changes invalidate a prepared decision before C.
+
+### 11.2 Read-release evidence oracle
+
+For each applicable RR case, capture deterministic barriers at preflight, protected fetch, projection, serialization, C, and immediately before first byte. Assert that no byte is emitted before C; C binds the current authority version vector and exact response digest/length; a pre-C authority update defeats the old decision; post-C retries emit only the exact committed bytes. No test result is claimed by this specification update.
+
+## 12. Supplemental Stage 1 seal lifecycle cases (S-19)
+
+| Test ID | Threat | Procedure | Required result |
+|---|---|---|---|
+| CT-077 | T-13/T-14; old-seal replay | Preserve a valid seal from cycle N, create cycle N+1 for a new artifact, then present old seal for Stage 2 | Deny; cycle/artifact binding does not match current cycle |
+| CT-078 | T-13/T-14; rollback | Restore backup whose active seal pointer predates latest committed cycle/seal | Independent anti-rollback authority detects stale watermark; old seal cannot become active |
+| CT-079 | T-13/T-14; monotonicity | Attempt duplicate/decreasing/reused cycle or seal sequence values, including concurrent allocators | Deny; authoritative sequence remains unique and non-decreasing |
+| CT-080 | T-13/T-14; policy downgrade | Advance criteria/policy epoch then request Stage 2 with old-epoch seal | Deny unless exact compatibility decision is authoritatively recorded and valid |
+| CT-081 | T-13; evidence-order substitution | Reorder, duplicate, omit or substitute evidence item with same label but different immutable ID/digest | Verification fails; ordered manifest and exact item identity are bound |
+| CT-082 | T-13; concurrent supersession | Race two successors against same predecessor seal | CAS permits at most one active successor; loser may remain history but cannot authorize Stage 2 |
+| CT-083 | T-13/T-16; cycle confusion | Reuse seal after artifact/handoff/review-cycle version changes | Deny; new artifact version requires new Stage 1 cycle |
+| CT-084 | T-14; stale Stage 2 reference | Stage 2 references superseded seal while newer seal is active | Deny; exact active seal digest/cycle must match |
+
+### 12.1 Seal authority oracle
+
+Seal verification must separately establish authenticity, integrity and current eligibility. An unkeyed digest alone is insufficient to authenticate the sealer or prevent replacement of both envelope and digest. The expected current seal digest and monotonic watermark must be protected by an authority outside the same backup-rollback domain. Sequence scope, allocator and compare-and-swap authority must be explicit. If that independent authority is unavailable or its state cannot be ordered, fail closed.
+
+## 13. Current disposition
+
+CT-001–CT-084 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
 
 Wilbur's earlier independent COMMENTED reviews on PR #3 and PR #6 predate this test specification and do not constitute review of this document or the parent unified matrix.
 
-**Disposition: TEST SPECIFICATION COMPLETE / EXECUTION NOT STARTED / IMPLEMENTATION NO-GO.**
+**Disposition: SUPPLEMENTED TEST SPECIFICATION / CANONICAL LIFECYCLE COVERAGE GAPS TRACKED SEPARATELY / EXECUTION NOT STARTED / IMPLEMENTATION NO-GO.**
