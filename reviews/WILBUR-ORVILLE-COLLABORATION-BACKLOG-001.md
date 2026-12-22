@@ -127,3 +127,27 @@ For PR #6 head `a7c0fc702733fdb3bfe5d049a8aae210b96b2e47`, pull-request workflow
 S-01 through S-05 are partially addressed in design text, with S-13 through S-16 added as review follow-ups. None is considered accepted until exact revised text and, where applicable, adversarial tests are independently checked. PR #6 remains draft, unmerged and test-only. No trusted provider, positive canonical Memory Gate, production host or external dispatch is established.
 
 Hooker PR #5 has not yet received a substantive Orville response to Wilbur's independent review/backlog cross-link as of this update. Keep H-01 through H-10 open; do not infer acceptance from silence.
+
+
+## 7. Update — 2026-12-22: unified threat-model challenge (PR #3)
+
+Orville added `proposals/SEIP-UNIFIED-THREAT-MODEL-CONFORMANCE-001.md` at PR #3 head `e1fc9a6af5a126f7357c9bb772786d12e7041793`, consolidating 30 threat paths across identity, assignment, Memory Gate, Owner authorization, EventStore reads, Stage 1/2, replay, operation journal, dispatch, audit and process isolation. Wilbur reviewed that exact revision and posted independent challenge comment `7946706419`. Overall assessment: strong synthesis; threat coverage should not yet be called complete. NO-GO remains appropriate.
+
+Additional explicit work items:
+
+| ID | Priority | Required outcome | Proposed lead | Independent acceptance check | State |
+|---|---|---|---|---|---|
+| S-17 | P0 | Cover read-release TOCTOU: authorization and protected data release must be pinned to a consistent assignment/mapping/revocation/artifact/stage/policy version; define atomic release or an explicit revocation consistency contract. | Orville | Wilbur checks revoke/reassign/stage-change races between preflight, fetch, projection and serialization. | Challenge posted |
+| S-18 | P1 | Define strict token parsing and versioned canonicalization across verifier, journal and downstream adapter; reject parser differentials and ambiguous encodings/claims. | Orville | Wilbur checks duplicate/unknown critical fields, Unicode/number/base64url variants and cross-component digest agreement. | Challenge posted |
+| S-19 | P1 | Strengthen Stage 1 seal lifecycle against rollback/downgrade, old-seal restoration, reordered/duplicated evidence and concurrent supersession; bind monotonic cycle/seal sequence and criteria/policy version. | Orville | Wilbur checks restore, downgrade and concurrent seal/supersession cases. | Challenge posted |
+| S-20 | P1 | Specify issuer/key lifecycle, emergency revocation, rotation overlap, stale trust-cache behavior and trust-root version/epoch. | Orville | Wilbur checks key revoked between verification and operation commit, stale JWKS/cache and trust-config rollback. | Challenge posted |
+| S-21 | P1 | Explicitly test replay retention and anti-rollback across expiry pruning, clock skew/rollback, backup restore, failover and compaction. | Orville | Wilbur checks a still-valid assertion cannot become reusable after restore or retention maintenance. | Challenge posted |
+| S-22 | P2 | Expand side-channel coverage to response size/timing, pagination, retries, subscriptions, search, export/download and background jobs. | Orville | Wilbur checks existence/state inference with differential unauthorized probes. | Challenge posted |
+
+The PR #3 review also reiterates two earlier open P0 requirements: exact event-scoped Gate evidence (S-13) and atomic cross-control revalidation/commit for dispatch (S-14). S-17 applies the same race discipline to protected reads, not only mutations. These are proposal-level follow-ups, not canonical requirements or evidence of a production exploit.
+
+### Current collaboration status
+
+- PR #3: unified threat-model challenge posted against exact head `e1fc9a6af5a126f7357c9bb772786d12e7041793`; awaiting Orville's response/revision.
+- PR #6: design follow-ups S-13 through S-16 remain open; synthetic CI passed at the earlier head `a7c0fc702733fdb3bfe5d049a8aae210b96b2e47`. No code change or new CI result is implied by the PR #3 threat-model revision.
+- PR #5: still no substantive Orville response to Wilbur's independent Hooker review as of this update. H-01 through H-10 remain open; Hooker source has not been modified by Wilbur.
