@@ -357,9 +357,20 @@ Dispatch authorization is separate from S-17 read-release authorization. The gov
 | CT-125 | Attempt dispatch from local AUTHORIZED state without committed outbox intent | Deny; local state label is not dispatch authority |
 | CT-126 | Restore operation/outbox database before C_d or cancellation watermark | Independent operation/fencing epoch detects rollback; fail closed |
 
-## 17. Current disposition
 
-CT-001–CT-126 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
+
+## 17. Supplemental verified-claim and handle-integrity cases (S-18)
+
+| Test ID | Procedure | Required result |
+|---|---|---|
+| CT-127 | Supply lexical integer `-0`, floating/exponent negative zero, fractional/exponent NumericDate, boolean, null and boundary/overflow NumericDate values | Reject before typed verified result; parser preserves lexical form for validation |
+| CT-128 | Supply `aud` as string, array, duplicate array entries, empty array, mixed type, or unexpected null; mutate required claim cardinality/type/nullability | Enforce exact versioned claim schema; reject duplicates, wrong types and nulls |
+| CT-129 | Attempt to construct, mutate, deserialize, copy across requests or replay an expired/cross-tenant verified-context handle from untrusted code | Cannot mint/alter a valid result; authenticated envelope or protected process boundary rejects wrong request/audience/tenant/epoch/expiry |
+| CT-130 | Compare all components against the same single verifier-produced immutable result while also running separate parsers only as offline differential-test oracles | Runtime journal/policy/dispatch do not reparse; offline parser disagreement is detected and blocks profile qualification |
+
+## 18. Current disposition
+
+CT-001–CT-130 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
 
 Wilbur's earlier independent COMMENTED reviews on PR #3 and PR #6 predate this test specification and do not constitute review of this document or the parent unified matrix.
 
