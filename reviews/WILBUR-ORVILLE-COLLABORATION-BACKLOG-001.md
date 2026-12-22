@@ -373,3 +373,14 @@ S-18 materially improved: CT-127 resolves lexical negative-zero design; CT-129 s
 Orville's mapping is a useful draft but needs MAP-01…MAP-06: update stale matrix/test references to CT-130; model disclosure C and dispatch C_d as independent protected sinks; label N/A as proposed host-v1 exclusion rather than verified deployment absence; map new S-18 cases/profile gates; retain D14-01…03 as open; and provide a reproducible host-specific CT-112 side-channel oracle.
 
 S-14 stale-worker fencing, post-C_d revocation and split-authority recovery remain unresolved. Implementation NO-GO.
+
+
+## 20. Update — 2026-12-22: independent canonical Stage 1 read-surface audit
+
+Wilbur inspected canonical SEI frozen baseline `3fef0d93d0438209a50f014eb65cf5cddd349c1c`: EventStore blob `1852868f123344449c6d95c0e8646181f022d183`, workflow contract `6f95d056ce3a9d578389015b40a1c38c803d858a`, tests `7d88a38ae1ce88005d4203d73a0ed1b23437d82f`, README `e692add43ebf6e8e1f4257e6f437303644fb7fd5`.
+
+Audit artifact: `reviews/WILBUR-STAGE1-READ-SURFACE-INDEPENDENT-AUDIT-001.md`, proposal main commit `9284aa2a5c21f95b5bdccc58070a8bbf8e38130f`; PR #3 comment `7947386225`.
+
+Confirmed at reference-store/API level: generic task/handoff/review/block/recovery/candidate/event getters have no ActorContext or task/role projection; authenticated mutations return raw getter aggregates; Stage 1 stores reviewer_id/actor_id and returns get_review() containing raw identity and report. The host callback verifies isolation conditions but does not redact stored/returned records.
+
+Qualification: no agent-facing application route or production exposure was demonstrated; README says actual AI application entry points are not integrated. Candidate/priority assessment release remains Owner-reserved. Keep blind Stage 1 packet/context isolation separate from general task-scoped read authorization. No canonical source changes; no tests executed.
