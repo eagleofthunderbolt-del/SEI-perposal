@@ -533,3 +533,52 @@ This is a static design review. It does not establish actual device-specific pro
 **Recommendation:** do not implement migration by stopping the Activity, restarting the service, or copying files opportunistically. Build a repository-level quiescence protocol and transactional cutover.
 
 **Implementation status: NO-GO.** Owner decisions, approved data-retention policy, evidence contract, and formal engineering authorization remain prerequisites. This proposal changes no Hooker or canonical SEI files.
+
+
+### 4.11 User-mediated Android Sharesheet input is stronger than clipboard polling, but not source attestation
+
+**Platform source basis:** Android Developers documentation for sending and receiving shared content, the Android `Intent.ACTION_SEND` API reference, and the `Activity.getCallingPackage()` API reference.
+
+Android's standard share contract provides a materially better acquisition path than polling the global clipboard:
+
+- A source application can launch `Intent.ACTION_SEND`, set a concrete MIME type such as `text/plain`, and supply `Intent.EXTRA_TEXT`.
+- A receiving application can advertise a narrowly scoped `ACTION_SEND` / `text/plain` intent filter and handle the incoming payload in its Activity.
+- The system Sharesheet is explicitly user-mediated target selection. Android also provides chooser-result reporting to the sending application, including the selected component where supported. That result is a sender-side indication of chooser selection, not a receipt from the receiving app that it validated or persisted the payload.
+- For shared files, `EXTRA_STREAM` and content URI grants can provide scoped read access to the referenced content. A URI permission controls access to bytes; it does not authenticate the source application's semantic claims about those bytes.
+
+**Trust interpretation:**
+
+1. A genuine user interaction that selects Hooker as a share target is evidence of user-mediated transfer intent. It is stronger than an unsolicited exported capture action or a clipboard change that merely happened near a copy attempt.
+2. The received `EXTRA_TEXT` value is still sender-supplied data. Text, MIME type, title, URI, labels, and other intent extras are not cryptographic source identity or proof that the content originated from a particular browser tab.
+3. `Activity.getCallingPackage()` is not a general solution for share-target attribution. Android documents that it can be null when the sender did not start the receiving Activity for a result. A normal Sharesheet launch must therefore not be assumed to supply a usable calling package.
+4. The chooser's selected component, where observed by the sender, identifies the selected target component; it does not prove the target accepted, processed, or durably stored the shared data.
+5. A digest computed after receipt establishes the integrity of Hooker's local snapshot from that point onward. It cannot retroactively establish who created the original text or which tab/window it represented.
+
+**Recommended acquisition contract:**
+
+- Add a dedicated, narrowly scoped share-entry Activity or route for `ACTION_SEND` with `text/plain`; do not overload internal workflow/capture command actions.
+- Treat every inbound share as a new, user-visible acquisition proposal. Display the payload and its declared metadata for confirmation before attaching it to a workflow or allowing downstream action.
+- Create a fresh local acquisition ID and persist the exact received bytes, MIME type, receipt time, source package only if independently available through a documented platform mechanism, and a content digest.
+- Preserve source attribution as `UNATTESTED_SHARE_SENDER` unless a separate authenticated source channel exists. Do not promote package name, referrer, URL, browser title, or caller-supplied extras into authenticated provenance.
+- Bind user confirmation to the exact immutable payload digest and workflow/execution ID. Any payload change requires a new confirmation.
+- Keep acquisition, user acceptance, downstream dispatch, and destination receipt as separate states. A completed Android share is not proof of ChatGPT conversation persistence.
+- Reject unsupported MIME types, oversized payloads, malformed URI grants, empty content, duplicate/replayed internal acquisition IDs, and unexpected intent actions. Do not silently fall back to reading the global clipboard.
+
+**Browser integration boundary:**
+
+- Google Chrome for Android does not support installing desktop Chrome extensions; Google's Chrome Web Store help explicitly says extensions and themes are for computers, not mobile devices. Therefore a desktop Chrome extension/native-messaging design cannot be assumed to exist on Android Chrome.
+- This does not establish the capabilities of Agogo Browser or any other Chromium-based Android browser. Its engine, extension support, share-target behavior, custom integration hooks, and application-level APIs must be verified against that product's own documentation and exact build.
+- A browser's Android share action can be a practical user-mediated source-transfer mechanism if the browser exposes the desired content through `ACTION_SEND`. Whether it shares selected text, page URL, full page text, or another representation is browser-specific and must be measured; the platform contract does not guarantee full-page capture.
+- Desktop browser extension messaging, Android Sharesheet intents, Android Custom Tabs, and an app's own embedded WebView are different integration surfaces. Do not treat one as evidence that another exists.
+
+**Required conformance cases before implementation:**
+
+- Browser shares selected text, URL only, full page text, and a page with no selection; record the exact payload each browser actually emits.
+- Share to Hooker through the system chooser and through an explicit intent; distinguish user-mediated from non-chooser invocation.
+- Verify behavior when `getCallingPackage()` is null and when sender-supplied referrer/metadata is forged.
+- Confirm chooser selection callback semantics separately from receiver invocation, payload receipt, user confirmation, and durable local persistence.
+- Test `text/plain`, unexpected MIME types, `ACTION_SEND_MULTIPLE`, missing/empty extras, malformed or revoked content URI grants, oversized payloads, duplicate delivery, and Activity recreation/process death.
+- Confirm that an inbound share cannot trigger a downstream Send action without a separate explicit user confirmation and fresh execution authorization.
+- Test each supported browser and exact version independently; do not infer Agogo Browser behavior from Chrome or Chromium generally.
+
+**Disposition:** platform-contract design analysis only. This continuation did not re-open the exact Hooker PR #18 source tree successfully, did not establish whether that snapshot already contains an `ACTION_SEND` receiver, and did not test any browser or device. The proposal therefore makes no repository-specific claim that a share receiver is absent or present. No Hooker code, canonical SEI files, builds, or device tests were changed or run. Implementation remains NO-GO pending source verification, browser capability evidence, Owner decisions, and formal authorization.
