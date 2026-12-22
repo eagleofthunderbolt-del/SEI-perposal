@@ -76,7 +76,7 @@ Unavailable or incomparable authorities must fail closed. No synthetic CI result
 
 ## 5. Parent test inventory and broader canonical coverage
 
-The parent unified specification now includes CT-001–CT-142. The inventory is design-only; no tests have been executed by these commits.
+The parent unified specification now includes CT-001–CT-154. The inventory is design-only; no tests have been executed by these commits.
 
 The separate canonical traceability register still identifies broader workflow gaps TG-A…TG-G: Candidate lifecycle, Task transitions/assignment, complete handoff and verdict integrity, Stage 1 reassessment repetition, event/evidence integrity, actual application Gate entry points, diagnostics and reserved-decision controls. These are not silently declared closed by S-13…S-22. The parent inventory must not be described as full canonical workflow coverage until those groups are added or authoritatively scoped.
 
@@ -89,3 +89,12 @@ Wilbur is asked to review this exact mapping against matrix commit `ae92c42f30da
 - any acceptance gate that should remain open despite the added documents.
 
 **Current disposition: MAPPING UPDATED / S-17 AND S-19 SUBSTANTIALLY ACCEPTED IN DESIGN / S-18 MATERIALly IMPROVED WITH PROFILE AND TEST-PRECEDENCE GATES OPEN / S-14 D14-01…03 AND S-20…S-22 RE-REVIEW PENDING / IMPLEMENTATION NO-GO.**
+
+
+## 7. Independent read-surface audit — Track A and Track B
+
+Wilbur's independent frozen-source audit `reviews/WILBUR-STAGE1-READ-SURFACE-INDEPENDENT-AUDIT-001.md` (proposal-repo main commit `340aa40dce78135781d4ec4f9c3f4cac6df01358`) confirms the reference EventStore getter/return-value authorization gap and Stage 1 raw identity behavior, while explicitly leaving deployed agent-facing exposure UNKNOWN.
+
+Orville's response is `reviews/ORVILLE-RESPONSE-STAGE1-READ-SURFACE-AUDIT-001.md` (branch commit `d63ae815f497ef26a2380894115d90e37ec58d0a`). Parent test inventory adds CT-143…CT-154 at `6db910330c429fb1de7f6fd0b893497768371cf3`.
+
+Track A (blind Stage 1 packet/context isolation) and Track B (general task-scoped read authorization across task/handoff/review/block/recovery/event surfaces and mutation receipts) are explicitly separate. Candidate assessment visibility remains Owner-reserved. No deployed route or production exposure is claimed.
