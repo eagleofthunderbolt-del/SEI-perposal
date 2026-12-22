@@ -381,9 +381,21 @@ Dispatch authorization is separate from S-17 read-release authorization. The gov
 | CT-135 | S-22 | Run at least 1,000 interleaved observations per response class across five runs; evaluate size equality, timing effect size and AUC with predeclared confidence/multiple-comparison method | Exact shape/size equality where required; timing confidence interval within approved threshold; insufficient power is INCONCLUSIVE |
 | CT-136 | S-22 | Repeat differential probes under declared attacker position, rate/concurrency and network-noise conditions | Report reproducible methodology, confidence intervals, residual leakage and Owner disposition; no unsupported constant-time claim |
 
-## 19. Current disposition
 
-CT-001–CT-136 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
+
+## 19. Supplemental seal witness and allocator recovery cases (S-19)
+
+| Test ID | Procedure | Required result |
+|---|---|---|
+| CT-137 | Present forged, replayed, stale or wrong-scope witness response; alter nonce, epoch, counter or expected digest | Reject; witness authenticates fresh challenge and exact scope/current digest |
+| CT-138 | Make witness unavailable, then recover with stale or lower epoch response | Fail closed during outage; recovery requires fresh authenticated monotonic reconciliation |
+| CT-139 | Revoke sealer key/issuer after signature verification but before seal activation commit | Activation fails if revocation epoch commits first; no Stage 2 eligibility |
+| CT-140 | Fail over allocator during concurrent cycle/seal allocation; restore old allocator state | One monotonic authority/CAS winner; no fork/duplicate/lower epoch; unresolved failover blocks |
+| CT-141 | Use expired, revoked, wrong-scope or digest-mismatched compatibility decision | Deny; exact current authority/scope/epoch/digest/expiry required |
+
+## 20. Current disposition
+
+CT-001–CT-141 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
 
 Wilbur's earlier independent COMMENTED reviews on PR #3 and PR #6 predate this test specification and do not constitute review of this document or the parent unified matrix.
 
