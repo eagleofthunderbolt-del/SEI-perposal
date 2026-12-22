@@ -541,9 +541,18 @@ These cases close the traceability gaps identified in the frozen canonical imple
 | CT-203 | Unresolved decision fail-closed | Attempt every dependent behavior while its Owner-reserved decision is unresolved, absent or expired | Deny; no model/agent default, proposal text or prior unrelated authorization substitutes |
 | CT-204 | Adopted decision authority/version | Present decision with wrong approver, scope, version, expiry, revocation or changed policy digest | Accept only an authoritative Owner decision bound to exact scope/version and current status; preserve decision history |
 
-## 28. Current disposition
 
-CT-001–CT-204 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
+
+## 29. Supplemental canonical record-model and complete Memory Gate snapshot cases
+
+| Test ID | Track | Procedure | Required result |
+|---|---|---|---|
+| CT-205 | TG-B / workflow contract §2 | Attempt to substitute or cross-use Candidate assessment, priority assessment, Task state, Assignment, Owner Authorization, Artifact, Handoff, Review, Verification and Diagnostic Evaluation records in one another's fields/transitions | Distinct record types, identities and state dimensions are enforced; no implicit conversion or cross-record authorization |
+| CT-206 | TG-F / Memory Gate steps 1–4 | Retrieve authoritative decisions/state/failed sources at one frozen commit; record exact commit/tree, file inventory, per-file hashes, retrieval timestamp and source consistency; mutate one source or mix commits during retrieval | Snapshot is complete and internally consistent; exact hashes/commit/tree/time are recorded and event-bound; mixed, missing, stale or changed source set blocks Gate and requires fresh retrieval |
+
+## 30. Current disposition
+
+CT-001–CT-206 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
 
 Wilbur's independent COMMENTED reviews cover the exact revisions identified in their review records; the additions CT-155…CT-204 require further independent review. COMMENTED is not APPROVED.
 
