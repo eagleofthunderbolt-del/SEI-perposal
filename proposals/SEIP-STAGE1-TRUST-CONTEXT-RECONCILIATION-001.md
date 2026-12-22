@@ -184,3 +184,76 @@ Reviewed prototype facts:
 - The proposal records 40 synthetic tests passing for the tested commit, including a local rollback-injection case. This does not qualify production identity, distributed storage, host projection, or canonical Memory Gate.
 
 **Final disposition: PROPOSAL RECONCILED AT DESIGN LEVEL / NO PROVIDER / NO PRODUCTION HOST / NO POSITIVE GATE / IMPLEMENTATION NO-GO.**
+
+
+## 11. Canonical workflow-contract consistency audit
+
+The canonical workflow contract and `AGENTS.md` at the frozen source baseline were re-read against this reconciliation. The following requirements must be carried into any later host implementation. They are not optional conveniences and cannot be replaced by a signed capability alone.
+
+### 11.1 Memory Gate is a separate per-response/per-action precondition
+
+Canonical `AGENTS.md` requires a Memory Gate before every covered engineering response, Internal Collaboration message, implementation action, review, test and handoff. The Gate requires independently trusted task ID, task-specific role, authenticated agent identity, and one authoritative snapshot containing `decisions.md`, `state.md` and `failed.md`, with commit/tree/inventory/hashes/quotations and event-specific manifest validation.
+
+The host read capability described in the Stage 1 proposal is **not** the Memory Gate. A valid capability proves only the scoped authorization claims that its trusted issuer and verifier establish. It does not prove that the required memory snapshot was retrieved, current, intact or validated. Conversely, a Gate PASS is not authorization to read arbitrary resources or perform protected actions.
+
+Required integration rule:
+- Evaluate the canonical Memory Gate at each covered application response/action boundary using trusted expected values supplied independently by the calling application/workflow.
+- Evaluate action/resource authorization separately.
+- Bind the capability or audit record to the validated snapshot ID/commit/tree and event ID, but never treat caller-supplied manifest identity as authentication.
+- If either required precondition is unavailable or fails, block dependent engineering work and report the precise unverified/blocked condition. Do not synthesize a MEMORY header or positive Gate result from the host capability.
+- CI/CLI validator success alone does not prove both AI application entry points enforce the Gate.
+
+### 11.2 Task assignment is a first-class authority record
+
+Canonical workflow requires exactly one Implementer and one Reviewer for an assigned Task, authenticated identities, task-specific roles, and a recorded immutable pair/configuration basis. The role is not a permanent property of an agent and cannot be inferred from an agent ID alone.
+
+The integrated claims and assignment resolver must therefore bind:
+- assignment record ID and immutable assignment version;
+- exact Implementer and Reviewer principal references, with disclosure policy applied to each;
+- current caller principal and the exact task role;
+- assignment status and expected workflow state/version;
+- project/objective scope and any required action-specific Owner authorization.
+
+A capability with `role=Reviewer` is not sufficient unless the authoritative assignment record proves this principal is the Reviewer for this exact Task and review cycle. A stale or reassigned role must invalidate the capability.
+
+### 11.3 Review and workflow outcomes remain distinct
+
+The host contract must preserve the canonical distinctions:
+- Stage 1/Stage 2 review records are not technical verification records.
+- `PASS` is not `ACCEPT`; `ACCEPT` is not `Completed`.
+- `BLOCKED` or `NOT_RUN` required verification cannot support unconditional ACCEPT.
+- ACCEPT does not authorize merge/release.
+- A new artifact version creates a new review cycle; prior findings remain immutable and linked to the prior artifact.
+- Stage 1 contamination invalidates blind-review claims; it does not become a normal clean Stage 1 merely because a new capability was issued.
+- Stage 2 release occurs only after preserving the Stage 1 record, and the exact released context is recorded.
+
+Accordingly, `Stage1RecordDTO` and `Stage2BundleDTO` are data projections only. They must not expose an API that silently changes workflow state or treats a review verdict as authorization.
+
+### 11.4 Owner authorization is separate and action-specific
+
+Canonical workflow defines authorization as a separate action-specific record checked immediately before protected action, bound to identity, Task, role, project/objective, action/target, scope/conditions/expiry/revocation, expected state/version and required evidence.
+
+The proposed read-capability model must not absorb or weaken that control. For protected mutations, the host must validate the applicable Owner authorization independently and atomically consume it with the protected state transition where canonical implementation requires that behavior. A read capability, priority level, assignment or Gate PASS cannot substitute for Owner authorization.
+
+### 11.5 Evidence and event integrity
+
+Canonical events require authenticated actor and task role, related record IDs, timestamps with source clock, previous state/version, requested transition, authorization/guard result, evidence references/hashes, correlation/causation IDs, idempotency key, outcome/reason and service/runtime version. State transition, event append and version check are atomic.
+
+The read-projection design may redact event fields for agent-facing callers, but must preserve the canonical event record in its protected authoritative store. Redaction is a presentation/access boundary, not permission to discard audit evidence. Restricted audit access itself requires an explicit policy and must not expose raw records to ordinary agent principals.
+
+### 11.6 Updated integration decision table
+
+| Canonical requirement | Capability integration consequence | Status |
+|---|---|---|
+| Memory Gate on each covered response/action | Separate Gate evaluation; bind validated snapshot reference; never infer Gate PASS from token | Missing host integration |
+| Trusted agent identity | Provider-authenticated workload-to-agent mapping | Unresolved provider |
+| Task-specific Implementer/Reviewer assignment | Bind exact assignment record/version and both role slots | Claim schema proposal only |
+| Action-specific Owner authorization | Separate check immediately before protected mutation | Not integrated into read-capability proposal |
+| Stage 1 blind packet and contamination disclosure | Immutable allowlisted packet plus actual visibility/contamination declaration | Design only |
+| Stage 1 preservation before Stage 2 | Immutable seal and exact release bundle | Design only |
+| Review verdict vs verification vs completion | Separate DTOs/state transitions; no implied authority | Design only |
+| Atomic state/event transition | Transactional host authority and durable audit | Not implemented |
+| New artifact => new review cycle | Capability bound to artifact and cycle version | Claim schema proposal only |
+| No runtime enforcement claim absent gateway | Report prototype/CI evidence narrowly | Agreed evidence boundary |
+
+**Consistency disposition:** the Stage 1 host and trusted-context designs can be made consistent with the canonical workflow contract, but the current documents and prototype do not yet implement the Memory Gate, assignment authority, action-specific Owner authorization, or canonical transactional workflow. The integration remains DESIGN ONLY / IMPLEMENTATION NO-GO.
