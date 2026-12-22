@@ -86,6 +86,29 @@ class OperationJournalTests(unittest.TestCase):
         self.assertEqual(outcomes.count("AUTHORIZED"), 1)
         self.assertEqual(outcomes.count("EXISTING"), 5)
 
+    def test_failure_after_jti_insert_rolls_back_both_records(self):
+        import sqlite3
+        connection = sqlite3.connect(self.path)
+        connection.execute("""
+            CREATE TRIGGER fail_operation_insert
+            BEFORE INSERT ON protected_operations
+            BEGIN SELECT RAISE(ABORT, 'injected transaction failure'); END;
+        """)
+        connection.commit()
+        connection.close()
+
+        with self.assertRaises(OperationConflict):
+            self.journal.authorize_verified(**self.args)
+        self.assertIsNone(self.journal.get_operation("op-1"))
+
+        connection = sqlite3.connect(self.path)
+        connection.execute("DROP TRIGGER fail_operation_insert")
+        connection.commit()
+        connection.close()
+
+        # If the first JTI insert had survived, this retry would conflict.
+        self.assertEqual(self.journal.authorize_verified(**self.args), "AUTHORIZED")
+
     def test_invalid_path_fails_closed(self):
         bad = SQLiteOperationJournal(self.path)
         bad.path = str(Path(self.tmp.name) / "missing" / "db.sqlite")
