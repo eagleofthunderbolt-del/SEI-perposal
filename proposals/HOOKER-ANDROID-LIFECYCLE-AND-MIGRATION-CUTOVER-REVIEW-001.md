@@ -313,6 +313,36 @@ Do not rely on a process-local Mutex alone if multiple Android processes or exte
 
 **Evidence references:** Hooker PR #18 exact head `80e653b55459448b8d4bd0c2507c455d6d8fc3ce`, especially `MainActivity.kt`, `HookerAccessibilityService.kt`, `WorkflowStore.kt`, `AndroidManifest.xml`, and `app/build.gradle.kts`; Android 35 framework source for `AccessibilityService` callback dispatch: https://android.googlesource.com/platform/prebuilts/fullsdk/sources/%2B/refs/heads/androidx-constraintlayout-release/android-35/android/accessibilityservice/AccessibilityService.java.
 
+### 4.9 Clipboard capture is not bound to a source copy operation, and exported activity accepts capture commands
+
+**Exact source snapshot:** Hooker PR #18 head `80e653b55459448b8d4bd0c2507c455d6d8fc3ce`.
+
+The reviewed `MainActivity` exposes two capture action constants, `ACTION_CAPTURE_SOURCE` and `ACTION_CAPTURE_DESTINATION`. `handleIntent()` accepts either action, and `handlePendingCapture()` calls `captureClipboard()` once the Activity has window focus. The manifest declares `.MainActivity` with `android:exported="true"` and no activity-level permission. The capture action strings are not registered as intent filters, but an exported Activity can still be addressed by an explicit component intent.
+
+The capture routine reads the current primary clipboard item and accepts it when its SHA-256 differs from `clipboardBeforeCopyHash`, which was recorded when the workflow started. That check establishes only that the current clipboard text differs from the earlier baseline. It does not bind the text to:
+- a copy action initiated by Hooker;
+- the expected source/destination package or window;
+- a capture nonce or one-time request token;
+- a clipboard-change event occurring after a particular copy request;
+- an expected clipboard clip identity or provenance.
+
+The Activity therefore has a reachable capture handler whose acceptance condition is weaker than a source-copy attestation. Because the Activity is exported, an external explicit-intent caller may be able to invoke the handler while the Activity is foregrounded. This is a static reachability and trust-boundary finding, not a demonstrated exploit or evidence that arbitrary apps can bypass Android clipboard restrictions on every supported OS version.
+
+A second, independent call-path fact strengthens the conclusion: the inspected `HookerAccessibilityService.kt` contains no references to either capture action, `ClipboardManager`, or `primaryClip`. Its `FINDING_SOURCE_LATEST` path calls `navigateAndCopy(..., "source")`, which fails closed to UNKNOWN in this snapshot. No in-repository producer for the capture actions was identified in the reviewed Activity/service paths. Thus the intended source-capture flow is not connected to the capture handler in the inspected code, while the exported Activity still accepts the action if another caller supplies it.
+
+**Impact boundary:** a caller able to launch the exported Activity with a matching action may cause the current clipboard text to be persisted as a source or destination response, provided a workflow exists and the baseline-hash check passes. This can misattribute unrelated clipboard content to the workflow. It does not by itself prove remote code execution, cross-app clipboard access outside platform rules, or delivery of a message.
+
+**Required design changes before implementation:**
+1. Remove external reachability for internal capture commands, or protect the entry point with a narrowly scoped permission and authenticated caller contract. Do not treat an unguessable action string as authentication.
+2. Replace free-form action strings with an internal typed capture request bound to workflow ID, execution ID, expected package/window, operation ID, and a one-time nonce.
+3. Create the capture request only after the intended copy action is issued by the trusted coordinator. Bind it to a monotonic timestamp and the expected clipboard-change observation.
+4. Verify the active package/window and capture request immediately before reading the clipboard; reject stale, replayed, mismatched, or unsolicited requests.
+5. Record provenance separately from content integrity. A matching digest proves byte consistency, not that the content came from the intended source.
+6. Add tests for explicit external intents, missing/stale/replayed nonces, unrelated clipboard changes, user clipboard updates, wrong package/window, process restart between copy and capture, and duplicate capture delivery.
+7. Keep source acquisition UNKNOWN when the platform does not expose sufficient evidence to bind the clipboard contents to the intended copy operation.
+
+**Disposition:** confirmed static trust-boundary/design gap in the exact PR #18 snapshot; no exploit demonstrated; no runtime or device testing performed. This does not authorize changing Hooker or implementing the proposed control.
+
 ## 5. Proposed migration cutover protocol
 
 Use a durable state machine in the new database:
