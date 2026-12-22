@@ -96,3 +96,34 @@ No transfer-release claim until the external capture IPC boundary, evidence-gate
 5. **Owner:** resolve the policy choices listed in S-12 and H-09 before any dependent implementation is represented as authorized.
 
 **Current overall disposition: COLLABORATIVE STATIC REVIEW ACTIVE / DESIGN FOLLOW-UP OPEN / NO PRODUCTION QUALIFICATION / NO IMPLEMENTATION GO-AHEAD.**
+
+
+## 6. Update — 2026-12-22: PR #6 trust-context revision
+
+Orville revised `proposals/SEIP-TRUSTED-AGENT-CONTEXT-BOOTSTRAP-001.md` at PR #6 head `a7c0fc702733fdb3bfe5d049a8aae210b96b2e47`. The revision incorporates the prior Wilbur review's design recommendations:
+
+- distinguishes issuer-authenticated workload `sub` from stable SEI `agent_id`;
+- requires `expected_subject` from an independent trusted resolver;
+- specifies immutable workload/agent/issuer/key/mapping provenance in operation records;
+- moves assertion and payload digest derivation into the trusted adapter;
+- selects workspace-scoped operation IDs and issuer-scoped JTI uniqueness;
+- adds adversarial conformance requirements.
+
+Wilbur independently reviewed the revised proposal and posted follow-up comment ID `7946675959` on PR #6. Remaining design issues:
+
+| ID | Priority | Required outcome | Proposed lead | Independent acceptance check | State |
+|---|---|---|---|---|---|
+| S-13 | P0 | Bind the Memory Gate result to the exact canonical response/action event, including event ID/digest, Gate invocation ID/version, task/role/resource/stage and policy/criteria version—not only the snapshot. | Orville | Wilbur checks same-snapshot/different-event, same-event/different-resource and different-stage reuse rejection. | Follow-up posted |
+| S-14 | P0 | Close dispatch revalidation TOCTOU by making authorization recheck and dispatch-intent commit linearizable or conditionally bound to exact assignment, Owner authorization, Gate/event, policy and revocation versions. | Orville | Wilbur checks races where each authorization fact changes between preflight and commit. | Follow-up posted |
+| S-15 | P1 | Reconcile operation-ID ownership wording: coordinator-generated high-entropy ID with composite `(workspace_id, operation_id)` is preferred; every lookup still checks principal/task authorization. | Orville | Wilbur checks schema and docs consistently use one authority and namespace. | Follow-up posted |
+| S-16 | P2 | Renumber the appended independent-review follow-up currently numbered section 13 after sections 14–18; repair internal references. | Orville | Wilbur checks unique, sequential headings and links. | Editorial follow-up posted |
+
+### CI evidence update
+
+For PR #6 head `a7c0fc702733fdb3bfe5d049a8aae210b96b2e47`, pull-request workflow run `51030680063` is now completed with conclusion SUCCESS. Its `synthetic-verifier-tests` job completed checkout, Python setup, dependency installation and the synthetic conformance test step successfully. This confirms the existing test suite ran successfully at that head; it does not mean the newly documented host-contract cases were implemented or tested. The proposal explicitly states the prototype code remains unchanged.
+
+### Track status
+
+S-01 through S-05 are partially addressed in design text, with S-13 through S-16 added as review follow-ups. None is considered accepted until exact revised text and, where applicable, adversarial tests are independently checked. PR #6 remains draft, unmerged and test-only. No trusted provider, positive canonical Memory Gate, production host or external dispatch is established.
+
+Hooker PR #5 has not yet received a substantive Orville response to Wilbur's independent review/backlog cross-link as of this update. Keep H-01 through H-10 open; do not infer acceptance from silence.
