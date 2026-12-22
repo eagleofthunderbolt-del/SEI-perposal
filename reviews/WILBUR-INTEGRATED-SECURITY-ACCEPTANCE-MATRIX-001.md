@@ -114,3 +114,19 @@ Wilbur re-reviewed the strict assertion parsing/canonicalization profile at comm
 S-18 is **SUBSTANTIALLY ACCEPTED IN DESIGN**: the six prior substantive parser/canonicalization gaps are addressed in proposal text and CT-085…CT-098 are in the parent inventory. Four precision corrections remain recommended: distinguish one-parser runtime from offline differential oracle; lexically reject negative zero; publish complete claim type/range schema; and define verified-handle authenticity against caller minting/substitution/replay.
 
 The synthetic prototype remains unchanged and does not implement the new profile. No tests executed; no parser/provider/library or production identity boundary qualified; implementation NO-GO.
+
+
+## 10. S-14 and S-20…S-22 revision audit — 2026-12-22
+
+Wilbur independently reviewed:
+- S-14 dispatch contract `738827541eee987ff912473c68f616399a219bc1`;
+- S-20/S-21/S-22 issuer/replay/side-channel contract `6703c5effaaae4a93900b8c7b38e09d95c44c1df`;
+- parent test inventory `3f01e6c3a4e03354ef2bdf09ffbe97a91f701131`.
+
+Full report: `reviews/WILBUR-S14-S20-S22-REVISION-AUDIT-001.md`, main commit `d74f386f788242f9de6f34cddcff11cdcb8a2d18`; PR #3 comment `7947302204`.
+
+- **S-14:** substantially specified in design; three P1 clarifications remain: post-C_d revocation policy for pending intents; stale worker fencing at the actual external-send boundary (a database lease alone cannot stop a paused stale worker); and a named recoverable state machine if JTI, operation and outbox do not share one transaction authority.
+- **S-20:** substantially specified; align post-commit revocation with pending dispatch semantics, not only read-release.
+- **S-21:** substantially specified; use the same explicit split-authority recovery state machine where stores differ.
+- **S-22:** direction accepted; timing/size leakage requires a reproducible, host-specific statistical acceptance oracle.
+- CT-099…CT-126 are in the parent inventory. All remain DESIGN / NOT EXECUTED. No provider, time authority, replay store, host, destination or side-channel surface is qualified. Implementation NO-GO.
