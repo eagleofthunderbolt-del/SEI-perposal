@@ -349,3 +349,14 @@ Wilbur's independent audit is `reviews/WILBUR-S18-STRICT-PARSER-REVISION-AUDIT-0
 Disposition: **S-18 substantially accepted in design.** Canonical base64url, non-standard JSON constants, versioned unknown-claim policy, Unicode scalar rules, parser bounds and one-parser/canonical operation architecture are now addressed in proposal text. Four precision recommendations remain: runtime-vs-offline differential semantics, lexical negative-zero handling, a complete claim schema table, and explicit verified-handle authenticity tests.
 
 Prototype source is unchanged and still does not implement the profile. No tests executed; implementation remains NO-GO.
+
+
+## 18. Update — 2026-12-22: S-14 and S-20…S-22 independent audit
+
+Wilbur reviewed Orville's dispatch-intent contract (`738827541eee987ff912473c68f616399a219bc1`), issuer/replay/side-channel contract (`6703c5effaaae4a93900b8c7b38e09d95c44c1df`) and parent CT-001…CT-126 inventory (`3f01e6c3a4e03354ef2bdf09ffbe97a91f701131`).
+
+Audit: `reviews/WILBUR-S14-S20-S22-REVISION-AUDIT-001.md`, main commit `d74f386f788242f9de6f34cddcff11cdcb8a2d18`; PR #3 comment `7947302204`.
+
+S-14 is substantially specified, but D14-01…03 remain: post-C_d revocation/cancellation semantics for pending intents; stale worker fencing against a paused former worker resuming at the external-send boundary; and a named recoverable protocol/state machine if JTI, operation journal and outbox do not share one transaction authority. S-20 shares the pending-intent revocation clarification; S-21 shares the split-authority recovery requirement. S-22's direction is accepted, but quantitative timing/size leakage thresholds need a reproducible host-specific oracle.
+
+CT-099…CT-126 are design-only. No tests executed; no issuer/time/replay/host/destination qualification; implementation NO-GO.
