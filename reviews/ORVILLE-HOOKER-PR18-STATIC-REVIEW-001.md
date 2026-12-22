@@ -220,3 +220,16 @@ However:
 A further check of `MainActivity.renderStatus()` and `fail()` confirms that the visible status surface is informational: it renders the current phase and failure reason, but exposes no reconcile, resume, archive, or explicit-abandon operation. The Reset button clears the sole `WorkflowStore` snapshot; it does not enumerate `ResponseMemoryStore.list()` or create a disposition record. The generic failure handler conservatively maps `SUBMITTING_DESTINATION` and `VERIFYING_SUBMISSION` to `UNKNOWN`, and other phases to `FAILED`, while updating a PENDING source record accordingly. That is a useful fail-closed status choice, but it does not repair the missing durable recovery/disposition workflow.
 
 This confirmation is source inspection only and does not establish that a user has actually lost data or caused duplicate delivery.
+
+
+## Follow-up — test-suite coverage check for recovery and delivery state
+
+Inspected the exact PR #18 head's `WorkflowPhaseTest.kt`, `ResponseMemoryStoreTest.kt`, and `ResponseMemoryIntegrityTest.kt`.
+
+- `WorkflowPhaseTest` asserts that SUBMITTING, VERIFYING, and COMPLETED are distinct enum values and that a short manually constructed list of phases excludes composer-insertion phases. It does not exercise a transition function or persisted workflow lifecycle; no transition function is present in the inspected `WorkflowStore` implementation.
+- No test covers starting a new workflow over an existing nonterminal/UNKNOWN snapshot, Reset while a submission is uncertain, process-death recovery of the active workflow, or explicit reconciliation/abandonment.
+- `ResponseMemoryStoreTest.transferStatusCanBeUpdatedWithoutLosingResponse()` directly calls `updateTransferStatus(..., SENT)` from the freshly saved PENDING state. It verifies storage round-trip, not evidence-gated delivery confirmation or legal transition enforcement.
+- The store's `list()` method returns every stored response ordered by capture time; despite its comment saying “Lists pending responses for recovery,” it does not filter by PENDING (or UNKNOWN) status. No caller of `list()` was found in the inspected MainActivity/service paths. This means the API offers a raw inventory, not a recovery coordinator.
+- Integrity tests validate text byte length and SHA-256. They do not authenticate the origin of a delivery-status update or bind a status transition to destination-side evidence.
+
+This is a test-coverage and API-contract gap, not proof of a runtime incident. Tests were read, not executed.
