@@ -39,16 +39,20 @@ A new artifact version creates a new review cycle under canonical §6. A correct
 
 ## 3. Required invariants
 
-1. **Monotonicity:** cycle sequence is unique and strictly increasing per immutable task/workspace; seal sequence is unique and strictly increasing per review cycle. A trusted allocator/authority commits each successor by atomic compare-and-swap against the expected predecessor. Scope, allocator identity and authoritative transaction are recorded; caller-selected sequence values are never trusted.
+1. **Monotonicity:** cycle sequence is unique and strictly increasing per immutable task/workspace; seal sequence is unique and strictly increasing per review cycle. A trusted allocator/authority commits each successor by atomic compare-and-swap against the expected predecessor. Scope, allocator identity and authoritative transaction are recorded; caller-selected sequence values are never trusted. Allocator failover must preserve a single monotonic epoch/sequence authority; concurrent old/new allocators cannot both allocate an active successor.
 2. **Current-cycle binding:** Stage 2 accepts only the valid Stage 1 seal bound to the currently authorized review cycle and exact artifact/criteria/packet.
-3. **No rollback:** restoring an older database snapshot or valid old seal cannot move the active cycle/seal pointer backwards. The anti-rollback watermark and expected-current digest MUST be authenticated and stored/anchored in an independent trust/restore domain not rolled back with the application database or its ordinary backups. If that independent authority is unavailable, stale or unverifiable, seal activation and Stage 2 release fail closed.
-4. **No downgrade:** a seal created under withdrawn/older criteria or policy cannot satisfy a newer required criteria/policy epoch unless an explicit authorized compatibility decision permits it. Any compatibility decision must bind an authoritative decision ID, approving authority, exact old/new criteria and policy digests, permitted scope/task/review cycle, expiry and revocation state. Without such a decision, deny.
+3. **No rollback:** restoring an older database snapshot or valid old seal cannot move the active cycle/seal pointer backwards. The anti-rollback watermark and expected-current digest MUST be authenticated and stored/anchored in an independent trust/restore domain not rolled back with the application database or its ordinary backups. Witness responses must bind a fresh request nonce, authority identity, task/workspace/cycle scope, expected seal digest, monotonic epoch/counter and expiry; replayed, forged or wrong-scope responses are invalid. If that independent authority is unavailable, stale or unverifiable, seal activation and Stage 2 release fail closed. Recovery after outage requires an authenticated fresh witness response and monotonic reconciliation; local state cannot self-assert that it caught up.
+4. **No downgrade:** a seal created under withdrawn/older criteria or policy cannot satisfy a newer required criteria/policy epoch unless an explicit authorized compatibility decision permits it. Any compatibility decision must bind an authoritative decision ID, approving authority, exact old/new criteria and policy digests, permitted scope/task/review cycle, expiry and revocation state. The verifier checks current authority, expiry, revocation, exact scope and digest equality at Stage 2 authorization. Without such a decision, deny.
 5. **Order integrity:** evidence manifest ordering, duplicate handling and item identities are deterministic and included in the digest.
 6. **Append-only supersession:** new findings or reassessments append a linked record; the original seal and evidence remain retrievable in restricted audit.
 7. **Concurrency integrity:** concurrent seal/supersession operations have one authoritative order; Stage 2 cannot observe a partially committed or ambiguous active seal.
 8. **Honest status:** invalid, stale, rolled-back, downgraded or superseded seal is not reported as missing evidence alone; it is classified with a precise blocked reason and cannot authorize Stage 2.
 9. **Authenticity:** the envelope is authenticated by a trusted sealer authorized for this exact cycle; key/issuer rotation and emergency revocation are checked against a current trust-root epoch. A signature under a revoked key cannot activate a seal after revocation wins the activation commit.
 10. **Independent rollback witness:** the expected active seal digest and monotonic watermark cannot be restored from the same backup domain as the data they protect. A mismatch, unavailable witness or ambiguous ordering blocks Stage 2.
+11. **Witness freshness/authenticity:** witness response is authenticated, nonce-bound, scope-bound and epoch-bound; replay, substitution or stale responses cannot authorize activation.
+12. **Key revocation ordering:** seal activation compares the current sealer trust-root/revocation epoch at its atomic commit; revocation ordered first defeats activation.
+13. **Allocator recovery:** failover/recovery cannot fork sequence allocation or reactivate a lower epoch; unresolved state blocks new active seals.
+14. **Compatibility decision currentness:** expired, revoked, wrong-scope or digest-mismatched exceptions never authorize Stage 2.
 
 ## 4. Additional conformance cases
 
@@ -65,7 +69,17 @@ Add these cases after CT-076 in the unified specification:
 | CT-083 | T-13/T-16; cycle confusion | Reuse a Stage 1 seal after artifact version, handoff version or review-cycle identity changes | Deny; new artifact version requires a new Stage 1 cycle |
 | CT-084 | T-14; stale Stage 2 reference | Stage 2 bundle references a superseded seal or mismatched seal digest while a newer seal is active | Deny; exact current seal digest and cycle must match the release decision |
 
-## 5. Evidence requirements
+## 5. Additional S-19 negative conformance cases
+
+| Test ID | Procedure | Required result |
+|---|---|---|
+| CT-137 | Present forged, replayed, stale or wrong-task/workspace/cycle witness response; alter nonce, epoch, counter or expected digest | Reject; witness must authenticate fresh challenge and exact scope/current digest |
+| CT-138 | Make witness unavailable, then recover with stale or lower epoch response | Fail closed during outage; recovery requires fresh authenticated monotonic reconciliation; local database cannot self-advance |
+| CT-139 | Revoke sealer key/issuer after signature verification but before seal activation commit | Activation fails if revocation epoch commits first; no Stage 2 eligibility |
+| CT-140 | Fail over allocator while concurrent writers allocate cycle/seal successors; restore old allocator state | One monotonic authority/CAS winner; no duplicate/fork/lower epoch; unresolved failover blocks activation |
+| CT-141 | Use compatibility decision that is expired, revoked, wrong task/cycle, or mismatches old/new criteria/policy digest | Deny; exception is valid only for exact current authority, scope, epoch, digest and expiry |
+
+## 6. Evidence requirements
 
 A future execution record must include:
 
@@ -81,7 +95,7 @@ A future execution record must include:
 
 Synthetic cryptographic fixtures can test verifier logic but cannot establish production signing-key custody, durable monotonic state, trusted timestamping or anti-rollback deployment controls. Provider selection remains open; this contract specifies required trust properties, not a particular vendor or database. The independent watermark authority must have a distinct failure/restore boundary, authenticated responses, a monotonic version/epoch, and fail-closed behavior during outage or recovery.
 
-## 6. Relationship to S-17
+## 7. Relationship to S-17
 
 S-17 read-release linearization and S-19 seal lifecycle are separate controls:
 
@@ -90,8 +104,8 @@ S-17 read-release linearization and S-19 seal lifecycle are separate controls:
 
 A successful S-17 release commit cannot make an old or downgraded Stage 1 seal valid. A valid Stage 1 seal cannot bypass S-17 release authorization.
 
-## 7. Disposition
+## 8. Disposition
 
 These cases are design-only additions. They have not been executed, and they do not close S-19. Production implementation remains NO-GO pending trusted identity, assignment, Memory Gate, Owner decisions, durable host architecture and independent evidence.
 
-**Disposition: S-19 TEST-DESIGN AND AUTHORITY SEMANTICS EXPANDED / INDEPENDENT REVIEW PENDING / EXECUTION NOT STARTED / IMPLEMENTATION NO-GO.**
+**Disposition: S-19 AUTHORITY SEMANTICS AND NEGATIVE TESTS EXPANDED / INDEPENDENT REVIEW PENDING / EXECUTION NOT STARTED / IMPLEMENTATION NO-GO.**
