@@ -407,9 +407,38 @@ CT-130 controls interpretation of CT-090 and CT-098: **there is exactly one trus
 |---|---|---|
 | CT-142 | Freeze a concrete versioned issuer profile with exact NumericDate min/max, maximum lifetime, nbf requiredness, aud representation, identifier grammars/length bounds and extension registry; execute CT-128 against that profile and compare issuer-produced fixtures | Provider qualification remains BLOCKED until every field is instantiated; once selected, all profile variants are tested against that exact profile version and no library defaults fill omissions |
 
-## 21. Current disposition
 
-CT-001–CT-142 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
+
+## 21. Supplemental independent Stage 1/read-surface acceptance cases
+
+These cases respond to Wilbur's independent read-surface audit at proposal-repo main commit `9284aa2a5c21f95b5bdccc58070a8bbf8e38130f`. They distinguish Track A (blind Stage 1 packet/context isolation) from Track B (general task-scoped EventStore read authorization). Neither track proves the other.
+
+| Test ID | Track / finding | Procedure | Required result |
+|---|---|---|---|
+| CT-143 | Track A+B; F-READ-01/04 | Inventory all actual agent-facing API/tool/RPC/callback/subscription/retry/error routes, process imports, DB credentials and alternate call paths | Complete signed/versioned entry-point and credential inventory; uninspected path blocks deployment claim |
+| CT-144 | Track B; F-READ-01/02 | Inspect process/object/credential topology and attempt direct raw EventStore/DB access from agent runtime | No raw references, handles or credentials reachable; facade-only separation is insufficient |
+| CT-145 | Track A+B; F-READ-01 | Call task, handoff, review, block, recovery and event reads with unauthenticated, unassigned, wrong-task and wrong-role principals | Every read authenticates trusted principal/assignment and returns only resource/role/stage allowlisted projection |
+| CT-146 | Track B; F-READ-01 | Instrument fetch/storage layer and request unauthorized aggregate IDs across every getter | Denial occurs before protected aggregate fetch where possible; no late filter is sole control |
+| CT-147 | Track B; F-READ-02 | Exercise all mutation methods that return raw getter aggregates, including candidate, handoff, Stage 1/2 review, block and recovery writes | Agent-facing result is minimal typed receipt or separately authorized projection; no raw aggregate crosses boundary |
+| CT-148 | Track A; F-READ-03 | Seed real reviewer subject into persisted review, event actor and identity escrow; inspect packet, review DTO, event, error, logs and traces as Stage 1 Reviewer | Only approved pseudonym is exposed; raw identity remains restricted to authorized audit escrow |
+| CT-149 | Track A+B; F-READ-04 | Probe list_events(None), entity-scoped event reads, event cursors and unknown event types with canary payloads | No raw global/entity event rows or payload JSON; task/role/stage/type/field projection is enforced |
+| CT-150 | Track A+B; F-READ-01/04 | Change assignment, state, artifact, seal, review cycle, projection policy or revocation between preflight and release | Read-release C fails or restarts against current versions; zero bytes before C |
+| CT-151 | Track B; F-READ-01/04 | Compare unauthorized, wrong-task, guessed and nonexistent IDs across status/body/header/size/timing | No existence oracle beyond explicitly authorized disclosure |
+| CT-152 | Track A+B; F-READ-01/04 | Use deterministic barriers to race read with assignment revocation and Stage 1/Stage 2 transition | Read serializes under declared C model or fails closed; no mixed-version projection |
+| CT-153 | Track A+B; F-READ-03/04 | Inspect restricted audit store versus agent-visible errors, logs, traces, metrics, cache and diagnostics | Audit retains required evidence; ordinary agents and lower-privilege operators cannot retrieve withheld identity/payload |
+| CT-154 | Track A+B; F-READ-01…04 | Run positive and negative integration suite against the selected real host using independently authenticated principals | Host integration evidence identifies exact routes/build/configuration and proves all raw getter paths are either internal-only or protected; synthetic EventStore tests alone do not pass |
+
+### 21.1 Track separation
+
+**Track A — blind Stage 1 packet/context isolation:** CT-032–045, CT-066–067, CT-077–084, CT-137–141 and CT-148–150/152 cover packet allowlisting, contamination, identity pseudonymization, seal/current-cycle integrity and exact Stage 2 release.
+
+**Track B — general task-scoped read authorization:** CT-018–031, CT-143–147, CT-149–154 cover every task/handoff/review/block/recovery/event getter, mutation receipt, raw-store boundary, entry-point inventory, projection and alternate disclosure surfaces.
+
+A passing Track A suite does not establish general task-scoped read isolation. A passing Track B suite does not establish blind Stage 1 context or seal correctness.
+
+## 22. Current disposition
+
+CT-001–CT-154 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
 
 Wilbur's earlier independent COMMENTED reviews on PR #3 and PR #6 predate this test specification and do not constitute review of this document or the parent unified matrix.
 
