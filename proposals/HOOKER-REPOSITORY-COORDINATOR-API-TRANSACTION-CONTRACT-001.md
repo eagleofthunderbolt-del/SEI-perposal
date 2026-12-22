@@ -465,3 +465,86 @@ Tests must use deterministic barriers and injected storage/adapter failures, not
 This contract makes the coordinator's transaction boundaries and failure semantics reviewable. It does not resolve destination evidence provenance, product policy, or Android runtime behavior.
 
 **Implementation status: NO-GO.** No code, tests, builds, device experiments, or Hooker changes are authorized by this proposal. It is stored only in SEI-perposal and does not alter canonical SEI policy.
+
+
+## 16. Cross-artifact consistency amendments
+
+This section is normative for this contract and resolves three ambiguities found during the proposal-set consistency audit.
+
+### 16.1 Canonical operation-state vocabulary
+
+The earlier `PREPARED` label was not created by any public command. Remove it from the operation lifecycle. The first durable operation state created by `reserveOperation` is `RESERVED`.
+
+Use these canonical operation states:
+- `RESERVED`
+- `DISPATCH_INTENT_RECORDED`
+- `DISPATCH_RETURNED`
+- `UNKNOWN`
+- `DELIVERY_CONFIRMED`
+- `DELIVERY_REJECTED`
+- `CANCELLED_NOT_DISPATCHED`
+
+Cross-artifact projection vocabulary:
+- Journal `SEND_IN_FLIGHT` corresponds to operation `DISPATCH_INTENT_RECORDED` with adapter claim `IN_FLIGHT`.
+- Journal `RECONCILIATION_PENDING` corresponds to operation `DISPATCH_RETURNED` when evidence has been captured but not accepted.
+- Journal `UNKNOWN` and migration `SUBMISSION_UNCERTAIN` correspond to operation `UNKNOWN`.
+- Journal `SENT` is a derived projection of `DELIVERY_CONFIRMED` only; it is never an independently writable operation state.
+- Journal `NOT_SENT` is a derived projection of `DELIVERY_REJECTED` only when an approved destination receipt proves rejection/non-acceptance.
+- Legacy `LEGACY_SENT_UNVERIFIED` and `LEGACY_COMPLETED_UNVERIFIED` remain separate provenance labels and never map to the canonical confirmed states.
+
+### 16.2 Dispatch-claim idempotency
+
+The prior `claimDispatch` pseudocode omitted the common `command_id` idempotency contract. Its signature must include `command_id`, and the transaction must persist the command result atomically with the dispatch-intent event and operation update.
+
+On a repeated `command_id`:
+- return the stored claim outcome;
+- do not issue a second one-shot dispatch permit;
+- do not call the adapter again.
+
+The one-shot permit is an in-process capability delivered only to the original caller after the successful commit. It is not stored in the command-result table and cannot be reconstructed after process restart. If the original caller loses the result, the operation remains claimed/uncertain; a duplicate command returns `ALREADY_CLAIMED` without a permit.
+
+Updated pseudocode:
+
+```text
+function claimDispatch(command_id, operation_id, reservation_token, expected_epoch):
+    begin transaction
+
+    prior = findCommandResult(command_id)
+    if prior exists:
+        commit
+        return prior.without_dispatch_permit()
+
+    op = loadOperation(operation_id)
+    assert op.state == RESERVED
+    assert op.reservation_epoch == expected_epoch
+    assert repository.epoch == expected_epoch
+    assert repository.migration_state == ACTIVE
+    assert constantTimeEqual(op.reservation_token_hash,
+                             hash(reservation_token))
+    assert op.dispatch_attempt_count == 0
+
+    append DISPATCH_INTENT_RECORDED
+    op.state = DISPATCH_INTENT_RECORDED
+    op.dispatch_attempt_count = 1
+    op.adapter_claim_state = IN_FLIGHT
+    storeCommandResult(command_id, ALREADY_CLAIMED)
+    commit
+
+    return ALREADY_CLAIMED plus one-shot in-process permit
+```
+
+A retry with a different command ID still fails because the operation is no longer `RESERVED` and its dispatch attempt count is one.
+
+### 16.3 Evidence-backed rejection transition
+
+The transition table must permit `DISPATCH_RETURNED → DELIVERY_REJECTED` as well as `UNKNOWN → DELIVERY_REJECTED`, but only when the approved destination evidence contract proves that this exact operation was not accepted. A local click return, missing message, timeout, or absence of visible UI text is not proof of rejection.
+
+The complete evidence-gated terminal transitions are:
+- `DISPATCH_RETURNED → DELIVERY_CONFIRMED`
+- `UNKNOWN → DELIVERY_CONFIRMED`
+- `DISPATCH_RETURNED → DELIVERY_REJECTED`
+- `UNKNOWN → DELIVERY_REJECTED`
+
+If the evidence contract cannot prove acceptance or rejection, the operation remains `UNKNOWN`.
+
+These amendments do not resolve the external receipt issuer, product-policy decisions, or implementation gate. They clarify the design contract only.
