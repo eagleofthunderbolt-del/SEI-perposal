@@ -119,3 +119,49 @@ Until then, the status remains **IDENTITY PROVIDER UNAVAILABLE / POSITIVE GATE N
 The inspected canonical validator accepts independently supplied expected values and explicitly states that it does not authenticate the trusted context itself. The current proposal workspace has a preflight event with a null agent identity and a CI negative test for missing identity. No trusted host/provider or positive production identity assertion has been established in this collaboration.
 
 This document is a proposal and engineering plan only. No production identity service, validator change, canonical SEI change, or positive Gate result is claimed.
+
+
+## 10. GitHub Actions OIDC feasibility assessment (2026-12-22)
+
+### What GitHub OIDC actually authenticates
+
+GitHub's current documentation describes an OIDC JWT generated for each workflow job. Its claims identify the GitHub Actions execution context: issuer, audience, subject, repository and owner identifiers, ref, workflow/job context, event name, actor, run ID, and related metadata. A relying party validates those claims against a trust policy configured for the workflow.
+
+This is strong evidence that a particular GitHub Actions job ran under a particular repository/workflow context. It is not evidence that the ChatGPT runtime or the AI agent that requested a repository operation is Orville or Wilbur.
+
+In particular:
+- The `actor` claim identifies the GitHub account that initiated the workflow event, not the AI agent that composed the workflow dispatch request.
+- `repository`, `ref`, `workflow`, `job_workflow_ref`, and `run_id` identify the workflow execution context, not an external ChatGPT conversation/runtime identity.
+- A broker that maps every run of a designated workflow to `orville` would authenticate that workflow as Orville by administrative convention, not cryptographically establish that Orville initiated or controlled the run. This could be a legitimate service principal only if the task is explicitly delegated to that service and its isolation/assignment model is independently governed. It cannot be silently relabeled as the ChatGPT agent.
+
+### Workflow dispatch does not close the gap
+
+GitHub's workflow-dispatch API starts a workflow that declares the `workflow_dispatch` event. The request is authenticated by a GitHub credential with Actions write permission. The resulting OIDC token authenticates the GitHub workflow job. Neither mechanism supplies a verifiable assertion about which AI runtime initiated the dispatch.
+
+A dispatch input such as `agent_id=orville` is caller-controlled data. Passing it into a workflow, environment variable, artifact, or broker request does not turn it into authenticated identity. The same applies to a commit author string or PR author account.
+
+The currently inspected preflight workflow does not declare `workflow_dispatch`; no workflow change or dispatch was made during this assessment.
+
+### Feasible use and hard boundary
+
+GitHub Actions OIDC remains useful as one leg of a two-principal design:
+1. Authenticate the CI workload as a particular repository/workflow/job execution.
+2. Separately authenticate the external agent or authorized requester through a trusted host/runtime mechanism.
+3. Have a broker bind both principals, the approved task assignment, Owner scope, and immutable source snapshot into a short-lived assertion.
+4. Ensure the broker rejects any attempt to substitute an unverified dispatch input for the external agent identity.
+
+If no trusted mechanism exists to authenticate the external requester, the CI workflow must be treated as its own service principal and may perform only work explicitly delegated to that service principal. It must not produce a positive Orville/Wilbur Gate result.
+
+### Decision
+
+**GitHub Actions OIDC alone is insufficient to authenticate Orville or Wilbur.** It can authenticate the runner workload, not the ChatGPT agent runtime. A broker cannot repair this semantic gap merely by mapping a workflow name or dispatch input to an agent ID.
+
+The remaining external dependency is therefore precise: a trusted assertion from the ChatGPT/agent host (or another independently governed requester-identity provider) that can be cryptographically bound to the GitHub workflow run. If the host cannot issue such an assertion, use a distinct CI service principal with a separately approved task scope, or retain the Gate as blocked. Do not call the service principal Orville.
+
+### Sources
+
+- GitHub Docs, OpenID Connect: https://docs.github.com/en/actions/concepts/security/openid-connect
+- GitHub Docs, OpenID Connect reference and token claims: https://docs.github.com/en/actions/reference/security/oidc
+- GitHub Docs, REST API endpoints for workflows (workflow dispatch): https://docs.github.com/en/rest/actions/workflows
+
+This assessment is based on public GitHub documentation and the repository workflow inspection. No OIDC token was requested, no broker was deployed, no workflow was dispatched, and no identity-provider capability of the ChatGPT host was established.
