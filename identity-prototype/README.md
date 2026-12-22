@@ -50,3 +50,9 @@ A production integration must replace fixture keys with a real trust root, obtai
 `authorization_gate.py` adds a small test-only adapter that calls the signed-context verifier first, then consumes the returned verified `(issuer, jti)` in the replay store. It never accepts a caller-supplied issuer or token ID separately from the verified context. It uses one effective timestamp for both checks, and it returns a context only after successful consumption. A duplicate is denied; replay-store errors propagate as denial conditions.
 
 `test_authorization_gate.py` covers valid verify-then-consume, duplicate assertion denial, invalid claims not consuming a token, and replay-store unavailability. This adapter does not authenticate its caller or source the verifier's expected values. Those remain explicit trusted-control-plane inputs, which the prototype does not provide.
+
+## Protected operation journal prototype
+
+`operation_journal.py` and `test_operation_journal.py` provide a single-host SQLite reference for atomically binding an immutable operation record and consuming its assertion JTI in one transaction. It has no external dispatch capability. The suite tests same-operation retries, immutable binding conflicts, same-JTI cross-operation rejection, compare-and-set dispatch-intent transition, concurrent duplicate requests, storage failure, and injected rollback after the JTI insert.
+
+The combined synthetic suite now contains 40 tests. See the trusted-context bootstrap proposal for CI run IDs and limitations. This prototype does not authenticate its caller or prove any external action occurred.
