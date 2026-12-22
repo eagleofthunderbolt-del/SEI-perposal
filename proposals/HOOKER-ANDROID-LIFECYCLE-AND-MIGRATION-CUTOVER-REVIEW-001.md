@@ -168,6 +168,35 @@ The Android API documentation states that without `FLAG_RETRIEVE_INTERACTIVE_WIN
 
 This correction narrows the implementation recommendation to public APIs and identifies the missing configuration prerequisite. It remains a static design assessment; no Hooker implementation or device test was performed.
 
+### 4.5 Window-ID matching is necessary but not an atomic side-effect guarantee
+
+A final limit matters for the threat model: matching the event, window, root, and target-node window IDs does not create an atomic transaction with the target app's UI.
+
+Android documents `AccessibilityNodeInfo.refresh()` as refreshing a node to the latest state of the represented view; it returns false if that view is no longer in the view tree. The same API documents `performAction()` as performing an action on the node and returning whether the action was performed. Neither API offers an atomic "assert this window/UI generation is still current and then perform this action" primitive.
+
+Therefore the design must not overstate what window binding proves:
+- Window ID establishes a window association, not a stable identity for a particular composer/message/send control across UI re-rendering.
+- A successful `refresh()` says the represented view remains in the view tree; it does not prove the semantic role or conversation state is unchanged.
+- A true return from `performAction()` is not proof that the destination accepted, persisted, or delivered the intended message.
+- The target app can change UI state between the last check and processing the action request. Accessibility calls cross a process boundary; the client cannot lock the target app's UI.
+
+**Required control sequence for any future side effect:**
+1. Reacquire the event-bound window and root; reject if missing or mismatched.
+2. Re-identify the exact target using an app-specific profile and required semantic anchors, not just class/text/visibility.
+3. Refresh the target node; reject if refresh fails, the node's window ID differs, or required properties changed.
+4. Perform at most the one authorized action against that freshly acquired node.
+5. Treat the API boolean only as an accessibility-action result, not delivery evidence.
+6. Independently observe and verify the intended postcondition using destination-specific evidence. If the outcome is ambiguous, persist UNKNOWN and do not automatically repeat a non-idempotent action.
+
+**Conformance additions:**
+- Node refresh returns false immediately before action: no action attempted.
+- Node refresh succeeds but semantic anchor changes: no action attempted.
+- UI re-renders within the same window ID and replaces the target control: stale node rejected; newly identified node must satisfy the complete profile.
+- `performAction()` returns true but no destination postcondition appears: remain UNKNOWN, not SENT.
+- Process/service interruption occurs after action request but before postcondition evidence is persisted: recover UNKNOWN and never auto-resend.
+
+**Evidence:** Android Developers `AccessibilityNodeInfo.refresh()` and `performAction()` API reference. This is an API-contract limitation and required design constraint, not a claim of a demonstrated Hooker failure.
+
 ### 4.3 Repository API hardening remains useful, but for a narrower reason
 
 `WorkflowStore.save()` still accepts arbitrary snapshots and has no transition graph, identity-continuity check, or version contract. The inspected default execution path does not establish concurrent writers, so this is not by itself evidence of a currently reachable concurrent overwrite. It remains a weak repository boundary and becomes a real concurrency concern if future code introduces background work, multiple processes, or additional writers.
