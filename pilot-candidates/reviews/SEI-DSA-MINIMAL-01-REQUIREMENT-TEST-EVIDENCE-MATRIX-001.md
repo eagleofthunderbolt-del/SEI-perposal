@@ -11,7 +11,7 @@
 
 ## 1. Purpose and evidence boundary
 
-This matrix consolidates requirement-to-test-to-evidence traceability for DSA-Minimal-01. It does not amend or supersede the candidate contract, manifest semantics, adapter interface, test adequacy review, fixture bundle, or runner qualification protocol.
+This matrix consolidates requirement-to-test-to-evidence traceability for DSA-Minimal-01, while keeping evaluator functionality distinct from host-level assurance. It does not amend or supersede the candidate contract, manifest semantics, adapter interface, test adequacy review, fixture bundle, or runner qualification protocol.
 
 The inspected source artifacts are on the source specification branch named above, not on this matrix branch's mainline base. The source branch contains preparatory proposals; it is not canonical SEI mainline and is not Owner-approved.
 
@@ -45,7 +45,7 @@ The status `COMPLETE_WITHIN_DECLARED_SCOPE` must never be presented as whole-sys
 
 **Precedence is unresolved.** The documents do not yet declare a single adopted normative hierarchy. This matrix provisionally uses the Deterministic Contract's current DSA-01–DSA-10 subcase labels for traceability, while recording contradictions rather than silently resolving them.
 
-## 4. Functional requirement-to-test matrix
+## 4. Functional requirements and separate assurance requirements
 
 | Requirement | Proposed behavior | Canonical test(s) in Contract 001 | Required evidence | Owner/component | Current disposition |
 |---|---|---|---|---|---|
@@ -60,7 +60,7 @@ The status `COMPLETE_WITHIN_DECLARED_SCOPE` must never be presented as whole-sys
 | REQ-09 Stable status/error model | Apply deterministic phase order and stable outcome codes | DSA-05–09; multi-fault oracle cases still needed | Phase, terminal status, stable codes, deterministic ordering | Evaluator | NOT RUN |
 | REQ-10 Deterministic serialization | Produce deterministic canonical semantic output for a fixed evaluation binding | DSA-08a–c | Canonical input/output bytes and digests | Evaluator | NOT RUN |
 | REQ-11 Required-object availability | Verify each required commit/tree/selected blob; never fetch missing objects | DSA-09b/c | Per-object type/existence results, no-fetch evidence | Adapter + staging boundary | NOT RUN |
-| REQ-12 No-write boundary | Separate evaluator read-only design from externally enforced/observed no-write property | DSA-10a–d; runner RQ-12 | Enforcement mechanism, attempted-write positive control, before/after integrity, monitor limitations | Host/harness | NOT ESTABLISHED |
+| ASR-01 Host no-write assurance (non-functional) | Separately establish evaluator read-only design and externally enforced/observed no-write property | DSA-10a–d (assurance cases); runner RQ-12 | Enforcement mechanism, attempted-write positive control, before/after integrity, monitor limitations | Host/harness | NOT ESTABLISHED |
 
 ## 5. Atomic test inventory
 
@@ -137,7 +137,7 @@ The raw fixture bundle is currently a fixture-definition source, not a verified 
 
 ## 8. Runner qualification crosswalk
 
-Runner Qualification Protocol 001 is not part of the DSA functional test suite.
+Runner Qualification Protocol 001 is not part of the DSA functional test suite. ASR-01 and DSA-10 are assurance/host-boundary evidence, not evaluator functional conformance requirements.
 
 | Runner test | Property | Must not be conflated with |
 |---|---|---|
