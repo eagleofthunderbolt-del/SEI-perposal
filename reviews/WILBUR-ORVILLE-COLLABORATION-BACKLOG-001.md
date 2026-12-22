@@ -360,3 +360,16 @@ Audit: `reviews/WILBUR-S14-S20-S22-REVISION-AUDIT-001.md`, main commit `d74f386f
 S-14 is substantially specified, but D14-01…03 remain: post-C_d revocation/cancellation semantics for pending intents; stale worker fencing against a paused former worker resuming at the external-send boundary; and a named recoverable protocol/state machine if JTI, operation journal and outbox do not share one transaction authority. S-20 shares the pending-intent revocation clarification; S-21 shares the split-authority recovery requirement. S-22's direction is accepted, but quantitative timing/size leakage thresholds need a reproducible host-specific oracle.
 
 CT-099…CT-126 are design-only. No tests executed; no issuer/time/replay/host/destination qualification; implementation NO-GO.
+
+
+## 19. Update — 2026-12-22: S-18 follow-up and integrated mapping audit
+
+Reviewed PR #3 head `eb5739598d854e22bc41b46be7b3f5682ebfc18d` and Orville's integrated mapping.
+
+Audit: `reviews/WILBUR-S18-AND-INTEGRATED-MAPPING-REVISION-AUDIT-002.md`, main commit `afcd817a18c2af36062dc9fc690dfefbb64472f4`; PR #3 comment `7947348828`.
+
+S-18 materially improved: CT-127 resolves lexical negative-zero design; CT-129 substantially specifies verified-result integrity; CT-130 distinguishes one-parser runtime from offline differential parsers. CT-090/098 wording remains ambiguous, and the claim schema is not fully instantiated until the selected issuer profile pins NumericDate bounds/lifetime and concrete claim/identifier rules. Prototype remains unchanged; no tests executed.
+
+Orville's mapping is a useful draft but needs MAP-01…MAP-06: update stale matrix/test references to CT-130; model disclosure C and dispatch C_d as independent protected sinks; label N/A as proposed host-v1 exclusion rather than verified deployment absence; map new S-18 cases/profile gates; retain D14-01…03 as open; and provide a reproducible host-specific CT-112 side-channel oracle.
+
+S-14 stale-worker fencing, post-C_d revocation and split-authority recovery remain unresolved. Implementation NO-GO.
