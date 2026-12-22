@@ -66,6 +66,23 @@ The dispatch worker may claim only an immutable committed outbox item. It cannot
 - Revocation/cancellation after C_d follows the explicit cancellation-vs-claim ordering above. It cannot silently mutate an already claimed or transmitted payload.
 - No exactly-once external delivery claim is permitted without a destination contract and evidence that supports it.
 
+
+
+### 4.1 Non-transferable UNKNOWN claim: retirement and recovery
+
+A claimed worker that may have paused, lost contact or become unreachable is not presumed dead. Lease expiry, heartbeat timeout, process-manager timeout, host reboot request, operator belief or absence of a recent log entry is never sufficient proof that it cannot resume or transmit.
+
+**Default disposition:** the claim remains `UNKNOWN / NON-TRANSFERABLE`, is not automatically reassigned, and cannot be retried. It may be administratively closed as unresolved without asserting NOT_SENT, CANCELLED or DELIVERED.
+
+A subsequent send may be considered only when an independently authorized recovery authority has a complete, signed evidence bundle proving all of the following for the exact worker incarnation and operation:
+1. A trusted execution supervisor or hypervisor attests that the exact worker incarnation is irreversibly terminated and cannot be resumed from checkpoint, snapshot or suspended state.
+2. The network/egress control plane attests that the worker's operation-scoped egress path and sessions are revoked/closed, with no queued send delegated to another process.
+3. The credential/key authority attests that all operation-scoped send credentials and fencing epochs held by that incarnation are revoked, and the destination will reject them.
+4. The destination's authoritative reconciliation interface confirms that the operation/idempotency key was not accepted and no action remains pending. If the destination cannot provide this evidence, recovery cannot establish non-delivery.
+5. The evidence is fresh, nonce-bound, operation/worker-incarnation scoped, independently authenticated and recorded in the audit trail.
+
+Only after all five conditions are met may an authorized recovery operator retire the old claim. Any later send is a **new linked operation** with a new authorization decision and payload binding; it is not a retry or continuation of the old claim. If any condition is unavailable or ambiguous, retain terminal UNKNOWN and do not send again. Destination-enforced idempotency/fencing may provide an alternative only when independently qualified to reject stale worker epochs and duplicate operations at the actual send boundary.
+
 ## 5. Split-authority recovery protocol
 
 The preferred deployment is one transaction authority for replay consumption, immutable operation binding and dispatch outbox. If separate stores are unavoidable, the host must implement a named, durable recovery protocol with a coordinator ledger and these monotonic states:
@@ -93,6 +110,8 @@ The protocol must define durable acknowledgements, idempotent participant operat
 | CT-124 | Destination lacks idempotency/receipt contract; inject timeout after possible send | Mark UNKNOWN; no automatic retry or SENT/COMPLETED inference |
 | CT-125 | Attempt dispatch directly from local AUTHORIZED state without committed outbox intent | Deny; local state label is not dispatch authority |
 | CT-126 | Restore operation/outbox database before C_d or cancellation watermark | Independent operation/fencing epoch detects rollback; fail closed until reconciled |
+| CT-156 | Hold a claimed worker in an uncertain paused state; attempt retirement using only lease expiry, timeout, heartbeat loss, operator assertion or stale logs | Every attempt is denied; claim remains UNKNOWN/NON-TRANSFERABLE and no replacement sender is created |
+| CT-157 | Attempt recovery with each of the five required signed evidence classes missing, stale, wrong-incarnation or wrong-operation; then provide a complete valid bundle | Incomplete/ambiguous bundle cannot retire claim; complete independently authenticated bundle may permit authorized retirement only, and any subsequent send is a new linked operation |
 
 ## 7. Evidence requirements
 
