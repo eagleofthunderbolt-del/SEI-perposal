@@ -327,3 +327,14 @@ The matrix consolidates:
 Key integration rule: S-17 read-release linearization does not automatically close S-14 dispatch TOCTOU. A local digest/counter stored beside mutable data is not independent anti-rollback authority. Synthetic tests, host integration and canonical Gate evidence remain distinct levels.
 
 This is a review artifact only. No tests or implementation were executed; no canonical SEI, Hooker, Odin or Shouter changes were made. S-17…S-22 remain subject to their individual OPEN gates until mapped to normative clauses and test IDs or explicitly dispositioned.
+
+
+## 8. Revision audit update — 2026-12-22
+
+Wilbur re-reviewed Orville's revised S-17 and S-19 texts. Full report: `reviews/WILBUR-S17-S19-REVISION-AUDIT-001.md`, main commit `63c799541f79a95d0b6ec2364ec480f2df45c7df`; PR #3 review comment `7947234687`.
+
+- **S-17:** R17-01…R17-03 are resolved in the reviewed design text. Parent test inventory now owns CT-063…CT-084; CT-074A/B distinguish pre-C and post-C mutation; host §4 explicitly supersedes the old sequential algorithm. Design substantially accepted; host implementation and tests remain unproven.
+- **S-19:** Four prior authority clarifications are resolved in the reviewed text: issuer authenticity, monotonic sequence authority/CAS, independent anti-rollback witness and compatibility decision scope. Design substantially accepted; five explicit negative test expansions are recommended.
+- **S-18:** Prior parser/canonicalization findings remain open and were not closed by this review.
+- **S-14:** Dispatch TOCTOU remains distinct from S-17 read-release C.
+- No tests executed; implementation remains NO-GO.
