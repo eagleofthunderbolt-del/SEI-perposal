@@ -3,7 +3,6 @@ import base64
 import json
 import unittest
 
-from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from context_verifier import ContextDenied, verify_context
