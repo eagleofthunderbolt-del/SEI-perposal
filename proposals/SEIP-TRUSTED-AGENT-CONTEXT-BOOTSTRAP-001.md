@@ -294,10 +294,17 @@ A transaction-failure injection test creates a SQLite trigger that aborts the op
 
 GitHub Actions run `51021430283` completed successfully for implementation commit `48b07609ccc8a1f989b5c46fe730e9e47dc1135c`. Its log reports **39 tests, OK**. The operation-journal test module contains nine test methods, including same-operation concurrency, same-JTI conflict, immutable binding conflict, stale-version rejection, transaction rollback, and storage failure.
 
-The subsequent test-only commit `f8f14808add521688c825f0b8d34b473e8295d8f` added the rollback-injection case and triggered new CI; its test run is still pending at the time of this note. Do not treat the earlier 39-test run as validation of that final added test until the later run completes.
+The subsequent test-only commit `f8f14808add521688c825f0b8d34b473e8295d8f` added the rollback-injection case. GitHub Actions run `51021473931` completed successfully for that exact commit, and the job log confirms **40 tests, OK**, including the rollback-injection case. The pull-request run `51021464269` also completed successfully.
 
 ### Limits
 
 This is a single-host SQLite test implementation. It does not authenticate the caller, validate external task assignment, provide distributed serialization, implement revocation, guarantee exactly-once dispatch, or reconcile any external action. `DISPATCH_INTENT` records intent only. A crash after this state remains a reconciliation problem. The local hash digests are integrity aids, not authenticated tamper-proof audit evidence.
 
 **Status: LOCAL ATOMIC OPERATION+JTI TRANSACTION PROTOTYPED / 39-TEST IMPLEMENTATION RUN PASSED / FINAL ROLLBACK-TEST COMMIT PENDING CI / NO EXTERNAL DISPATCH / NO DISTRIBUTED OR IDENTITY QUALIFICATION.**
+
+
+## 18. Final operation-journal CI verification
+
+The rollback-injection test commit `f8f14808add521688c825f0b8d34b473e8295d8f` passed both push and pull-request CI. Push run `51021473931` reports **40 tests, OK**; the log explicitly confirms `test_failure_after_jti_insert_rolls_back_both_records` passed. Pull-request run `51021464269` also completed successfully.
+
+The current prototype therefore has synthetic CI evidence for local atomicity across operation/JTI rows, identical retry behavior, changed-binding conflict, same-JTI conflict, and dispatch-intent compare-and-set. It still has no multi-host test, no external dispatch adapter, and no authenticated control plane.
