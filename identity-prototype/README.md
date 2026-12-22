@@ -43,3 +43,10 @@ A production integration must replace fixture keys with a real trust root, obtai
 - Call only after all signature, issuer, audience, assignment, action, and snapshot checks pass, and immediately before the protected action. Never consume before validation, and never continue if consumption fails.
 - Expired rows are pruned only after the verifier's expiration grace. This is bounded cleanup, not a revocation service.
 - No production key, identity, host attestation, distributed consensus, or canonical SEI Gate is supplied.
+
+
+## Verify-then-consume adapter
+
+`authorization_gate.py` adds a small test-only adapter that calls the signed-context verifier first, then consumes the returned verified `(issuer, jti)` in the replay store. It never accepts a caller-supplied issuer or token ID separately from the verified context. It uses one effective timestamp for both checks, and it returns a context only after successful consumption. A duplicate is denied; replay-store errors propagate as denial conditions.
+
+`test_authorization_gate.py` covers valid verify-then-consume, duplicate assertion denial, invalid claims not consuming a token, and replay-store unavailability. This adapter does not authenticate its caller or source the verifier's expected values. Those remain explicit trusted-control-plane inputs, which the prototype does not provide.
