@@ -292,3 +292,14 @@ The test `listsPendingResponsesForRecoveryInCaptureOrder()` saves two records, c
 This is a storage-layer capability gap, not proof that an attacker or production caller has exploited it. In the inspected production call paths, no positive SENT writer was found; the destination-capture gate trusts the persisted SENT value. Together, these facts mean the trustworthiness of SENT is not enforced by the storage abstraction.
 
 **Recommendation:** remove generic status mutation from the public store surface. Permit SENT only through a dedicated reconciliation operation that accepts a validated, immutable delivery receipt bound to workflow ID, execution ID, source-response ID, destination package, exact content digest, and destination message identity. Enforce an explicit transition graph and idempotency rules atomically. Unit tests should prove that PENDING→SENT without a valid receipt is rejected, mismatched receipts are rejected, retries are idempotent, and UNKNOWN requires explicit reconciliation.
+
+
+## F-10 — Workflow journal persists phases without transition validation (High, lifecycle integrity)
+
+At exact PR #18 head, `WorkflowStore.save(snapshot)` serializes any supplied `WorkflowSnapshot` directly to SharedPreferences. It does not load the prior snapshot, validate an allowed phase transition, enforce workflow/execution identity continuity, or require evidence for transitions such as CAPTURING_SOURCE→WAITING_DESTINATION_COMPOSER, VERIFYING_SUBMISSION→FINDING_DESTINATION_REPLY, or any terminal state. `clear()` removes the entire active journal.
+
+The `WorkflowPhaseTest` checks that selected enum values differ and that a manually constructed list omits insertion phases. It does not exercise a transition function or journal invariants. No transition function was found in the inspected `WorkflowStore`/activity/service paths. The production workflow logic is distributed across direct `save(snapshot.copy(...))` calls, so the enum describes labels rather than an enforced state machine.
+
+This compounds F-05 and F-09: uncertain work can be overwritten, and delivery state can be promoted without evidence, because the persistence boundary does not enforce lifecycle rules. It is a design/capability finding, not evidence that an external actor can directly write SharedPreferences.
+
+**Recommendation:** centralize transitions in a state-machine API that accepts current state, expected workflow/execution IDs, an allowed transition, and typed transition evidence. Reject stale writes and illegal transitions atomically. Keep an append-only execution journal or durable disposition record so reset/new-run actions cannot erase the only reference to unresolved work. Add exhaustive transition-table tests, including process restart, concurrent/stale writes, reset during UNKNOWN, and prohibited direct terminal-state promotion.
