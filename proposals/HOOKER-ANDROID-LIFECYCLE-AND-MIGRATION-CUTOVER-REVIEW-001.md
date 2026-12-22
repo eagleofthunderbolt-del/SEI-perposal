@@ -9,9 +9,9 @@
 
 The reviewed app targets API 35 (minimum API 26). The workflow store uses synchronous `SharedPreferences.commit()`; the accessibility service reads and writes this store during accessibility callbacks. Response records are stored independently as files.
 
-The central risk is not that Android process death necessarily discards a successful `commit()`. The deeper problem is the absence of a coordinated snapshot/quiescence boundary across:
-- MainActivity workflow creation/reset;
-- accessibility-service state transitions;
+The central risk is not a demonstrated concurrent Activity/service writer race in this snapshot. The deeper problem is the absence of a coordinated durable execution boundary across:
+- MainActivity workflow creation/reset and the possibility of orphaning unresolved execution history;
+- accessibility-service state transitions and event/window freshness;
 - independent response-file creation/status updates;
 - external UI side effects whose outcome may be unknown after interruption.
 
@@ -43,7 +43,7 @@ An Activity can be paused, stopped, recreated, or destroyed while the process an
 Therefore:
 - `onPause()` or `onStop()` must not be treated as proof that workflow writers have stopped.
 - Recreating MainActivity does not prove the accessibility service has quiesced.
-- A UI reset button must not clear shared execution history while the service may still hold a stale snapshot.
+- A UI reset button must not be treated as a migration barrier or as a safe way to discard unresolved execution history. In the reviewed default-process configuration, callbacks are serialized on the main executor; the remaining reset concern is loss/orphaning of durable operation history, not a proven mid-callback stale-snapshot overwrite.
 
 ### Process lifecycle
 
