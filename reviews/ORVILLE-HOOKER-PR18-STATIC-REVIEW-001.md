@@ -233,3 +233,14 @@ Inspected the exact PR #18 head's `WorkflowPhaseTest.kt`, `ResponseMemoryStoreTe
 - Integrity tests validate text byte length and SHA-256. They do not authenticate the origin of a delivery-status update or bind a status transition to destination-side evidence.
 
 This is a test-coverage and API-contract gap, not proof of a runtime incident. Tests were read, not executed.
+
+
+## CI evidence — exact reviewed Hooker PR #18 head
+
+After the static review, GitHub Actions was checked for exact Hooker PR head `80e653b55459448b8d4bd0c2507c455d6d8fc3ce`.
+
+- Pull-request workflow run #625: completed successfully. Job `assemble-debug` passed both `Build debug APK` and `Run unit tests`.
+- Pull-request workflow run #621: completed successfully. Job `assemble-debug` passed both `Build debug APK` and `Run unit tests`.
+- The #625 job log includes `> Task :app:testDebugUnitTest` followed by `BUILD SUCCESSFUL`.
+
+This corrects the scope of the earlier “tests not executed” caveat: Orville did not run tests locally, but CI did execute the unit-test task successfully at the exact reviewed PR head. Passing tests do not negate the identified coverage gaps; they establish only that the existing unit-test suite passes. No emulator or physical-device execution is evidenced by these runs.
