@@ -275,3 +275,20 @@ A complete read of `HookerAccessibilityService.kt` at the same PR head confirms:
 - The activity's capture handler is therefore not reached by the inspected service workflow. The exported activity can consume a matching intent, but no trusted in-repository producer was found in this exact snapshot.
 
 This independently confirms the functional boundary: the current source-navigation phase stops before copy/capture. It does not establish that all possible external integrations are absent; the conclusion is limited to the inspected PR tree and call paths.
+
+
+## F-08 — Response recovery API does not implement pending-only recovery (Medium)
+
+At exact Hooker PR #18 head `80e653b55459448b8d4bd0c2507c455d6d8fc3ce`, `ResponseMemoryStore.list()` returns every `.hkr` record sorted by capture time. It does not filter by `TransferStatus`, despite its KDoc saying “Lists pending responses for recovery”. The method has no caller in the inspected `MainActivity`/accessibility-service workflow paths. Thus the advertised pending-recovery API is not implemented as described and is not integrated into the active workflow recovery path.
+
+The test `listsPendingResponsesForRecoveryInCaptureOrder()` saves two records, calls `list()`, and asserts only capture order. It never changes one record to SENT/FAILED/UNKNOWN or asserts pending-only selection. The test therefore does not verify its name's pending-only claim.
+
+**Recommendation:** expose explicit status-filtered queries or a recovery projection with a documented inclusion policy for PENDING and UNKNOWN. Recovery must also join records to durable workflow/execution state and require explicit reconciliation for uncertain delivery; a status filter alone is not enough.
+
+## F-09 — Storage API and unit test permit unsupported delivery-state promotion (High, evidence provenance)
+
+`ResponseMemoryStore.updateTransferStatus(id, status)` accepts any enum value and rewrites the record without validating a legal transition or requiring a typed delivery-evidence object. The unit test `transferStatusCanBeUpdatedWithoutLosingResponse()` directly changes a newly saved PENDING record to SENT and asserts success, with no simulated destination acceptance or delivery proof.
+
+This is a storage-layer capability gap, not proof that an attacker or production caller has exploited it. In the inspected production call paths, no positive SENT writer was found; the destination-capture gate trusts the persisted SENT value. Together, these facts mean the trustworthiness of SENT is not enforced by the storage abstraction.
+
+**Recommendation:** remove generic status mutation from the public store surface. Permit SENT only through a dedicated reconciliation operation that accepts a validated, immutable delivery receipt bound to workflow ID, execution ID, source-response ID, destination package, exact content digest, and destination message identity. Enforce an explicit transition graph and idempotency rules atomically. Unit tests should prove that PENDING→SENT without a valid receipt is rejected, mismatched receipts are rejected, retries are idempotent, and UNKNOWN requires explicit reconciliation.
