@@ -126,3 +126,32 @@ The Stage 1 confidentiality boundary is only one part of the review protocol. Th
 - A blocker means incomplete/blocked, not REJECT.
 
 These requirements add lifecycle acceptance criteria beyond the initial read-isolation matrix. The current static review does not verify that a host implements packet sealing, stage-gated context release, immutable review cycles, or contamination detection.
+
+
+## 7. Additional Stage 1 attestation and evidence-binding observations
+
+A closer read of `record_stage1_review()` and `record_stage2_review()` adds three bounded observations:
+
+### S1-06 — Acceptance-criteria version is not explicit in the Stage 1 attestation
+
+The Stage 1 attestation passed to `stage1_access_verifier` binds task ID, handoff ID, reviewer ID, packet reference and digest, artifact reference and digest, isolation evidence reference, and the identity-masking boolean. It does not contain an explicit acceptance-criteria reference/digest or criteria version.
+
+The contract requires the exact criteria to be prepared with the Stage 1 packet. The packet digest may transitively bind criteria if the host constructs and verifies the packet correctly, but this source does not make that relationship explicit. This is an integration-contract ambiguity, not proof that criteria were omitted from any real packet.
+
+**Acceptance:** either bind a criteria version/digest explicitly in the attestation, or specify and test that the canonical packet digest cryptographically covers the exact criteria set and its version.
+
+### S1-07 — Evidence references are syntactically validated, not resolved here
+
+The method normalizes evidence references and validates packet/artifact digest syntax, but the shown EventStore path does not retrieve referenced packet/evidence objects or independently recompute their digests. The trusted host verifier receives references and digests and may perform that work externally; no such provider implementation is present in this source.
+
+**Acceptance:** the host verifier must resolve each immutable reference, recompute its digest, verify access permissions and version binding, and fail closed on missing, mutable or mismatched content. Record the exact verifier/provider version and result as evidence.
+
+### S1-08 — Stage 1 seal is represented by append/transition behavior, not a separately named seal record
+
+The method inserts the Stage 1 review, updates task state and appends an event in one transaction; Stage 2 checks for a Stage 1 ACCEPT. This provides a durable state transition in the reference store. The method does not expose a separate seal object or explicit seal digest over the complete Stage 1 record package (findings, tests, limitations, packet digest and timestamp).
+
+This may be an intentional representation: the immutable review row plus event could serve as the seal if updates are prohibited and the host retains a verifiable snapshot. The inspected source does not establish a cryptographic seal over the complete record or immutable external artifact retention.
+
+**Acceptance:** define whether the append-only review row/event is the seal. If so, test update/delete denial, exact artifact/packet/criteria binding, and durable preservation of raw test outputs and limitations. If not, add an explicit seal record binding the Stage 1 review ID, artifact digest, packet digest, criteria digest, findings digest, evidence manifest digest and timestamp.
+
+These findings refine the earlier conclusion: the code has a Stage 1 write gate and transactional state transition, but host-side packet construction, evidence resolution, criteria binding and durable sealing remain unproven.
