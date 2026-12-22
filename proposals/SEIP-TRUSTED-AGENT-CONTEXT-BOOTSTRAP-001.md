@@ -274,3 +274,30 @@ The combined synthetic suite now contains **31 tests**. GitHub Actions run `5102
 This is still a local test harness. The caller-supplied issuer map, public keys, expected task/role/agent/snapshot values, and authorization policy are not authenticated by the adapter. The adapter is not an action gateway and does not atomically couple replay consumption with an external operation journal or action dispatch. A crash after consume but before action remains an unresolved operation, not permission to replay.
 
 **Status: VERIFY-THEN-CONSUME SYNTHETIC ADAPTER TESTED / TRUSTED CALLER NOT ESTABLISHED / DISTRIBUTED REPLAY SERVICE NOT IMPLEMENTED / CANONICAL MEMORY GATE NOT RUN.**
+
+
+## 17. Atomic protected-operation journal prototype
+
+Added `identity-prototype/operation_journal.py` and `identity-prototype/test_operation_journal.py`.
+
+The local reference prototype stores the assertion-consumption record, immutable operation binding, and initial audit event in one SQLite transaction. It binds operation ID, issuer/JTI, assertion digest, task and assignment version, role, policy version, snapshot commit/tree, action, resource, and payload digest. It enforces:
+- same operation ID + same binding returns `EXISTING`, not a second dispatch authorization;
+- same operation ID + changed binding returns conflict;
+- a consumed JTI cannot authorize a different operation;
+- the first durable state is `AUTHORIZED`;
+- dispatch intent is a separate compare-and-set transition to `DISPATCH_INTENT`;
+- no external action is dispatched by this prototype.
+
+A transaction-failure injection test creates a SQLite trigger that aborts the operation-row insert after the JTI insert has been attempted. The transaction rolls back, the operation row remains absent, and the same assertion can then be consumed successfully after removing the injected fault. This is direct local evidence that the two records share one SQLite transaction; it is not evidence about a distributed store.
+
+### Test evidence
+
+GitHub Actions run `51021430283` completed successfully for implementation commit `48b07609ccc8a1f989b5c46fe730e9e47dc1135c`. Its log reports **39 tests, OK**. The operation-journal test module contains nine test methods, including same-operation concurrency, same-JTI conflict, immutable binding conflict, stale-version rejection, transaction rollback, and storage failure.
+
+The subsequent test-only commit `f8f14808add521688c825f0b8d34b473e8295d8f` added the rollback-injection case and triggered new CI; its test run is still pending at the time of this note. Do not treat the earlier 39-test run as validation of that final added test until the later run completes.
+
+### Limits
+
+This is a single-host SQLite test implementation. It does not authenticate the caller, validate external task assignment, provide distributed serialization, implement revocation, guarantee exactly-once dispatch, or reconcile any external action. `DISPATCH_INTENT` records intent only. A crash after this state remains a reconciliation problem. The local hash digests are integrity aids, not authenticated tamper-proof audit evidence.
+
+**Status: LOCAL ATOMIC OPERATION+JTI TRANSACTION PROTOTYPED / 39-TEST IMPLEMENTATION RUN PASSED / FINAL ROLLBACK-TEST COMMIT PENDING CI / NO EXTERNAL DISPATCH / NO DISTRIBUTED OR IDENTITY QUALIFICATION.**
