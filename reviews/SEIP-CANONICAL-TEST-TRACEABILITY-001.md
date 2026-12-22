@@ -53,7 +53,7 @@ A test may support more than one requirement. Mapping a requirement to a test do
 | Workflow contract §10 | Owner-reserved decisions remain unresolved and must not be filled by invented defaults | CT-178, CT-202–204 | OWNER-RESERVED / DESIGN ADDED | Decision inventory, unresolved-decision denial and authoritative adoption/version tests added; no Owner decision is adopted by this proposal. |
 | Workflow contract §11 | Reject invalid Candidate/Task/review transitions, preserve blocked/recovery/rework/deferred/cancelled/reopened history, prevent conflicting concurrent updates | CT-165–178, CT-182–189, CT-194–195 | DIRECT / DESIGN ADDED | Broad lifecycle state, history and concurrency cases now exist in design; no execution evidence. |
 
-## 3. Highest-priority missing test groups
+## 3. Previously missing test groups now represented in the parent design
 
 The following additions were identified by the initial audit and are now represented in the parent test design at CT-165–CT-204; CT-205–CT-206 add record-model and full Memory Gate snapshot coverage. This is design coverage, not execution or acceptance.
 
