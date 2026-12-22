@@ -99,6 +99,41 @@ Required controls before any side effect:
 - expire queued events when workflow/execution identity or expected window changes;
 - add deterministic tests that deliver an event for app A after switching the active root to app B, and verify that no node action occurs.
 
+### 4.3 The configured event subscription conflicts with Android's documented window-tracking guidance
+
+The PR #18 accessibility service configuration at the reviewed head subscribes only to:
+- `typeWindowContentChanged`;
+- `typeWindowStateChanged`;
+- `typeViewScrolled`;
+- `typeViewFocused`;
+- `typeViewTextChanged`.
+
+It sets `android:notificationTimeout="80"`. The callback independently filters to the same five event types.
+
+Android's `AccessibilityService` documentation explicitly warns that a service receiving only a subset of event types may be unaware that the active window has changed. For services retrieving window content, the documented strategy is to register for all event types with no notification timeout, track the last event's window ID, and compare it with each retrieved node's window ID. The same documentation warns that asynchronous cross-process dispatch can still make retrieval fail even when following that strategy.
+
+This makes the concern concrete: the current configuration intentionally requests a subset and batches notifications, while the transfer code assumes that the package name on the delivered event is sufficient to authorize traversal of the current active root. It is not. The source does not currently compare `event.windowId` with `root.windowId`, nor bind the nodes used for insertion/Send to that window ID.
+
+**Required fail-closed contract:**
+1. For any callback that can lead to a side effect, capture the event window ID and event time before any asynchronous work.
+2. Ensure the service receives the window-change information needed to maintain active-window state. Follow Android's all-event/no-timeout guidance where window content retrieval is required; if operational constraints require filtering or a nonzero timeout, prove an equivalent complete window-tracking design rather than assuming it.
+3. Obtain a root tied to the intended window, preferably through the event's source/known window where the API permits, rather than assuming `rootInActiveWindow` still denotes the event's window.
+4. Compare `event.windowId`, `root.windowId`, and every action target node's `windowId`; reject unknown, mismatched, stale, or unavailable identities.
+5. Revalidate the target node/window immediately before `ACTION_SET_TEXT` and immediately before `ACTION_CLICK`. Any failed refresh, changed window, or expired event must abort without side effect.
+6. Do not treat a matching package name, view ID, visible text, or event timestamp alone as a window-binding proof.
+
+**Proposed deterministic conformance cases:**
+- deliver an event for target app A, then expose app B as active root before callback processing; assert no traversal-derived action;
+- same package, different window IDs (dialog, embedded/secondary window); assert mismatched roots are rejected;
+- active window changes between root acquisition and node action; assert refresh/revalidation prevents action;
+- omit a window-state event under the configured subset/timeout; assert the coordinator does not retain a stale active-window assumption;
+- node refresh returns false or node window ID differs; assert no insertion/click;
+- verify all event configuration and notification-timeout behavior on API 26 through supported target devices, since the app's minSdk is 26 and API-specific behavior must be tested.
+
+**Evidence:** Android framework `AccessibilityService.java` documents the all-event/no-timeout and event-window/node-window comparison guidance, and explicitly states that dispatch is asynchronous across process boundaries. Android API references define `AccessibilityNodeInfo.getWindowId()` as the ID of the window that created the node. Hooker PR #18's exact XML configuration is included in the reviewed patch at `app/src/main/res/xml/accessibility_service_config.xml`.
+
+This is a source-backed configuration/design gap. It is not evidence that a wrong-window action has occurred; no runtime reproduction or device test was performed.
+
 ### 4.3 Repository API hardening remains useful, but for a narrower reason
 
 `WorkflowStore.save()` still accepts arbitrary snapshots and has no transition graph, identity-continuity check, or version contract. The inspected default execution path does not establish concurrent writers, so this is not by itself evidence of a currently reachable concurrent overwrite. It remains a weak repository boundary and becomes a real concurrency concern if future code introduces background work, multiple processes, or additional writers.
