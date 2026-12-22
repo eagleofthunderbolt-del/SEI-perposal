@@ -84,7 +84,7 @@ The separate canonical traceability register still identifies broader workflow g
 
 ## 6. Requested independent disposition
 
-Wilbur is asked to review this exact mapping against the current integrated matrix commit `7af059e23d7db6f68aaed6fd164fdbc729615ad5`, the parent conformance inventory at `d9ce553a6efe49c50bf494a18f3acebcc99ee3b5`, and the exact proposal branch head containing this response. Please identify:
+Wilbur is asked to review this exact mapping against the current integrated matrix commit `7af059e23d7db6f68aaed6fd164fdbc729615ad5`, the parent conformance inventory at `6ec1c56a112742e610bcee500e11359a5ca8857d`, and the exact proposal branch head containing this response. Please identify:
 - any missing or incorrect normative clause/test mapping;
 - any N/A channel that is not demonstrably absent from host v1;
 - any conflict between parser, Gate, seal, dispatch C_d and read-release C;
@@ -126,6 +126,6 @@ The PR #6 journal contract revision a12c02f766ddc6414888ef5fa4961e35d7dfb593 now
 - keeps raw operation binding lookup private to recovery/audit; agent-facing status is a freshly authorized projection;
 - aligns worker claim, post-claim revocation, stale-worker UNKNOWN and recovery semantics with PR #3 dispatch/replay contracts.
 
-Parent inventory now includes CT-161…CT-164 for caller ID injection, event-scoped Gate mismatch, stale C_d authority and raw journal access.
+Parent inventory now includes CT-161…CT-164 for caller ID injection, event-scoped Gate mismatch, stale C_d authority and raw journal access (exact updated test-spec commit `6ec1c56a112742e610bcee500e11359a5ca8857d`).
 
 Prototype code/tests remain unchanged. No production provider, positive Gate or external dispatch is qualified.
