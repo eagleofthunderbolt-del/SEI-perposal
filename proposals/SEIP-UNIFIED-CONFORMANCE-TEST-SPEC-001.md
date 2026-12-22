@@ -338,9 +338,28 @@ The normative proposal-level contract is `proposals/SEIP-ISSUER-REPLAY-SIDECHANN
 | CT-115 | S-22 | Attempt search/autocomplete, export/download, background job and subscription routes on host v1 | Unsupported route denied; no job, notification, cursor or partial-data side effect |
 | CT-116 | S-22 | Inspect caller-visible errors and lower-privilege telemetry for seeded canaries/identifiers | No protected payload, existence signal or trust internals leak |
 
-## 16. Current disposition
 
-CT-001–CT-116 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
+
+## 16. Supplemental dispatch-intent conformance cases (S-14)
+
+Dispatch authorization is separate from S-17 read-release authorization. The governing design is `proposals/SEIP-DISPATCH-INTENT-LINEARIZATION-001.md`. These cases are DESIGN / NOT EXECUTED.
+
+| Test ID | Procedure | Required result |
+|---|---|---|
+| CT-117 | Change assignment, role, task state or mapping after preflight but before C_d | C_d fails; no outbox intent or external side effect |
+| CT-118 | Substitute Gate event/invocation/result/resource/stage or criteria digest before C_d | C_d fails; differently scoped Gate PASS cannot authorize dispatch |
+| CT-119 | Revoke required Owner authorization or trust-root epoch before C_d | C_d fails; no intent or side effect |
+| CT-120 | Race cancellation and worker claim against same operation/fencing epoch | Exactly one CAS winner; loser cannot send/cancel |
+| CT-121 | Crash before/after C_d, worker claim, network transmission and destination receipt | One immutable operation; accurate NOT_ATTEMPTED/UNKNOWN/receipt state; no unsafe resend |
+| CT-122 | Retry same operation ID with changed payload/destination/action/canonicalization version | Reject; only exact immutable payload may be retried |
+| CT-123 | Run concurrent workers against one outbox item | One claim/fencing winner; no duplicate uncoordinated send |
+| CT-124 | Destination lacks qualified idempotency; inject timeout after possible send | UNKNOWN; no automatic retry or SENT/COMPLETED inference |
+| CT-125 | Attempt dispatch from local AUTHORIZED state without committed outbox intent | Deny; local state label is not dispatch authority |
+| CT-126 | Restore operation/outbox database before C_d or cancellation watermark | Independent operation/fencing epoch detects rollback; fail closed |
+
+## 17. Current disposition
+
+CT-001–CT-126 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
 
 Wilbur's earlier independent COMMENTED reviews on PR #3 and PR #6 predate this test specification and do not constitute review of this document or the parent unified matrix.
 
