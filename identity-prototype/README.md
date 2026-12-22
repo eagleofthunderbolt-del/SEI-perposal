@@ -28,3 +28,18 @@ python -m unittest -v
 - A passing test means only that this isolated verifier behaves as expected against its synthetic fixtures. It is not a positive SEI Gate result.
 
 A production integration must replace fixture keys with a real trust root, obtain expectations from an independently authenticated host/broker, enforce replay prevention atomically, and undergo separate security review.
+
+## Atomic replay-consumption prototype
+
+`replay_store.py` adds a single-host SQLite reference primitive. After the caller has fully verified an assertion, it atomically consumes the pair `(issuer, jti)` using `BEGIN IMMEDIATE` and a database uniqueness constraint. Concurrent attempts are serialized; only one can win. Storage/locking errors raise and must be treated as denial.
+
+`test_replay_store.py` covers first-use success, duplicate rejection, issuer scoping, expiration-grace cleanup, eight concurrent consumers, invalid storage path fail-closed behavior, and rejection of an in-memory database. The combined test suite currently contains 27 tests.
+
+### Limits and integration semantics
+
+- This is a single-host local SQLite prototype, not a distributed replay service. Do not share the database across hosts or assume network-filesystem locking semantics.
+- The database path, filesystem permissions, backups, restore behavior, disk-full behavior, and host compromise remain deployment trust concerns.
+- Consumption is an at-most-once authorization gate, not exactly-once action execution. If the process crashes after consuming the assertion but before performing the protected action, the assertion remains spent; recovery requires a newly issued assertion or a separately designed durable operation protocol.
+- Call only after all signature, issuer, audience, assignment, action, and snapshot checks pass, and immediately before the protected action. Never consume before validation, and never continue if consumption fails.
+- Expired rows are pruned only after the verifier's expiration grace. This is bounded cleanup, not a revocation service.
+- No production key, identity, host attestation, distributed consensus, or canonical SEI Gate is supplied.
