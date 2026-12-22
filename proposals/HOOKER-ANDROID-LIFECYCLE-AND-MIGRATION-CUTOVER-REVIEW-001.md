@@ -59,18 +59,49 @@ The accessibility service has its own connection/interruption/destruction callba
 
 A migration protocol must explicitly stop new workflow commands and wait for active repository operations to drain. It must not assume that an Activity transition or service callback alone creates a global barrier.
 
-## 4. Concurrency and stale-snapshot hazard
+## 4. Concurrency and stale-snapshot reassessment
 
-The current service loads a `WorkflowSnapshot`, performs UI work, and later writes a modified copy. MainActivity may create or reset a workflow during that interval.
+### 4.1 The previously described overlapping-writer race is not established for this PR snapshot
 
-Without optimistic version checks, a stale callback can overwrite newer state. Example:
+The earlier version of this section described MainActivity starting/resetting an execution while an accessibility callback was midway through a read/modify/write. That example should not be treated as a demonstrated or reachable race in the reviewed PR #18 configuration.
 
-1. Service reads execution A at phase P.
-2. MainActivity starts execution B and saves it.
-3. Service finishes processing its old snapshot A and saves a copy.
-4. The old callback overwrites the store, potentially restoring A's identity/phase fields.
+The source and platform dispatch contract materially narrow the conclusion:
 
-This is a source-level race scenario derived from independent read/modify/write paths; no runtime reproduction was performed.
+- The manifest does not assign a separate `android:process` to either MainActivity or HookerAccessibilityService. They therefore use the app's default process in this manifest.
+- The app module declares only the Android application and Kotlin plugins plus JUnit; the reviewed app module has no coroutine or concurrency-library dependency.
+- The inspected MainActivity and HookerAccessibilityService paths contain no explicit thread, executor, coroutine, worker, or handler dispatch for workflow mutations.
+- Android 35's `AccessibilityService.onBind()` constructs its `IAccessibilityServiceClientWrapper` with `getMainExecutor()`; the wrapper dispatches service callbacks through that executor. The platform source describes the callback interface as being invoked from the service main thread.
+- Activity lifecycle and UI listener callbacks are also delivered on the app main thread.
+
+Given those facts, the inspected Activity UI handlers and accessibility callback execute serially on the same app main thread in the reviewed default-process configuration. A synchronous callback cannot be interleaved by a MainActivity click handler halfway through its own call stack. The concrete four-step overlapping-writer scenario above is therefore withdrawn for this snapshot.
+
+This is a static conclusion from the inspected manifest/source and Android 35 framework dispatch implementation, not a device test. It does not cover future worker threads, custom executors, additional processes, external components, or later code changes.
+
+### 4.2 A distinct event-to-window freshness/binding gap remains
+
+The absence of concurrent callback interleaving does not make the event context safe to use as a binding for the current active window.
+
+In `onAccessibilityEvent()`, the service:
+1. reads `packageName` from the delivered AccessibilityEvent;
+2. compares that event package name with the workflow's expected package;
+3. independently obtains `rootInActiveWindow`;
+4. traverses that current root and may insert text or click Send based on the resulting nodes.
+
+The inspected path does not establish that the event's source window/package identity and the subsequently acquired active root refer to the same window and same UI generation. A queued or delayed event can be processed after the active window has changed. The package check is against the event, not a verified binding of the root actually traversed. The code also does not compare a captured window ID, event source identity, or per-node package identity before side effects.
+
+This is a potential stale-event/current-root mismatch, not proof that a wrong-app action has occurred. No runtime reproduction or device test was performed.
+
+Required controls before any side effect:
+- bind the callback to a specific event window identity and capture time/generation;
+- verify the acquired root and relevant nodes belong to the expected package/window;
+- reject a root whose identity cannot be established or whose window has changed;
+- revalidate the binding immediately before text insertion and immediately before Send;
+- expire queued events when workflow/execution identity or expected window changes;
+- add deterministic tests that deliver an event for app A after switching the active root to app B, and verify that no node action occurs.
+
+### 4.3 Repository API hardening remains useful, but for a narrower reason
+
+`WorkflowStore.save()` still accepts arbitrary snapshots and has no transition graph, identity-continuity check, or version contract. The inspected default execution path does not establish concurrent writers, so this is not by itself evidence of a currently reachable concurrent overwrite. It remains a weak repository boundary and becomes a real concurrency concern if future code introduces background work, multiple processes, or additional writers.
 
 A future repository API should require:
 - workflow ID and execution ID;
@@ -81,6 +112,8 @@ A future repository API should require:
 - rejection of stale writes.
 
 Do not rely on a process-local Mutex alone if multiple Android processes or external components may be introduced later. The database transaction should remain the authority.
+
+**Evidence references:** Hooker PR #18 exact head `80e653b55459448b8d4bd0c2507c455d6d8fc3ce`, especially `MainActivity.kt`, `HookerAccessibilityService.kt`, `WorkflowStore.kt`, `AndroidManifest.xml`, and `app/build.gradle.kts`; Android 35 framework source for `AccessibilityService` callback dispatch: https://android.googlesource.com/platform/prebuilts/fullsdk/sources/%2B/refs/heads/androidx-constraintlayout-release/android-35/android/accessibilityservice/AccessibilityService.java.
 
 ## 5. Proposed migration cutover protocol
 
