@@ -107,3 +107,22 @@ This is a static review of the exact frozen canonical source snapshot, not a tes
 **Conclusion:** The EventStore reference API does not itself enforce task-scoped read authorization. Stage 1 blind-review confidentiality requires a separate host-enforced packet and read-capability boundary. The current injected Stage 1 verifier is necessary as an integration seam but is not evidence that this boundary is operational.
 
 **Disposition:** Design/implementation readiness remains blocked pending an authoritative host identity provider, task-role resolver, Stage 1 visibility policy, and end-to-end negative tests. This report does not authorize canonical SEI changes or production implementation.
+
+
+## 6. Additional Stage 1 lifecycle requirements from workflow contract §6
+
+The Stage 1 confidentiality boundary is only one part of the review protocol. The same frozen contract requires:
+
+- The review is bound to one immutable artifact version.
+- Prepare the exact artifact, acceptance criteria and Stage 1 packet before review.
+- Seal Stage 1 by preserving original findings, tests, limitations, packet hash and timestamp. Never overwrite them.
+- Release permitted requirements, constraints, decisions and implementation context only after Stage 1 preservation; record the exact Stage 2 release.
+- Reassess findings and record every material change and reason.
+- Run required verification against the exact artifact and retain raw outputs.
+- Required BLOCKED or NOT_RUN verification cannot support unconditional ACCEPT.
+- A new artifact version starts a new Review cycle and repeats Stage 1; old findings remain linked to the old artifact.
+- New evidence against the same artifact may trigger only affected verification/reassessment, with reasons; prior results remain immutable.
+- Stage 1 contamination invalidates blind-review claims. Restart only with a genuinely clean Reviewer context; otherwise disclose the actual review mode.
+- A blocker means incomplete/blocked, not REJECT.
+
+These requirements add lifecycle acceptance criteria beyond the initial read-isolation matrix. The current static review does not verify that a host implements packet sealing, stage-gated context release, immutable review cycles, or contamination detection.
