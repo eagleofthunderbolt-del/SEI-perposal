@@ -54,6 +54,8 @@ Proposed signed claims:
 - `policy_version`, `state_version`
 - `iat`, `nbf`, `exp`
 
+Where canonical Memory Gate applies, the capability and immutable read-decision MUST additionally bind the exact event-scoped provenance: canonical event ID and digest; Gate invocation ID/version; Gate result ID/version; trusted task, agent and role; resource and review stage; criteria/policy ID, version and digest; and authoritative snapshot commit/tree. These values are resolved/verified by the trusted host, not accepted from the caller. Same-snapshot/different-event and same-event/different-resource-or-stage reuse is denied. The detailed field contract and substitution cases in the S-17 read-release addendum §2 are normative for this proposal.
+
 The token is audience-bound to the specific host service. A client-supplied `sub`, role, assignment version or policy version is never authoritative. Capability issuance itself must be auditable without logging the bearer token.
 
 ### 3.2 Read operations
@@ -77,22 +79,21 @@ Existing workflow mutations remain distinct from read authorization. Each mutati
 
 The receipt must not include aggregate task state, other agents' assessments, reviewer identity, raw report content, evidence payloads or unprojected event rows. If a caller needs additional fields, it must make a separate authorized read using a capability and projection.
 
-## 4. Authorization algorithm
+## 4. Authorization and linearizable read-release algorithm
 
-For every request, the host must:
+For every request, the host authenticates the workload, resolves stable principal and mapping version, authoritative task assignment/role and workflow state, review stage and current seal eligibility, resource and policy, and validates any capability against host-controlled trust configuration.
 
-1. Authenticate the workload and derive a stable principal from a trusted issuer.
-2. Resolve current task assignment and role from authoritative assignment state.
-3. Resolve current task status, state version, handoff and artifact digest.
-4. Resolve review stage and whether the Stage 1 seal exists and is valid.
-5. Resolve the requested resource against an allowlisted resource registry.
-6. Evaluate action/resource/role/stage policy and explicit Owner decisions.
-7. Validate capability signature, issuer, audience, JTI, expiry, revocation, policy version and state/version bindings.
-8. Recheck mutable assignment/state/version immediately before release (or use a transaction/snapshot that provides equivalent consistency).
-9. Fetch only the minimum rows needed for the selected projection.
-10. Project fields using a versioned schema; unknown fields fail closed.
-11. Serialize the projection and emit a separate restricted audit event.
-12. Return the projected DTO, never the underlying database object.
+**The release algorithm in this section MUST conform to the S-17 read-release addendum §§2–3. That addendum supersedes any interpretation of an earlier sequential “recheck immediately before release” algorithm in this document.** In particular:
+
+1. Prepare the minimum authorized projection inside the trusted boundary.
+2. Resolve and bind all mutable authority versions, including identity mapping, assignment, task/workflow state, resource/artifact/handoff/review cycle, review stage, projection policy, event-scoped Memory Gate provenance where applicable, and action-specific Owner authorization where required.
+3. Serialize the complete projected response exactly once and compute the digest and byte length of the exact application payload.
+4. Commit an immutable read-decision record using a conditional/serializable transaction or equivalent atomic version-vector/CAS protocol. The commit MUST compare all current authority versions and bind them to the exact response digest and length.
+5. **No response byte may leave the trusted boundary before this disclosure commit C succeeds.** If any version is stale, unavailable, conflicting or incomparable, deny or restart the entire read.
+6. After C, emit only the exact committed bytes. Middleware, serializer, compression or retry logic must not change the authorized application payload. A retry after C may retransmit only the same committed bytes/digest; a retry before C must restart authorization.
+7. Record authorization commit separately from delivery/receipt. A crash after C but before emission means delivery is unknown; recovery cannot reconstruct a different response under the old decision.
+
+For host v1, streaming, websocket/SSE subscriptions and background push/export are unsupported and MUST be denied. Pagination pages and cache hits each require fresh authorization and their own C. If the selected host cannot provide the required atomic ordering across authority versions, it MUST fail closed and MUST NOT claim linearizable release.
 
 A failure at any step returns a stable denial/unavailable code and no protected payload. The host must not distinguish unknown resource from unauthorized resource to principals who lack existence-disclosure permission.
 
