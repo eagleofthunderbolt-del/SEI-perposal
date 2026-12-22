@@ -360,3 +360,33 @@ For the first implementation of API-owned create:
 6. Keep ambiguous post-dispatch outcomes in CREATE_OUTCOME_UNKNOWN and require reconciliation.
 
 **Readiness remains DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.**
+
+
+## 15. SDK-generated idempotency-key implementation correction (source audit, 2026-12-22)
+
+A source-level follow-up narrows the section 14 and prior retry discussion. Generic retry-loop code must not be mistaken for an active OpenAI Responses idempotency header.
+
+### 15.1 Python SDK
+
+In the current official Python SDK source, the generic BaseClient retry loop creates an internal key for non-GET requests when the request options do not already contain one, and reuses that key for retry attempts.
+
+However, the same BaseClient initializes `_idempotency_header = None`. Header construction adds the key only when `_idempotency_header` is configured. The standard OpenAI client source inspected does not configure that field. Thus the presence of an internal generated key in the generic retry loop does not establish that the standard OpenAI Responses client transmits an `Idempotency-Key` header.
+
+### 15.2 Node SDK
+
+The Node SDK has generic support for `idempotencyKey` and generates a retry key in its request-building path only when `this.idempotencyHeader` is configured. The standard OpenAI client source inspected declares the optional property but does not assign an idempotency header value. Therefore generic support alone does not establish that the standard Responses client sends an `Idempotency-Key` header.
+
+### 15.3 Corrected conclusion
+
+The earlier statement that the Python SDK automatically generates an idempotency key must be read narrowly: it generates an internal retry key in shared base-client code, but the inspected standard OpenAI client does not configure the header needed to transmit it. The same distinction applies to Node's generic idempotency support.
+
+No reviewed evidence establishes that ordinary standard Python or Node Responses.create calls currently send a server-recognized idempotency key by default. This source audit does not prove what every SDK version, Azure client, custom subclass, custom transport, or manually configured client does.
+
+Consequences:
+- Do not rely on a hidden SDK-generated key as a Responses-create deduplication guarantee.
+- Inspect the actual outgoing request headers for the pinned SDK version and configuration before relying on any idempotency behavior.
+- Do not invent or add an Idempotency-Key header to Responses requests unless official endpoint documentation explicitly supports it.
+- Continue to disable SDK retries for create until endpoint-specific retry/idempotency behavior is documented and verified.
+- Preserve CREATE_OUTCOME_UNKNOWN for post-dispatch ambiguity.
+
+**Readiness remains DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.**
