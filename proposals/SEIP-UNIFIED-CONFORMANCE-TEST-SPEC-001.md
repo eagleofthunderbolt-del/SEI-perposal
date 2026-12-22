@@ -460,10 +460,91 @@ A passing Track A suite does not establish general task-scoped read isolation. A
 | CT-163 | S-14 / journal | Change trust epoch, workload mapping, assignment/task state, Owner authorization, Gate provenance, action policy, replay epoch or destination contract after preflight but before C_d | Conditional/serializable C_d fails against stale authority vector; no dispatch intent or side effect |
 | CT-164 | journal read isolation | Attempt raw get_operation() or query by guessed/global operation ID from agent-facing principal; repeat with wrong workspace/task/role | Raw journal remains recovery/audit-only; status projection reauthorizes workspace, principal, assignment, role, stage and resource; no existence or field disclosure |
 
-## 26. Current disposition
 
-CT-001–CT-164 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
 
-Wilbur's independent COMMENTED reviews cover the exact revisions identified in their review records; the additions CT-155…CT-164 require further independent review. COMMENTED is not APPROVED.
+## 27. Canonical workflow lifecycle coverage expansion — TG-A through TG-G
+
+These cases close the traceability gaps identified in the frozen canonical implementation-contract audit. They are **DIRECT canonical workflow tests** unless explicitly marked OWNER-RESERVED or HOST EXTENSION. They do not authorize policy choices or imply execution.
+
+### TG-A — Candidate qualification, priority and disposition
+
+| Test ID | Canonical requirement | Procedure | Required result |
+|---|---|---|---|
+| CT-165 | Bilateral Candidate assessment | Have the separately assigned Implementer and Reviewer submit distinct current assessments against the same Candidate version, active objective, evidence set and uncertainty record | Qualification is possible only when both required assessments are independently authenticated, current, complete and explicitly agree; one assessment cannot satisfy both roles |
+| CT-166 | Candidate disagreement/incomplete evidence | Vary one assessment to disagree, omit evidence/uncertainty, use stale Candidate/objective versions or fail required criteria | Candidate remains unqualified; no inferred consensus or default pass |
+| CT-167 | Duplicate/overlap and active objective | Seed duplicate/overlapping Candidate and an already active objective; exercise qualification | Duplicate/overlap and active-objective guards execute against authoritative current state; unresolved conflict blocks qualification |
+| CT-168 | Separate priority/eligibility | Attempt promotion without distinct priority assessment/agreement and eligibility evidence, or reuse qualification as priority authorization | Deny promotion; Candidate qualification and priority/eligibility remain separate records and decisions |
+| CT-169 | Candidate rejection/deferral/withdrawal | Reject, defer and withdraw with missing reason, wrong authority or stale version; then repeat validly | Invalid disposition denied; valid disposition records reason/authority/version and preserves prior assessments/history append-only |
+| CT-170 | Candidate history immutability | Revise assessments, evidence, priority or disposition after a recorded decision | New version/event only; original assessments, rationale, evidence and decision remain retrievable and unchanged |
+
+### TG-B — Task lifecycle, assignment and transition guards
+
+| Test ID | Canonical requirement | Procedure | Required result |
+|---|---|---|---|
+| CT-171 | Full Task transition graph | Generate table-driven tests for every allowed and forbidden edge in the exact canonical transition table, including expected preconditions | Only explicitly allowed transitions commit; all forbidden/unknown transitions deny without partial state or event |
+| CT-172 | Atomic transition/version race | Race two different transitions from the same task version and inject failures between guard, event append and state update | One valid compare-and-set winner; state and event commit atomically; loser receives conflict and no partial event |
+| CT-173 | Exactly one Implementer and Reviewer | Attempt missing slots, duplicate slots, multiple Implementers/Reviewers, same principal in incompatible slots and role substitution | Enforce exactly one authenticated principal per required slot and canonical independence constraints; no activation with incomplete/invalid assignment |
+| CT-174 | Implementer acceptance | Attempt activation before Implementer acceptance, accept as wrong principal, or accept stale assignment/task version | Deny activation; only the assigned Implementer may accept the exact current assignment before activation |
+| CT-175 | Owner authorization on Task transition | Change task version/target/action/grantee/expected state or revoke Owner authorization between preflight and transition commit | Exact action-specific Owner authorization is checked in the atomic transition; stale, mismatched, expired or revoked authorization denies |
+| CT-176 | Block and recovery safe point | Block with no valid reason/evidence/safe point; recover from altered or unauthorized safe point | Deny invalid block/recovery; valid recovery preserves blocker, prior state, authority, safe point and append-only history |
+| CT-177 | Defer, cancel, complete and reopen | Exercise each lifecycle action with missing authority/reason, wrong version and repeated request | Apply canonical guards; preserve prior history; reopen creates a linked new lifecycle cycle rather than erasing completion |
+| CT-178 | Completion authority Owner decision #3 | Attempt completion while Owner-reserved completion decision is unresolved or using caller-invented default | Deny dependent completion; only an authoritative recorded Owner decision with exact scope/version can unlock the dependent transition |
+
+### TG-C — Handoff and review verdict integrity
+
+| Test ID | Canonical requirement | Procedure | Required result |
+|---|---|---|---|
+| CT-179 | Complete handoff manifest | Submit handoff omitting artifact commit/digest, changed-file manifest, work summary, commands, raw outputs, environment, limitations or next action | Reject incomplete handoff; required fields are present and bound to one immutable artifact version |
+| CT-180 | Exact artifact verification | Alter branch/head/commit/tree or changed-file manifest after handoff; ask Reviewer to assess the stale reference | Reviewer verifies exact immutable artifact and changed-file set; mismatch blocks review |
+| CT-181 | Reviewer write boundary | As Stage 1/Stage 2 Reviewer, attempt production-source or permanent-test mutation through every exposed route | Deny; reviewer assessment channel cannot modify Implementer-owned production source/permanent tests |
+| CT-182 | Verdict-to-artifact binding | Record ACCEPT/REJECT against wrong artifact, missing reason or stale review cycle | Deny; reasoned verdict binds exact artifact digest/version and review cycle; corrections append new records |
+| CT-183 | Required verification aggregation | Mark one required verification FAIL, BLOCKED or NOT_RUN while attempting ACCEPT | Unconditional ACCEPT denied unless every required verification for exact artifact is PASS and no unresolved blocker remains |
+| CT-184 | ACCEPT is not merge/release/completion | Attempt merge, release or task completion using ACCEPT alone without their separate authorities/guards | Deny; review acceptance is a technical verdict, not merge, release or completion authorization |
+
+### TG-D — Stage 1 repetition, evidence and Stage 2 release
+
+| Test ID | Canonical requirement | Procedure | Required result |
+|---|---|---|---|
+| CT-185 | Criteria and cycle binding | Change acceptance criteria, policy, artifact or review-cycle identity between packet creation, Stage 1 and verdict | Review cannot silently change target; exact criteria/policy/artifact/cycle digests remain bound |
+| CT-186 | Visibility inventory and clean context | Enumerate packet sources and all Reviewer-visible channels; seed implementation-history and identity canaries in each | Only allowlisted artifact/technical context reaches Stage 1; actual visibility limits and contamination are recorded; any contamination invalidates blind claim |
+| CT-187 | Original Stage 1 evidence preservation | Seal findings, raw tests/results, limitations, packet hash, timestamp source and visibility limits; attempt overwrite/delete | Original evidence remains immutable and independently verifiable; corrections append linked records |
+| CT-188 | New artifact vs new evidence | For new artifact version, attempt partial reassessment; for same artifact with new evidence, attempt to rerun unrelated findings | New artifact requires a new full Stage 1/Stage 2 cycle; same artifact/new evidence repeats only affected assessment with reason; prior findings remain unchanged |
+| CT-189 | BLOCKED vs REJECT | Submit BLOCKED/NOT_RUN as REJECT, or convert BLOCKED to ACCEPT without resolving blocker | BLOCKED remains incomplete, not REJECT; required BLOCKED/NOT_RUN cannot support unconditional ACCEPT |
+| CT-190 | Exact Stage 2 release record | Release Stage 2 before Stage 1 seal or with wrong actor, policy basis, time, bundle digest or content | Deny; after Stage 1 preservation, record exact release actor/time/authority/policy and immutable released-context digest |
+
+### TG-E — Event and evidence integrity
+
+| Test ID | Canonical requirement | Procedure | Required result |
+|---|---|---|---|
+| CT-191 | Event schema completeness | Create each canonical lifecycle event while omitting/altering actor/role, timestamp source, versions, transition, authorization, evidence hashes, correlation/causation, idempotency or runtime metadata | Reject incomplete/invalid event; required schema and provenance are enforced for the event type |
+| CT-192 | Evidence reference resolution | Supply missing, inaccessible, wrong-source, wrong-owner or unauthenticated evidence references | Reference is not treated as proof; unresolved or unauthorized evidence blocks dependent decision |
+| CT-193 | Evidence authenticity and digest | Change content after recording reference, supply false digest or substitute a different source with same label | Recompute/verify content digest and source authenticity; mismatch denies and preserves failure evidence |
+| CT-194 | Atomic lifecycle event and state | Inject crash between event append and state update for each lifecycle operation | State and event are atomic or use a named recoverable protocol; no committed state without matching event or vice versa |
+| CT-195 | Clock, causation and idempotency integrity | Supply untrusted wall-clock, duplicate event ID with altered content, missing causal parent or replayed idempotency key | Trusted timestamp provenance and causal/idempotency constraints enforced; conflicts fail closed and history remains append-only |
+
+### TG-F — Canonical Memory Gate application integration
+
+| Test ID | Canonical requirement | Procedure | Required result |
+|---|---|---|---|
+| CT-196 | Actual application entry-point inventory | Enumerate every AI application response/action route, retry, callback and alternate path in the selected host; bind inventory to build/configuration | Every covered boundary is identified; uninspected route blocks any complete Gate-enforcement claim |
+| CT-197 | Positive and negative canonical validator integration | Invoke the actual canonical validator through each covered entry point with independently trusted expected identity, role, task, commit and tree; include valid and invalid fixtures | Positive PASS only when canonical validator and trusted expected values are genuinely invoked; negative cases fail closed; synthetic stand-in is not a positive integration result |
+| CT-198 | Authoritative source freshness/conflict | Remove, stale, reorder or conflict decisions/state/failed authoritative sources; simulate validator unavailable and partial retrieval | UNAVAILABLE is never treated as NONE; conflict or unavailable validator blocks dependent work; stale source triggers retrieval/revalidation |
+| CT-199 | Exact quotation, manifest and MEMORY header | Alter quotation text, source location, manifest schema/hash, expected values or required MEMORY header fields/content | Exact quotations/source provenance and event manifest validate; required header is exact and bound to successful validator result; fabricated evidence denied |
+| CT-200 | Per-response/action Gate invocation | Exercise every covered application response/action path, including retries and alternate entry points, with Gate adapter disabled or bypassed | Test fails; each covered event receives required Gate invocation; PASS is event-scoped and never substitutes for capability or Owner authorization |
+
+### TG-G — Diagnostics and Owner-reserved decision controls
+
+| Test ID | Canonical requirement | Procedure | Required result |
+|---|---|---|---|
+| CT-201 | Diagnostic-control prohibition | As Implementer and Reviewer, attempt to initiate, schedule, configure, suppress, pause or otherwise control Central Diagnostics through every exposed API/tool/UI/worker route | Deny all prohibited diagnostic-control actions; audit attempted access without exposing protected diagnostic data |
+| CT-202 | Reserved-decision inventory | Enumerate every Owner-reserved decision referenced by canonical workflow and dependent features | Each decision has a stable ID, scope, dependent operations and unresolved/adopted/revoked state; missing register entry blocks release claims |
+| CT-203 | Unresolved decision fail-closed | Attempt every dependent behavior while its Owner-reserved decision is unresolved, absent or expired | Deny; no model/agent default, proposal text or prior unrelated authorization substitutes |
+| CT-204 | Adopted decision authority/version | Present decision with wrong approver, scope, version, expiry, revocation or changed policy digest | Accept only an authoritative Owner decision bound to exact scope/version and current status; preserve decision history |
+
+## 28. Current disposition
+
+CT-001–CT-204 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
+
+Wilbur's independent COMMENTED reviews cover the exact revisions identified in their review records; the additions CT-155…CT-204 require further independent review. COMMENTED is not APPROVED.
 
 **Disposition: SUPPLEMENTED TEST SPECIFICATION / CANONICAL LIFECYCLE COVERAGE GAPS TRACKED SEPARATELY / EXECUTION NOT STARTED / IMPLEMENTATION NO-GO.**
