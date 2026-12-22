@@ -582,3 +582,69 @@ Android provides suitable primitives for a durable local journal, but the requir
 **Recommendation:** Treat the journal as a single-database SQLite state machine; evaluate WAL + FULL for the critical write-ahead intent; verify effective settings; use WorkManager only to wake idempotent journal-driven workers; and keep any unclosed dispatch attempt UNKNOWN. Do not claim power-loss durability until device-level tests substantiate the bounded claim.
 
 **Status remains DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.**
+
+
+## 19. Existing Hooker persistence boundary audit (PR #18 exact source, 2026-12-22)
+
+This section inspects the existing Hooker persistence implementation at PR #18 source head `80e653b55459448b8d4bd0c2507c455d6d8fc3ce`. It does not change Hooker or establish runtime failure.
+
+### 19.1 Observed storage architecture
+
+The inspected source uses two independent stores:
+
+- `WorkflowStore` persists a single `WorkflowSnapshot` in `SharedPreferences("workflow_journal")`. Its `save()` writes all fields with `Editor.commit()` and checks the returned Boolean. `clear()` clears that preference file and also checks the commit result.
+- `ResponseMemoryStore` persists one `.hkr` binary file per response under `filesDir/response-memory`. It writes a temporary file, flushes the buffered stream, calls `FileDescriptor.sync()`, then renames the temporary file to the target path. Updating transfer status rewrites the same record through the same temporary-file path.
+- `MainActivity` constructs these stores independently. There is no shared transaction manager, common journal transaction, or atomic commit spanning the workflow snapshot and response file.
+- The manifest sets `android:allowBackup="false"` at this source snapshot. This is relevant to backup behavior but does not itself supply a migration/restore protocol.
+
+### 19.2 Concrete split-store crash windows
+
+The source capture flow writes the response record first, reads it back and verifies integrity, and only afterward saves the workflow snapshot with the new response ID.
+
+Consequently, a process death or workflow-save failure between those operations can leave a valid response file that is not referenced by the current workflow snapshot. The record remains discoverable through `ResponseMemoryStore.list()`, but no source-level reconciliation routine was found in the inspected MainActivity flow that classifies and attaches/quarantines such orphan records.
+
+Other observed lifecycle cases:
+- Reset clears the workflow preferences while explicitly retaining response files.
+- Starting a new workflow writes a fresh snapshot with new workflow/execution IDs; it does not first reconcile or archive the previous workflow pointer.
+- `ResponseMemoryStore.list()` returns all response records, not only pending records, so callers must filter and correlate explicitly.
+- A response status update and a workflow phase update are separate writes. A crash between them can produce cross-store disagreement.
+
+These are deterministic consequences of the inspected write ordering and API shape. They do not establish that a particular crash has occurred in production.
+
+### 19.3 File publication and durability qualification
+
+The response writer calls `fd.sync()` on the temporary file before rename. This is useful evidence that file contents are flushed before publication, but the inspected code does not explicitly fsync the containing directory after the rename.
+
+Therefore the implementation should not describe the rename alone as proof that the directory entry is power-loss durable. Atomic namespace visibility and persistence of the directory update across sudden power loss are separate properties. The exact guarantee depends on the Android filesystem/VFS and storage stack; no device-level power-cut test was performed.
+
+The code also has no visible cross-process or in-process serialization around concurrent read-modify-write status updates. Two concurrent callers could each read the same prior record and publish competing replacements. Whether this is reachable in the complete application requires call-site/runtime analysis; the store API itself does not enforce a single writer.
+
+### 19.4 Migration implications
+
+A direct conversion of the current two-store model into a single SQLite coordinator is not a simple file-format migration. It must preserve:
+- every response's exact text bytes/UTF-8 representation and verified digest;
+- response ID, workflow ID, execution ID, source package, capture timestamp and transfer status;
+- workflow snapshot phase, package identities, viewport/scroll metadata, clipboard hash, failure reason and response references;
+- records orphaned from the currently active workflow;
+- multiple historical workflows that may no longer be represented by the single current SharedPreferences snapshot;
+- malformed, truncated, duplicate, conflicting and partially written legacy files;
+- unknown or contradictory delivery states without upgrading them to SENT or COMPLETED.
+
+Recommended migration is staged and idempotent:
+1. Quiesce all writers and disable new transfer/capture actions.
+2. Take a verified, app-private migration snapshot of the preferences and response directory; record source file names, lengths and SHA-256 digests. Do not export plaintext response bodies to logs.
+3. Parse each source independently and classify valid, invalid, orphaned, duplicate and conflicting records.
+4. Import into a new versioned SQLite schema in one transaction per bounded batch, with a stable source-record identity and a migration ledger preventing duplicate import.
+5. Preserve the raw legacy source until imported rows are read back and independently verified against original IDs, metadata, byte lengths and content digests.
+6. Reconcile workflow references against all imported response records. Never infer that an orphan is safe to attach to the active workflow solely because it is the newest record.
+7. Keep delivery status conservative: legacy `SENT` is not proof-bearing delivery, and legacy `COMPLETED` is not evidence that both sides were delivered. Preserve the literal legacy value as provenance while mapping operational state to an unresolved/review-required state where proof is absent.
+8. Switch reads/writes only after verification, with an explicit rollback plan. Do not delete legacy files as part of the first cutover.
+9. Test crashes at every migration boundary, including after SQLite commit but before source cleanup, and prove reruns are idempotent.
+
+### 19.5 Migration readiness decision
+
+The current source confirms a split-store design and concrete orphan/disagreement windows. It does not provide enough evidence to specify a lossless migration implementation without first inventorying the complete current/default branch and all historical data states.
+
+**Recommendation:** retain the single authoritative SQLite journal direction, but require a read-only inventory of all legacy records, a versioned schema/mapping specification, orphan/conflict quarantine rules, and an idempotent staged migration plan before implementation.
+
+**Status: DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.** No Hooker files were modified; no migration, tests, build, emulator, or device experiment was performed.
