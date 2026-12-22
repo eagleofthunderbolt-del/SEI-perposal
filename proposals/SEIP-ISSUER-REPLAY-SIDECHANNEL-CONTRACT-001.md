@@ -44,7 +44,7 @@ Token-supplied issuer, key URL, algorithm, key type or trust-root selection neve
 ### 2.3 Emergency revocation and cache behavior
 
 - Emergency revocation increments the authoritative trust-root/revocation epoch.
-- Every protected operation commit (including journal insertion, dispatch intent and read-release C) compares the trust epoch used at verification with the current authoritative epoch.
+- Every protected operation commit (including journal insertion, dispatch intent and read-release C) compares the trust epoch used at verification with the current authoritative epoch. For a committed-but-unclaimed dispatch intent, a later emergency revocation is ordered against worker claim/cancellation: cancellation wins only if its CAS precedes claim; after claim, safe cancellation requires destination-enforced fencing or a proven non-transferable single-writer boundary. Otherwise the operation is UNKNOWN/non-transferable and no replacement sender or automatic retry is permitted.
 - If revocation commits before the operation's authorization commit, the operation is denied, even if signature verification previously succeeded.
 - A revocation committed after the operation authorization commit is ordered after that commit; the operation audit record preserves the ordering. This does not authorize future operations.
 - Cached issuer metadata/JWKS may be used only within a configured maximum staleness bound and only if no newer revocation epoch is known. If freshness cannot be established within policy, fail closed.
@@ -67,7 +67,7 @@ Token-supplied issuer, key URL, algorithm, key type or trust-root selection neve
 ### 3.1 Replay authority and retention
 
 - JTI uniqueness is scoped by issuer and token profile, with operation/workspace binding separately enforced by the journal.
-- Replay consumption and operation registration use one authoritative atomic transaction or a protocol with explicit recoverable states. Separate stores must not be described as atomic unless their composition is proven.
+- Replay consumption and operation registration use one authoritative atomic transaction or a named recoverable protocol. If separate stores are used, a durable coordinator record progresses through PREPARED → REPLAY_CONSUMED → OPERATION_COMMITTED → OUTBOX_COMMITTED → READY; only READY is dispatchable. Recovery must be idempotent and fenced. A consumed JTI without a recoverable PREPARED record, or an outbox without committed operation/replay evidence, is forbidden. Partition or ambiguous recovery remains RECOVERY_REQUIRED and fail-closed. Separate stores must not be described as atomic unless the protocol and failure tests prove equivalent invariants.
 - A consumed JTI remains non-reusable for at least the maximum of: assertion validity window plus allowed clock skew, operation recovery/retry window, and any configured delayed-delivery/dispatch reconciliation window.
 - Expiry pruning may remove detailed payload only after the assertion can no longer be valid under trusted time and no unresolved operation/recovery state depends on it. A minimal tombstone or authenticated replay watermark remains as required to prevent reactivation.
 - JTI reuse after retention is safe only if the token is cryptographically expired under trusted time and the issuer profile guarantees uniqueness/reuse policy. Default profile forbids JTI reuse within issuer/profile.
@@ -108,7 +108,7 @@ For unauthorized or existence-hidden resources, measure and compare:
 - export/download job IDs, filenames, status and completion notifications;
 - logs, traces, metrics, crash reports and cache observability visible to the caller or lower-privilege operator.
 
-Do not promise mathematically constant-time behavior for network endpoints. Define measurable acceptance thresholds and ensure any residual timing/size variation does not reveal protected existence or workflow state beyond the adopted disclosure policy. Use uniform denial classes, bounded response shapes and privacy-preserving operational telemetry where feasible.
+Do not promise mathematically constant-time behavior for network endpoints. A host-specific measurement plan must predeclare attacker position, query rate/concurrency, sample size, noise controls, response classes, effect-size threshold, confidence interval method and multiple-comparison correction. Proposed baseline: at least 1,000 observations per class across five interleaved runs; exact body/header shape and byte-length equivalence where existence is concealed; for timing, 95% confidence interval for standardized effect size within ±0.1 and cross-validated classification AUC upper confidence bound no greater than 0.55 after Holm correction across tested observables. If sample quality or power is insufficient, result is INCONCLUSIVE, not PASS. Owner must approve any residual leakage threshold before deployment. Use uniform denial classes, bounded response shapes and privacy-preserving operational telemetry where feasible.
 
 ### 4.3 S-22 conformance cases
 
@@ -125,9 +125,9 @@ Do not promise mathematically constant-time behavior for network endpoints. Defi
 
 For S-20, preserve trust-config versions/digests, key lifecycle events, issuer metadata/JWKS freshness, revocation epoch and operation commit ordering.
 
-For S-21, preserve trusted-time evidence, replay watermarks/tombstones, backup/restore points, failover logs, compaction behavior and idempotent retry records.
+For S-21, preserve trusted-time evidence, replay watermarks/tombstones, backup/restore points, failover logs, compaction behavior and idempotent retry records. If replay and operation/outbox authorities are separate, preserve each coordinator state transition and crash/partition recovery proof under the named protocol.
 
-For S-22, preserve exact channel inventory, route tests, response captures, size/timing methodology, differential analysis, cache/retry behavior and telemetry access model.
+For S-22, preserve exact channel inventory, route tests, response captures, size/timing methodology, sample/power analysis, effect sizes and confidence intervals, multiple-comparison correction, residual-leakage approval, differential analysis, cache/retry behavior and telemetry access model.
 
 Synthetic fixtures do not establish production issuer trust, revocation propagation, trusted time, multi-region replay durability or side-channel absence in an actual deployment.
 
