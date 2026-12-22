@@ -343,6 +343,46 @@ A second, independent call-path fact strengthens the conclusion: the inspected `
 
 **Disposition:** confirmed static trust-boundary/design gap in the exact PR #18 snapshot; no exploit demonstrated; no runtime or device testing performed. This does not authorize changing Hooker or implementing the proposed control.
 
+### 4.10 Clipboard API capability boundary: change notifications and timestamps provide timing, not source authentication
+
+**Platform source basis:** Android public API references for `ClipboardManager` and `ClipDescription`, plus Android's secure clipboard guidance. The target Hooker PR #18 snapshot declares min SDK 26 and target SDK 35.
+
+The public clipboard API offers useful temporal signals:
+- `ClipboardManager.addPrimaryClipChangedListener()` (API 11+) notifies the app that the primary clip changed.
+- `ClipboardManager.getPrimaryClip()` retrieves the current clip, subject to platform access rules.
+- `ClipDescription.getTimestamp()` (API 26+) reports the time the clip was copied to the global clipboard, in the `System.currentTimeMillis()` time base.
+- `ClipDescription.getLabel()`, MIME types, and extras describe clip content/metadata, but do not authenticate the producing application or the user's intended copy action.
+
+These signals can strengthen a capture protocol's temporal checks, but none is a public source-identity attestation. A clipboard-change listener does not identify the operation that caused the change. A timestamp can show that a clip was copied at a particular wall-clock time, but cannot prove that Hooker's intended copy control produced it. A label, MIME type, text match, or content digest likewise does not prove source provenance.
+
+Android's clipboard access restrictions also need precise interpretation. Android 10 (API 29) restricts background clipboard reads: a normal app generally must be the default IME or have input focus to retrieve clipboard data. The reviewed Hooker capture path deliberately waits for `MainActivity` to gain window focus before reading. Thus the background-read restriction is not, by itself, a mitigation for the exported-Activity capture path: if an external explicit intent successfully brings Hooker's exported Activity to the foreground, the app may then satisfy the focus condition. This is a platform-behavior inference from the documented API contract, not a demonstrated cross-version exploit. Android 13 (API 33) clipboard auto-clear is a privacy feature, not provenance authentication.
+
+**Recommended capture protocol for API 26–35:**
+1. Create a coordinator-owned, one-time capture operation record before invoking the source copy action. Bind workflow ID, execution ID, expected package/window, operation ID, nonce, and monotonic start time.
+2. Register/arm the clipboard-change listener for that operation before requesting the copy. Treat callbacks as notifications only; do not accept their occurrence as proof of the intended source.
+3. After the expected source copy action, require a newly observed clip timestamp later than the operation's recorded wall-clock baseline where the platform reports a nonzero timestamp. Also record monotonic observation time locally. Reject zero, stale, or implausibly future timestamps. Do not compare wall-clock and monotonic clocks as if they share an epoch.
+4. Revalidate expected foreground package/window and the still-pending one-time operation immediately before reading the clip. A focus check is necessary for clipboard access on modern Android, but it is not source authentication.
+5. Snapshot the clip description, timestamp, MIME types, label, and exact text together. Hash the exact captured bytes and bind the resulting immutable record to the operation nonce and execution identity.
+6. Consume the nonce exactly once. Reject duplicate listener callbacks, replayed intents, unsolicited changes, stale operations, and any mismatch between operation, package/window, and capture state.
+7. Classify this evidence honestly as **time-correlated clipboard capture**, not authenticated source provenance. If the product requires cryptographically or platform-authenticated source identity, the public ClipboardManager contract inspected here does not provide it; use a different source acquisition interface or remain UNKNOWN.
+
+**Required API/device conformance cases:**
+- API 26 baseline timestamp behavior and zero timestamp handling;
+- API 28 clipboard access and clear behavior;
+- API 29+ background read returning null absent focus;
+- API 29+ Activity foreground transition followed by clipboard read;
+- API 33+ clipboard auto-clear timing and callback behavior;
+- multiple clipboard changes during one pending capture;
+- repeated listener callbacks for one observed state;
+- unchanged content copied again with a new timestamp;
+- unrelated app changes clipboard after Hooker's copy request;
+- user clipboard replacement between notification and read;
+- wall-clock adjustment while monotonic operation timing remains stable;
+- missing clipboard permission/focus or null clip/description;
+- process death between copy request, callback, and durable capture commit.
+
+**Disposition:** public API contract review only. No runtime behavior was tested on API 26–35 devices. The proposal must not claim that timestamp/listener correlation authenticates source identity or that Android clipboard restrictions universally prevent the exported Activity path.
+
 ## 5. Proposed migration cutover protocol
 
 Use a durable state machine in the new database:
