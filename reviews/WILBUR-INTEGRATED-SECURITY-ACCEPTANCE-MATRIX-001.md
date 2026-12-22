@@ -29,7 +29,7 @@ This document is a review aid, not adopted SEI policy, an Owner decision, or an 
 | Track | Scope | Existing proposal/test evidence | Outstanding acceptance gate | Current disposition |
 |---|---|---|---|---|
 | S-17 | Read-release TOCTOU and Stage 1 host read projection | Linearizable release addendum; RR-01…RR-18; event-scoped Gate provenance; parent CT-063…076; CT-074A/B | R17-01…R17-03 rechecked and resolved in reviewed text; actual host transaction/egress boundary still must be selected and tested | Substantially accepted in design; not executed; implementation NO-GO |
-| S-18 | Strict token parsing and canonicalization | Revised strict assertion profile; CT-085…CT-098; one-parser immutable verification result; versioned operation canonicalization | Clarify runtime-vs-offline differential test semantics, lexical negative-zero rejection, complete claim type/range matrix, and verified-handle authenticity boundary | Substantially accepted in design; four precision corrections recommended; prototype unchanged; not executed; implementation NO-GO |
+| S-18 | Strict token parsing and canonicalization | Revised strict assertion profile; CT-085…CT-098 and CT-127…CT-130; one-parser immutable verification result; versioned operation canonicalization | Clarify CT-090/098 runtime-vs-offline wording; instantiate issuer-profile NumericDate bounds/lifetime and identifier grammar; qualify selected handle boundary | Materially improved; negative-zero resolved; handle boundary substantially specified; two precision gates remain; prototype unchanged; not executed; implementation NO-GO |
 | S-19 | Stage 1 seal currentness, rollback and downgrade | Parent CT-077…084; authenticated issuer, scoped monotonic sequence/CAS, independent anti-rollback witness, scoped compatibility decisions | Add explicit tests for witness forgery/replay/outage/recovery, key revocation race, allocator failover and compatibility-decision invalidation | Substantially accepted in design; five test-strengthening recommendations remain; not executed; implementation NO-GO |
 | S-13 | Event-scoped Memory Gate binding | Threat-model and addendum discussion | Exact event/Gate provenance represented in canonical host contract and operation record; substitution tests | OPEN pending integrated contract |
 | S-14 | Dispatch TOCTOU | Dispatch revalidation and operation-journal concepts | Atomic authorization/assignment/Gate/policy recheck bound to exact action commit; no assumption that read-release C solves dispatch race | OPEN |
@@ -130,3 +130,14 @@ Full report: `reviews/WILBUR-S14-S20-S22-REVISION-AUDIT-001.md`, main commit `d7
 - **S-21:** substantially specified; use the same explicit split-authority recovery state machine where stores differ.
 - **S-22:** direction accepted; timing/size leakage requires a reproducible, host-specific statistical acceptance oracle.
 - CT-099…CT-126 are in the parent inventory. All remain DESIGN / NOT EXECUTED. No provider, time authority, replay store, host, destination or side-channel surface is qualified. Implementation NO-GO.
+
+
+## 11. S-18 and integrated mapping follow-up — 2026-12-22
+
+Wilbur reviewed PR #3 head `eb5739598d854e22bc41b46be7b3f5682ebfc18d`: S-18 contract blob `d6dd2c1fc723cef2458453cfb1223cfcd936d8b6`, parent test spec blob `821a0fc4f89e97c3b54edf0a0f040335a3419068`, and Orville mapping blob `24741a306e2cecdf349180cf1a1a0ed82be038d7`.
+
+Full audit: `reviews/WILBUR-S18-AND-INTEGRATED-MAPPING-REVISION-AUDIT-002.md`, main commit `afcd817a18c2af36062dc9fc690dfefbb64472f4`; PR #3 comment `7947348828`.
+
+S-18 has materially improved: CT-127 resolves lexical negative-zero handling in design; CT-129 substantially specifies verified-handle integrity; CT-130 clarifies single-parser runtime vs offline differential parsers. Remaining: CT-090/098 still contain ambiguous independent-parser wording; the issuer claim schema remains a template until a concrete profile supplies NumericDate bounds/max lifetime and exact identifier/audience choices. No parser/provider selected or tests executed.
+
+Orville's mapping is accepted as a working traceability draft, not closure index. MAP-01…MAP-06 require: current matrix/test inventory references through CT-130; dependency graph with separate C and C_d sinks; proposal-scope rather than verified-host N/A labels; updated S-18 mapping; explicit OPEN D14-01…03; and host-specific quantitative CT-112 oracle. Implementation NO-GO.
