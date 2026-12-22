@@ -181,3 +181,35 @@ Use a single ownership-safe traversal abstraction that returns an explicit resul
 Add focused action-collector tests with an instrumented fake node that counts acquisition/recycling, including depth overflow, node-limit overflow with multiple siblings, unavailable children, and duplicate composer/Send controls beyond the bounds. The existing serializer tests are not substitutes.
 
 **Method limitation:** exact-head static source/test inspection only. No tests, build, emulator, physical-device run, or runtime leak measurement was performed. Hooker remains read-only in this review; no Hooker files were changed.
+
+
+## Follow-up — unresolved execution can be overwritten by a new workflow
+
+A targeted state-machine and UI audit of the same exact Hooker PR #18 head inspected `WorkflowStore.kt`, `MainActivity.startWorkflowSafely()`, the Reset workflow handler, and `HookerAccessibilityService.onAccessibilityEvent()` / `markUnknown()`.
+
+### F-05 — New workflow can replace an unresolved execution without an explicit disposition
+
+**Severity: Medium — recovery continuity and auditability; possible duplicate-work risk after an uncertain external action.**
+
+The workflow journal stores `workflowId`, `executionId`, and `sourceResponseId`, which are useful identity anchors. The normal submission recovery path uses the stored identifiers to load and validate the source response, and deliberately does not click Send again.
+
+However:
+
+- `MainActivity.startWorkflowSafely()` unconditionally saves a fresh `WorkflowSnapshot` with new random workflow and execution IDs after validating only endpoint selection and accessibility-service connectivity. It does not inspect or require an explicit disposition for an existing nonterminal or uncertain workflow.
+- This means a user can invoke Start transfer while the prior journal is in `SUBMITTING_DESTINATION`, `VERIFYING_SUBMISSION`, or `UNKNOWN`; the new snapshot replaces the prior journal entry.
+- The service treats `UNKNOWN` as a terminal phase and ignores further workflow events for it. No in-place resume or operator reconciliation path is exposed in the inspected event handler.
+- The Reset workflow button calls `WorkflowStore.clear()` and explicitly reports that stored responses are retained. It does not reconcile, archive, or mark unresolved records as abandoned.
+- Response records are keyed separately and retain their original workflow/execution IDs, but after the journal is replaced there is no active workflow pointer to those identifiers in this implementation path.
+
+**Impact boundary:** This does not demonstrate an automatic resend or prove that a duplicate message occurs. It demonstrates that an unresolved execution can lose its active recovery reference. If the previous Send may have succeeded, starting a fresh workflow can cause the operator to repeat work without first resolving the prior delivery state. Retained records provide forensic residue, not an implemented recovery workflow.
+
+**Required disposition:** Before starting a new workflow, detect an existing nonterminal or uncertain execution and require an explicit, durable disposition. Preserve the prior execution in an append-only or multi-entry journal rather than overwriting its only snapshot. Provide a reconciliation/abandonment record bound to the old workflow ID, execution ID, source-response ID, and current transfer status. Do not permit Reset to erase the only active pointer to an unresolved submission without first recording an explicit abandonment decision. A new execution must never inherit or silently reuse the old execution's delivery state.
+
+**Tests to add:**
+1. Starting a new workflow while the old one is SUBMITTING or VERIFYING is rejected until the old execution is reconciled or explicitly abandoned.
+2. Reset preserves an auditable unresolved-execution record and cannot silently orphan PENDING/UNKNOWN response records.
+3. Process restart preserves the same workflow and execution IDs for reconciliation.
+4. An explicitly abandoned execution cannot later transition to SENT through a stale callback.
+5. Starting a fresh execution cannot cause the old execution's source response to be selected by ID or treated as delivered.
+
+**Method limitation:** Static source inspection only. No test/build/device execution was performed. This is a recovery-design gap, not an observed duplicate delivery or production incident.
