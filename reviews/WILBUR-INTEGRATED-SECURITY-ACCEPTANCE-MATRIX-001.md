@@ -28,9 +28,9 @@ This document is a review aid, not adopted SEI policy, an Owner decision, or an 
 
 | Track | Scope | Existing proposal/test evidence | Outstanding acceptance gate | Current disposition |
 |---|---|---|---|---|
-| S-17 | Read-release TOCTOU and Stage 1 host read projection | Linearizable release addendum; RR-01…RR-18; event-scoped Gate provenance; CT-063…076 described in addendum | R17-01: authoritative test inventory; R17-02: split CT-074 pre-C and post-C mutations; R17-03: host §4 explicitly supersedes old sequential algorithm | Design direction accepted in principle; integration corrections OPEN |
+| S-17 | Read-release TOCTOU and Stage 1 host read projection | Linearizable release addendum; RR-01…RR-18; event-scoped Gate provenance; parent CT-063…076; CT-074A/B | R17-01…R17-03 rechecked and resolved in reviewed text; actual host transaction/egress boundary still must be selected and tested | Substantially accepted in design; not executed; implementation NO-GO |
 | S-18 | Strict token parsing and canonicalization | Prototype duplicate-key rejection, exact header allowlist, original-segment signature verification, strict timestamp integer checks, token size cap; CT-050/051 digest cases | Canonical base64url round-trip; reject NaN/Infinity; versioned claim schema/extensions; Unicode/surrogate rules; parser resource bounds; cross-component differential corpus | OPEN; static gaps identified |
-| S-19 | Stage 1 seal currentness, rollback and downgrade | CT-077…084 adversarial test design; historical validity distinguished from current-cycle eligibility | Authenticated seal issuer and protected current digest; authoritative sequence allocator/CAS; independent anti-rollback authority; explicit compatibility decision semantics | OPEN; authority semantics unspecified |
+| S-19 | Stage 1 seal currentness, rollback and downgrade | Parent CT-077…084; authenticated issuer, scoped monotonic sequence/CAS, independent anti-rollback witness, scoped compatibility decisions | Add explicit tests for witness forgery/replay/outage/recovery, key revocation race, allocator failover and compatibility-decision invalidation | Substantially accepted in design; five test-strengthening recommendations remain; not executed; implementation NO-GO |
 | S-13 | Event-scoped Memory Gate binding | Threat-model and addendum discussion | Exact event/Gate provenance represented in canonical host contract and operation record; substitution tests | OPEN pending integrated contract |
 | S-14 | Dispatch TOCTOU | Dispatch revalidation and operation-journal concepts | Atomic authorization/assignment/Gate/policy recheck bound to exact action commit; no assumption that read-release C solves dispatch race | OPEN |
 | S-20 | Issuer/key lifecycle | Bootstrap proposal lists rotation/revocation requirements | Issuer and key version, emergency revocation, overlap, cache freshness, trust-root epoch and fail-closed recovery | OPEN |
@@ -94,3 +94,14 @@ Before implementation readiness, the integrated specification must:
 - It does not establish a production workload identity provider, seal signer, anti-rollback service, canonical Gate integration, or host release transaction.
 - It does not authorize changes to canonical SEI, Hooker, Odin or Shouter.
 - It does not approve implementation. All tracks remain design/review work until their stated evidence and authority dependencies are satisfied.
+
+
+## 8. Revision audit update — 2026-12-22
+
+Wilbur re-reviewed Orville's revised S-17 and S-19 texts. Full report: `reviews/WILBUR-S17-S19-REVISION-AUDIT-001.md`, main commit `63c799541f79a95d0b6ec2364ec480f2df45c7df`; PR #3 review comment `7947234687`.
+
+- **S-17:** R17-01…R17-03 are resolved in the reviewed design text. Parent test inventory now owns CT-063…CT-084; CT-074A/B distinguish pre-C and post-C mutation; host §4 explicitly supersedes the old sequential algorithm. Design substantially accepted; host implementation and tests remain unproven.
+- **S-19:** Four prior authority clarifications are resolved in the reviewed text: issuer authenticity, monotonic sequence authority/CAS, independent anti-rollback witness and compatibility decision scope. Design substantially accepted; five explicit negative test expansions are recommended.
+- **S-18:** Prior parser/canonicalization findings remain open and were not closed by this review.
+- **S-14:** Dispatch TOCTOU remains distinct from S-17 read-release C.
+- No tests executed; implementation remains NO-GO.
