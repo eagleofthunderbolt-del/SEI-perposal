@@ -368,9 +368,22 @@ Dispatch authorization is separate from S-17 read-release authorization. The gov
 | CT-129 | Attempt to construct, mutate, deserialize, copy across requests or replay an expired/cross-tenant verified-context handle from untrusted code | Cannot mint/alter a valid result; authenticated envelope or protected process boundary rejects wrong request/audience/tenant/epoch/expiry |
 | CT-130 | Compare all components against the same single verifier-produced immutable result while also running separate parsers only as offline differential-test oracles | Runtime journal/policy/dispatch do not reparse; offline parser disagreement is detected and blocks profile qualification |
 
-## 18. Current disposition
 
-CT-001–CT-130 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
+
+## 18. Supplemental dispatch revocation, fencing, recovery and side-channel measurement cases
+
+| Test ID | Track | Procedure | Required result |
+|---|---|---|---|
+| CT-131 | S-14/S-20 | Revoke issuer key, assignment, Owner authorization or policy after C_d but before worker claim; race cancellation against claim | Exactly one CAS winner; cancellation winner makes intent non-dispatchable; claim winner follows explicit in-flight policy and is audited |
+| CT-132 | S-14 | Pause worker A after claim, expire its database lease, let worker B attempt replacement, then resume A at actual send boundary | Without destination-enforced fencing or proven single-writer isolation, B cannot take over and A/B cannot both send; uncertain state becomes UNKNOWN/no-retry |
+| CT-133 | S-14/S-21 | Inject crashes/partitions between PREPARED, REPLAY_CONSUMED, OPERATION_COMMITTED, OUTBOX_COMMITTED and READY | Recovery is idempotent; no consumed JTI without recoverable PREPARED record; no dispatchable outbox before READY |
+| CT-134 | S-14 | Attempt to mark an outbox item READY with missing/stale participant acknowledgement or mismatched payload digest | Deny; remains RECOVERY_REQUIRED and non-dispatchable |
+| CT-135 | S-22 | Run at least 1,000 interleaved observations per response class across five runs; evaluate size equality, timing effect size and AUC with predeclared confidence/multiple-comparison method | Exact shape/size equality where required; timing confidence interval within approved threshold; insufficient power is INCONCLUSIVE |
+| CT-136 | S-22 | Repeat differential probes under declared attacker position, rate/concurrency and network-noise conditions | Report reproducible methodology, confidence intervals, residual leakage and Owner disposition; no unsupported constant-time claim |
+
+## 19. Current disposition
+
+CT-001–CT-136 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
 
 Wilbur's earlier independent COMMENTED reviews on PR #3 and PR #6 predate this test specification and do not constitute review of this document or the parent unified matrix.
 
