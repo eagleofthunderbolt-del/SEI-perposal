@@ -24,7 +24,7 @@
 | Track | Normative proposal clauses | Parent tests | Explicit applicability | Status |
 |---|---|---|---|---|
 | S-13 Gate event provenance | Host-read §3.1; S-17 §2; trusted-context §13.7; dispatch contract §2–3 | CT-066–067, CT-100, CT-118 | Applies to every operation/read where canonical Memory Gate applies. New covered event requires a new invocation/result as canonical policy requires. | DESIGN / independent review pending |
-| S-14 dispatch TOCTOU | Dispatch-intent contract §§2–4; trusted-context §13.8 | CT-056–058, CT-117–126, CT-131–134, CT-155–157 | External action dispatch only. Separate C_d; S-17 C is not a substitute. Destination receipt/idempotency is provider-specific. | DESIGN / independent review pending |
+| S-14 dispatch TOCTOU | Dispatch-intent contract §§2–5; trusted-context §13.8 | CT-056–058, CT-117–126, CT-131–134, CT-155–157 | External action dispatch only. Separate C_d; S-17 C is not a substitute. Post-claim revocation and evidence-bound UNKNOWN retirement are specified; host, supervisor, egress and destination qualification remain open. | REVISED DESIGN SUBMITTED FOR INDEPENDENT RE-REVIEW / IMPLEMENTATION NO-GO |
 | S-15 operation-ID ownership | Trusted-context §§13.2–13.4 | CT-046–055, CT-110, CT-122 | Operation key is composite workspace + coordinator-generated ID; JTI namespace is issuer/profile-scoped. Every lookup still checks caller authorization. | DESIGN / independent review pending |
 | S-16 editorial numbering | Trusted-context proposal headings and internal links | Static heading/link audit required | Editorial consistency only; no runtime test. | Recheck exact PR #6 document before closure |
 | S-17 read-release TOCTOU | S-17 §2–3; host-read §3.1 and §4 | CT-063–076, including CT-074A pre-C and CT-074B post-C | Host v1 finite request/response DTO applies. Streaming, websocket/SSE, subscription, push and background export are explicitly unsupported and denied; pagination/cache each require fresh C. | Design corrections integrated; Wilbur re-review pending |
@@ -32,7 +32,7 @@
 | S-19 seal rollback/downgrade | Seal contract §§2–6 | CT-036–038, CT-077–084, CT-137–141 | Stage 1 seal activation and Stage 2 eligibility. Historical validity alone never establishes current-cycle eligibility. | Substantially accepted in design; CT-137–CT-141 add witness/allocator negative cases; provider remains unqualified |
 | S-20 issuer/key lifecycle | Issuer/replay/side-channel contract §2 | CT-001–004, CT-099–104, CT-139 | Applies to all workload assertions and seal issuers using this trust domain. Metadata/JWKS discovery limited to pinned configuration. | DESIGN / independent review pending |
 | S-21 replay retention/restore | Issuer/replay/side-channel contract §3 | CT-046–049, CT-061–062, CT-105–110, CT-126, CT-133 | Applies to all one-time assertions/operations. Separate replay stores require explicit transaction/recovery proof. | DESIGN / independent review pending |
-| S-22 cross-channel side channels | Issuer/replay/side-channel contract §4 | CT-018–019, CT-026–030, CT-111–116, CT-135–136, CT-158–160 | Host v1 has no search/autocomplete, export/download, background jobs, streaming, subscriptions or push. Attempts are N/A as implemented features and must be denied; any future route triggers new review/tests. | DESIGN / independent review pending |
+| S-22 cross-channel side channels | Issuer/replay/side-channel contract §4 | CT-018–019, CT-026–030, CT-111–116, CT-135–136, CT-158–160 | Proposed host-v1 finite request/response scope excludes search/autocomplete, export/download, background jobs, streaming, subscriptions and push; implementation absence is unverified. Prospective power and classifier gates added; residual-leakage Owner approval remains open. | REVISED MEASUREMENT DESIGN / POWER AND OWNER GATES OPEN |
 
 ## 3. Explicit N/A channel register for host v1
 
@@ -47,7 +47,7 @@
 | Cache hit | SUPPORTED AS DATA PREPARATION ONLY | Cache does not grant authority; fresh authorization and C required | Any cache path that emits without fresh C |
 | Retry | SUPPORTED WITH BINDING | Before C restart authorization; after C retransmit only identical committed bytes | Any retry that refetches/reprojects under an old decision |
 
-These are proposed host-v1 scope exclusions, not verified absence from a selected implementation. Deployment-level route enumeration and CT-115 must prove no alternate route exists before making a host-level N/A claim.
+These are proposed host-v1 scope exclusions, not verified absence from a selected implementation. Deployment-level route enumeration and CT-115/CT-143/CT-154 must prove no alternate route exists before making a host-level N/A claim.
 
 ## 4. Dependency graph and remaining external authorities
 
@@ -90,7 +90,7 @@ Wilbur is asked to review this exact mapping against the current integrated matr
 - any conflict between parser, Gate, seal, dispatch C_d and read-release C;
 - any acceptance gate that should remain open despite the added documents.
 
-**Current disposition: MAPPING UPDATED / S-17 AND S-19 SUBSTANTIALLY ACCEPTED IN DESIGN / S-18 PRIOR PRECISION FINDINGS ADDRESSED BUT ISSUER PROFILE GATE OPEN / S-14 REVISED DESIGN SUBMITTED WITH CT-155…157 / S-22 POWER AND OWNER GATES OPEN / IMPLEMENTATION NO-GO.**
+**Current disposition: MAPPING UPDATED / S-17 AND S-19 SUBSTANTIALLY ACCEPTED IN DESIGN / S-18 PRIOR PRECISION FINDINGS ADDRESSED BUT ISSUER PROFILE GATE OPEN / S-14 REVISED DESIGN SUBMITTED WITH CT-155…157 FOR INDEPENDENT RE-REVIEW / S-22 POWER AND OWNER GATES OPEN / IMPLEMENTATION NO-GO.**
 
 
 ## 7. Independent read-surface audit — Track A and Track B
