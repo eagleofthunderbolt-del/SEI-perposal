@@ -692,3 +692,59 @@ The immediate task is a pre-adoption design review of the new PR #18 persistence
 **Correction:** section 19's staged migration protocol is a conditional future plan, not a required migration for the PR #18 base.
 
 **Status remains DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.** This provenance correction is based on exact PR patch and base-commit source inspection; no device deployment inventory or user-data inspection was performed.
+
+
+## 21. Response-record format compatibility and parser hardening (PR #18 exact source, 2026-12-22)
+
+Further review of `ResponseMemoryStore.kt` at PR #18 head `80e653b55459448b8d4bd0c2507c455d6d8fc3ce` identifies format-evolution risks in addition to the split-store issues above.
+
+### 21.1 Persisted enum ordinal is not a stable wire value
+
+The writer serializes `TransferStatus.ordinal`; the reader interprets that integer using the current `TransferStatus.values()` array. Reordering enum declarations or inserting a new value before an existing one can silently reinterpret old records as a different status while the file's `VERSION` remains 1.
+
+Recommendation:
+- Serialize explicit stable string codes or permanently assigned integer codes, never source enum ordinals.
+- Reject unknown codes into a quarantined/unknown state; do not coerce them to SENT or another success-like state.
+- Increment the record format version whenever the serialized schema or semantics change.
+- Maintain explicit version-specific decoders and tested migrations for every supported prior version.
+
+### 21.2 Reader does not reject trailing bytes
+
+The reader consumes expected fields and returns without checking end-of-file. A record with valid required fields and extra trailing bytes is accepted. This weakens canonical-format validation and can conceal concatenated, malformed, or tampered content.
+
+Recommendation: after reading the final field, require EOF; reject any trailing bytes and quarantine the record with a structured reason. Add tests for truncation at every field boundary, oversized/negative lengths, invalid magic/version/status, trailing bytes, and mismatched filename/embedded ID.
+
+### 21.3 UTF-8 decoding should be strict
+
+The reader constructs text using `String(bytes, Charsets.UTF_8)`, which can replace malformed byte sequences rather than reporting a decoding error. The subsequent byte-length and digest checks catch many altered encodings, but strict decoding is still the correct format contract: malformed UTF-8 must be rejected, not normalized through replacement characters.
+
+Recommendation: use a UTF-8 `CharsetDecoder` configured with `CodingErrorAction.REPORT`, then verify exact re-encoded byte length and digest. Preserve raw bytes or quarantine if decoding fails; do not silently rewrite the original content.
+
+### 21.4 Concurrent update lost-write risk
+
+`updateTransferStatus()` performs read-copy-write without a per-record lock, transaction, compare-and-set version, or single-writer enforcement. Concurrent updates can both read the same old record and publish in last-writer-wins order, allowing a stale state to overwrite a newer one.
+
+The inspected class does not establish whether callers can reach this concurrently. This is an API-level concurrency weakness, not a proven runtime race.
+
+Recommendation: move state transitions into a serialized coordinator transaction with a monotonic record version and explicit allowed-transition validation. If file storage remains, enforce a single writer and atomic compare-and-set semantics, and test simultaneous conflicting updates.
+
+### 21.5 Format conformance tests required before adoption
+
+Add fixtures for:
+- every supported format version and each stable status code;
+- unknown status code and unsupported future version;
+- enum declaration reorder/insert compatibility;
+- truncation and trailing bytes;
+- malformed UTF-8, digest mismatch and byte-length mismatch;
+- oversized field and integer-boundary lengths;
+- filename/embedded-ID mismatch;
+- concurrent status transitions and stale-write rejection;
+- interrupted temporary write, failed rename and orphan temporary-file cleanup.
+
+### 21.6 Readiness decision
+
+The response file format is a newly introduced PR #18 format, not an established legacy format in the PR base. These are pre-adoption compatibility and robustness requirements. No current production corruption is established.
+
+**Recommendation:** do not adopt VERSION 1 as a durable long-lived format without replacing ordinal serialization, enforcing strict EOF/UTF-8 validation, and defining concurrency/transition semantics.
+
+**Status remains DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.** Static source review only; no code changes to Hooker and no tests/build/device experiments.
