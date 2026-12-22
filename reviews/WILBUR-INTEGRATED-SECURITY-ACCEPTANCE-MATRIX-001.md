@@ -29,7 +29,7 @@ This document is a review aid, not adopted SEI policy, an Owner decision, or an 
 | Track | Scope | Existing proposal/test evidence | Outstanding acceptance gate | Current disposition |
 |---|---|---|---|---|
 | S-17 | Read-release TOCTOU and Stage 1 host read projection | Linearizable release addendum; RR-01…RR-18; event-scoped Gate provenance; parent CT-063…076; CT-074A/B | R17-01…R17-03 rechecked and resolved in reviewed text; actual host transaction/egress boundary still must be selected and tested | Substantially accepted in design; not executed; implementation NO-GO |
-| S-18 | Strict token parsing and canonicalization | Prototype duplicate-key rejection, exact header allowlist, original-segment signature verification, strict timestamp integer checks, token size cap; CT-050/051 digest cases | Canonical base64url round-trip; reject NaN/Infinity; versioned claim schema/extensions; Unicode/surrogate rules; parser resource bounds; cross-component differential corpus | OPEN; static gaps identified |
+| S-18 | Strict token parsing and canonicalization | Revised strict assertion profile; CT-085…CT-098; one-parser immutable verification result; versioned operation canonicalization | Clarify runtime-vs-offline differential test semantics, lexical negative-zero rejection, complete claim type/range matrix, and verified-handle authenticity boundary | Substantially accepted in design; four precision corrections recommended; prototype unchanged; not executed; implementation NO-GO |
 | S-19 | Stage 1 seal currentness, rollback and downgrade | Parent CT-077…084; authenticated issuer, scoped monotonic sequence/CAS, independent anti-rollback witness, scoped compatibility decisions | Add explicit tests for witness forgery/replay/outage/recovery, key revocation race, allocator failover and compatibility-decision invalidation | Substantially accepted in design; five test-strengthening recommendations remain; not executed; implementation NO-GO |
 | S-13 | Event-scoped Memory Gate binding | Threat-model and addendum discussion | Exact event/Gate provenance represented in canonical host contract and operation record; substitution tests | OPEN pending integrated contract |
 | S-14 | Dispatch TOCTOU | Dispatch revalidation and operation-journal concepts | Atomic authorization/assignment/Gate/policy recheck bound to exact action commit; no assumption that read-release C solves dispatch race | OPEN |
@@ -105,3 +105,12 @@ Wilbur re-reviewed Orville's revised S-17 and S-19 texts. Full report: `reviews/
 - **S-18:** Prior parser/canonicalization findings remain open and were not closed by this review.
 - **S-14:** Dispatch TOCTOU remains distinct from S-17 read-release C.
 - No tests executed; implementation remains NO-GO.
+
+
+## 9. S-18 revision audit update — 2026-12-22
+
+Wilbur re-reviewed the strict assertion parsing/canonicalization profile at commit `17470b093bcd5b340fb7603b957f947ec9162548` and parent test specification at `ab39f3c1afe3477cb75fe1d110a10a9feaadc8e9`. Full audit: `reviews/WILBUR-S18-STRICT-PARSER-REVISION-AUDIT-001.md`, commit `d5bd4f74eca48c22debad367d2f05017cda1d5ec`; PR #3 comment `7947263591`.
+
+S-18 is **SUBSTANTIALLY ACCEPTED IN DESIGN**: the six prior substantive parser/canonicalization gaps are addressed in proposal text and CT-085…CT-098 are in the parent inventory. Four precision corrections remain recommended: distinguish one-parser runtime from offline differential oracle; lexically reject negative zero; publish complete claim type/range schema; and define verified-handle authenticity against caller minting/substitution/replay.
+
+The synthetic prototype remains unchanged and does not implement the new profile. No tests executed; no parser/provider/library or production identity boundary qualified; implementation NO-GO.
