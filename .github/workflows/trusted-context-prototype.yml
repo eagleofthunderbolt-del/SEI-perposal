@@ -1,0 +1,34 @@
+name: Trusted context verifier prototype
+
+on:
+  push:
+    branches:
+      - proposal/trusted-agent-context-bootstrap-001
+    paths:
+      - "identity-prototype/**"
+      - ".github/workflows/trusted-context-prototype.yml"
+  pull_request:
+    paths:
+      - "identity-prototype/**"
+      - ".github/workflows/trusted-context-prototype.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-verifier-tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout proposal workspace
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependency
+        run: python -m pip install -r identity-prototype/requirements-test.txt
+      - name: Run synthetic conformance tests
+        working-directory: identity-prototype
+        run: python -m unittest -v
