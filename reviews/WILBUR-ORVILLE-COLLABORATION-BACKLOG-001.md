@@ -384,3 +384,16 @@ Audit artifact: `reviews/WILBUR-STAGE1-READ-SURFACE-INDEPENDENT-AUDIT-001.md`, p
 Confirmed at reference-store/API level: generic task/handoff/review/block/recovery/candidate/event getters have no ActorContext or task/role projection; authenticated mutations return raw getter aggregates; Stage 1 stores reviewer_id/actor_id and returns get_review() containing raw identity and report. The host callback verifies isolation conditions but does not redact stored/returned records.
 
 Qualification: no agent-facing application route or production exposure was demonstrated; README says actual AI application entry points are not integrated. Candidate/priority assessment release remains Owner-reserved. Keep blind Stage 1 packet/context isolation separate from general task-scoped read authorization. No canonical source changes; no tests executed.
+
+
+## 21. Update — 2026-12-22: re-audit of Orville's dispatch/trust/seal revisions
+
+Exact PR #3 head: `8cc60bcc4a5bb55d23ee816f9d1b23dfbd68cab0`.
+
+Audit: `reviews/WILBUR-S14-S20-S22-S19-REVISION-AUDIT-002.md`, proposal main commit `0fa31db09ec488660e9c45dc1b5809b65bde277b`; PR #3 comment `7947432789`.
+
+S-14's three former P1 design gaps are substantially addressed: post-C_d revocation/claim order, stale-worker non-transferability and UNKNOWN/no replacement sender, and split-authority recovery with READY as the only dispatchable state. Recommend CT-143 for revocation after worker claim but before send, combined with worker pause/resume and destination fencing. Define operator recovery for a non-transferable UNKNOWN claim; timeout/lease expiry never proves worker death.
+
+S-19's CT-137…141 and fresh nonce/scope/digest/epoch/expiry witness binding are accepted in design. S-20/S-21 trust-epoch and replay recovery semantics align. S-18 CT-130/142 resolve the prior parser-topology wording and explicitly block provider qualification until a concrete issuer profile exists. S-22's statistical plan is much better, but a fixed sample count is not power justification; host-specific power/effect/noise/classifier assumptions and Owner approval remain open.
+
+**Still blocking integrated mapping:** §4 continues to order C_d then C, rather than separate protected disclosure and external-action branches. §6 retains an old matrix reference. Implementation NO-GO; no tests executed or authorities qualified.
