@@ -235,3 +235,12 @@ The combined synthetic suite contains **27 tests**: 19 signed-context verifier t
 - No production trust root, authenticated agent identity, workload attestation, multi-host service, or canonical SEI Gate integration is established.
 
 **Status: SINGLE-HOST SYNTHETIC REPLAY TESTS PASS / DISTRIBUTED REPLAY SAFETY NOT ESTABLISHED / TRUST PROVIDER NOT ESTABLISHED / CANONICAL MEMORY GATE NOT RUN.**
+
+
+## 14. Current branch verification
+
+The latest branch head after the prototype and documentation updates is `223815817801ef878049b9392f77ecf5b0cdfe2c`. GitHub Actions run `51020605659` completed successfully for that exact commit. The job log confirms **27 tests ran** and the concurrency and storage-failure fail-closed tests passed.
+
+The earlier failing run on the first implementation is retained in the history and described above. The corrected code was tested on commit `829744fa2ba67378ec22bea19cac39a29ca03c40`, and the latest head was then retested after the README and proposal documentation changes.
+
+This remains a synthetic CI result. It does not validate production deployment, multi-host atomicity, external identity, or canonical Memory Gate acceptance.
