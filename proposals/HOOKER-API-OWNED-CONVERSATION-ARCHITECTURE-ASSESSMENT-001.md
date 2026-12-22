@@ -648,3 +648,47 @@ The current source confirms a split-store design and concrete orphan/disagreemen
 **Recommendation:** retain the single authoritative SQLite journal direction, but require a read-only inventory of all legacy records, a versioned schema/mapping specification, orphan/conflict quarantine rules, and an idempotent staged migration plan before implementation.
 
 **Status: DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.** No Hooker files were modified; no migration, tests, build, emulator, or device experiment was performed.
+
+
+## 20. Persistence provenance correction: PR #18 introduces the stores (2026-12-22)
+
+A follow-up comparison against PR #18's exact base commit corrects the migration framing in section 19.
+
+### 20.1 Verified provenance
+
+PR #18 base commit is `421294d54539a3feba56a329dd4491c486844b15`.
+
+The exact PR #18 patches for:
+- `app/src/main/java/com/hooker/WorkflowStore.kt`
+- `app/src/main/java/com/hooker/ResponseMemoryStore.kt`
+
+both begin with `@@ -0,0`, establishing that these files are additions in PR #18, not pre-existing files modified by that PR.
+
+The base commit's `MainActivity.kt` is a read-only diagnostics interface. It describes raw chat text as not accessed or stored, captures an accessibility diagnostic dump in memory, and allows that diagnostic dump to be copied or saved to `dump.txt`. It does not contain the workflow snapshot or response-memory persistence flows introduced by PR #18.
+
+The base commit's manifest has `allowBackup=false`; PR #18 retains that setting. This is not a migration mechanism.
+
+### 20.2 Corrected interpretation
+
+The split-store findings in section 19 remain valid as a static assessment of the proposed PR #18 implementation. However, they must not be described as a migration of an established production response database or an existing population of `.hkr` files.
+
+No evidence was found in the inspected base snapshot that a prior version of Hooker persisted workflow snapshots or captured raw AI responses in the new `.hkr` format. The older diagnostic `dump.txt` is a different data product and must not be silently treated as equivalent to captured AI response records.
+
+Accordingly:
+- There is no demonstrated legacy `WorkflowStore` dataset to migrate from the PR #18 base.
+- There is no demonstrated legacy `ResponseMemoryStore` dataset or `.hkr` population in that base.
+- If PR #18 has never been deployed, the correct approach is to revise the initial design before adoption, not build a migration for data that has not been shown to exist.
+- If PR #18 or derived builds have been deployed outside the inspected repository history, deployment-specific data may exist. That possibility requires Owner/deployment evidence and must not be assumed either way.
+- The prior diagnostic dump file, if present on user devices, has different semantics, retention and privacy implications. Any future migration/import of it requires an explicit separate decision and must never label it as a verified AI response or delivery record.
+
+### 20.3 Revised next step and readiness
+
+The immediate task is a pre-adoption design review of the new PR #18 persistence layer:
+1. Establish whether any PR #18-derived build was distributed or used to capture real user data.
+2. If not deployed, fix the initial persistence architecture and state model before adoption; no legacy-data migration is needed.
+3. If deployed, inventory actual installed versions and data locations with explicit user/Owner authorization, then define a separate version-aware migration plan.
+4. Treat the old diagnostic dump as out-of-scope unless separately authorized and specified.
+
+**Correction:** section 19's staged migration protocol is a conditional future plan, not a required migration for the PR #18 base.
+
+**Status remains DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.** This provenance correction is based on exact PR patch and base-commit source inspection; no device deployment inventory or user-data inspection was performed.
