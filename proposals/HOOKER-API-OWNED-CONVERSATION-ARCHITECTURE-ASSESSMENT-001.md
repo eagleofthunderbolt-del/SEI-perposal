@@ -390,3 +390,44 @@ Consequences:
 - Preserve CREATE_OUTCOME_UNKNOWN for post-dispatch ambiguity.
 
 **Readiness remains DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.**
+
+
+## 16. SDK transport boundary and crash-consistent dispatch journal (source audit, 2026-12-22)
+
+Current official SDK source was inspected to determine whether SDK callbacks can close the crash window between network dispatch and durable operation journaling.
+
+### 16.1 Python SDK boundary
+
+The Python BaseClient's `_send_request()` calls `observation.begin_attempt()` and then invokes the configured HTTPX client's `send()`. The retry observation is in-memory SDK state. The SDK does not provide a transaction that atomically commits an application-owned durable journal record with the transport send.
+
+A custom HTTPX transport/client wrapper can observe requests at the transport boundary, but a callback or log after `send()` cannot prove the remote server did not receive the request if the process crashes before that callback or journal update.
+
+### 16.2 Node SDK boundary
+
+The Node SDK exposes `onRetry` just before retry wait and `onCallFinished` for terminal failure, parsed success, or raw response/stream handoff. Neither is a pre-send durable-commit hook.
+
+A custom `fetch` implementation is an interception point for transport calls, but the SDK's callback hooks alone do not make a journal write atomic with the network operation. Any retry internal to a custom fetch implementation is also outside SDK retry observability.
+
+### 16.3 Crash-consistent application protocol
+
+The coordinator should use write-ahead dispatch intent, not pretend it can atomically commit a database transaction and a remote HTTP side effect:
+
+1. Persist operation record in `PREPARED`, including operation ID, request fingerprint, SDK/version/configuration and client request ID.
+2. Before invoking the network transport, durably append `DISPATCH_MAY_BEGIN` with unique attempt ID and fsync/transaction commit.
+3. Only after that durable commit, invoke the transport.
+4. Persist `RESPONSE_RECEIVED` only after a complete response is available and validated; persist Response ID and server request ID before scheduling follow-up work.
+5. If process recovery finds `DISPATCH_MAY_BEGIN` without a durable terminal transport/response record, classify the attempt `OUTCOME_UNKNOWN`. Do not infer NOT_DISPATCHED merely because no post-send callback was committed.
+6. A transport wrapper may add observations such as request object built, transport invoked, bytes handed to socket, response headers received, and body completed. Treat these as diagnostic evidence with transport-specific semantics, not as proof of provider-side acceptance.
+7. If a crash occurs after the write-ahead record but before transport invocation, the record is conservatively ambiguous. This false-positive UNKNOWN is intentional; it avoids unsafe duplicate creation.
+
+### 16.4 Exactly-once limitation
+
+No ordinary local database transaction can atomically commit with an external HTTP server's acceptance of a request. Without an endpoint-supported idempotency/correlation contract or provider-side reconciliation primitive, exactly-once create semantics cannot be guaranteed by SDK callbacks, custom fetch/HTTPX transports, fsync, or a local hash chain.
+
+The safe guarantee is narrower: **at-most-one automatic dispatch attempt after an ambiguous outcome**, with explicit reconciliation and separately authorized new operations. This does not prevent a user-authorized second operation from being processed by the provider.
+
+### 16.5 Decision
+
+The transport boundary can be instrumented, and crash-consistent write-ahead intent can prevent the coordinator from forgetting that a send may have begun. Neither technique proves remote acceptance or supplies an automatic way to recover a missing Response ID.
+
+**Readiness remains DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.**
