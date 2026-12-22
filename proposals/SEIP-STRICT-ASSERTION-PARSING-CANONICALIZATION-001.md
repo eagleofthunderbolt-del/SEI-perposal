@@ -90,7 +90,46 @@ The following requirements are explicit acceptance conditions, not optional pars
 - Parser depth/member/array limits are enforced before identity, replay or journal side effects.
 - Security identifiers use exact scalar-sequence comparison; no verifier-to-journal normalization or case-folding is permitted.
 
-## 8. Evidence requirements
+
+
+## 8. Claim schema and verified-handle integrity
+
+### 8.1 Required claim schema
+
+The selected issuer profile MUST publish a complete schema table before provider qualification. The baseline profile is:
+
+| Claim | Cardinality | Type / grammar | Nullability | Comparison / range |
+|---|---|---|---|---|
+| `iss` | exactly 1 | string; exact pinned issuer identifier | non-null | exact scalar-sequence match to trust config |
+| `sub` | exactly 1 | string; issuer-defined immutable workload subject grammar | non-null | exact match to independently resolved expected subject |
+| `aud` | exactly 1 | string OR non-empty array of unique strings, as selected by profile; no mixed forms | non-null | exact audience membership; duplicate entries reject |
+| `jti` | exactly 1 | non-empty string under bounded identifier grammar | non-null | unique within issuer/profile replay domain |
+| `iat` | exactly 1 | integer NumericDate seconds | non-null | profile-defined min/max; no fractional, exponent, boolean, null or overflow |
+| `nbf` | exactly 1 where profile requires | integer NumericDate seconds | non-null when present | same NumericDate range and trusted-time skew policy |
+| `exp` | exactly 1 | integer NumericDate seconds | non-null | greater than iat; profile-defined maximum lifetime and absolute range |
+| `agent_id` | exactly 1 in host profile | stable agent identifier string | non-null | host mapping must independently confirm it |
+| `task_id` | exactly 1 in task-scoped profile | canonical task identifier string | non-null | exact match to trusted assignment resolution |
+| `role` | exactly 1 in task-scoped profile | enumerated role string | non-null | exact match to trusted assignment role |
+| `workspace_id` | exactly 1 in multi-tenant profile | canonical workspace identifier string | non-null | exact match to trusted host workspace |
+| extension claims | 0…N only by registry | exact registered type/cardinality/grammar | registry-defined; default non-null | versioned semantics; unknown names rejected |
+
+The profile must state the exact NumericDate lower/upper bounds and maximum assertion lifetime before a real issuer is selected. No implementation may infer broader ranges from a library default. Required claims cannot be null. Optional claims are absent unless their registered schema explicitly permits null. If an issuer profile does not use one of the host-specific claims, a versioned profile mapping must state how the host resolves the corresponding trusted value; absence is not replaced by a caller-supplied field.
+
+### 8.2 Lexical number validation
+
+JSON parsing must preserve the original numeric lexeme for security-relevant numeric claims until validation completes. Reject integer lexical `-0` before conversion to a host integer, because a conventional parser may collapse it to numeric zero. Reject negative-zero floating/exponent forms (for example `-0.0`, `-0e0`), all fractional/exponent forms for integer NumericDate claims, booleans, non-finite values and out-of-range integers. The raw token signature remains verified over original compact bytes; lexical validation is applied to the decoded JSON token representation before a typed result is issued.
+
+### 8.3 Verified result authenticity
+
+A verified result is not trusted merely because it has a particular class/type name. The runtime trust path uses one parser and one verifier-produced immutable result. Downstream journal/policy/dispatch consumers do not independently reparse the token.
+
+The result must be unforgeable to untrusted callers by one of these qualified boundary models:
+- a process/module boundary in which only the verifier can construct the result and callers cannot access mutable internals; or
+- an opaque authenticated envelope/MAC/signature produced by a verifier-controlled key, with consumers verifying integrity, verifier identity, request ID, audience, token digest, trust-root epoch, parser/profile/schema version, issue time and expiry.
+
+A Python dataclass, private naming convention or frozen attribute alone is not a security boundary. Cross-request, cross-tenant, cross-operation or expired result reuse is denied. Copying an authentic result does not authorize a different request.
+
+## 9. Evidence requirements
 
 A future implementation review must preserve:
 - exact parser/library versions and build digests;
@@ -105,7 +144,7 @@ A future implementation review must preserve:
 
 Synthetic parser tests do not qualify issuer trust, key custody, workload identity or production deployment.
 
-## 9. Disposition
+## 10. Disposition
 
 S-18 is addressed at design level only. No parser, verifier, journal, adapter or dispatch code has been modified or tested by this proposal. Provider/library selection and qualification remain open. Implementation remains NO-GO.
 
