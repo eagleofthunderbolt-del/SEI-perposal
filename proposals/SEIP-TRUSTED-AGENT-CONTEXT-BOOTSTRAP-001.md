@@ -207,3 +207,31 @@ Current branch head at this update: `4b4652d201cec502a1bf383d7824e92898a98088`.
 The pull-request workflow run `51020158530` for that exact head completed with conclusion `success`; its job confirms the dependency installation and `python -m unittest -v` test step succeeded. The corresponding push run `51020163933` also showed the test step completed successfully, although its post-job cleanup was still running at the time of inspection.
 
 This is a synthetic conformance result only. It does not change the trust status, establish replay protection, authenticate the caller, or qualify a canonical Gate invocation.
+
+
+## 13. Atomic replay-consumption prototype
+
+A single-host reference implementation has been added under `identity-prototype/`:
+
+- `replay_store.py`: SQLite-backed one-time consumption of the `(issuer, jti)` pair.
+- `test_replay_store.py`: concurrency, duplicate, expiry-grace, issuer namespace, and fail-closed storage tests.
+- `README.md`: invocation order, crash semantics, and deployment limitations.
+
+### Atomicity model
+
+The store uses a durable SQLite database, starts each consume operation with `BEGIN IMMEDIATE`, prunes only entries outside the verifier's expiration grace, and inserts into a table whose composite primary key is `(issuer, token_id)`. The uniqueness constraint is the final arbiter. Concurrent callers for the same assertion serialize; exactly one insert can commit. A duplicate returns false. A database or locking error raises an error and must be handled as denial, never as permission.
+
+### Test evidence
+
+The combined synthetic suite contains **27 tests**: 19 signed-context verifier tests and 8 replay-store tests. GitHub Actions run `51020474718` completed successfully for the corrected replay-store implementation, including the `python -m unittest -v` step. An earlier run against the first draft of the storage-failure test failed because connection-open errors were not wrapped in the fail-closed exception. The implementation was corrected to include connection creation in the guarded error path; the subsequent run passed. The failed run is retained as useful regression evidence, not hidden.
+
+### Security and recovery limits
+
+- This is a **single-host SQLite reference primitive**, not distributed replay prevention. It must not be treated as safe shared state across multiple hosts or unqualified network filesystems.
+- The host, filesystem, database path, file permissions, backups/restores, and storage durability remain in the trusted computing base.
+- Consumption is an at-most-once authorization gate, not exactly-once action execution. If a process crashes after consuming the assertion but before the protected action, the assertion is spent. Recovery needs a newly issued assertion or a separate durable operation protocol.
+- The intended call order is: fully validate signature and claims; resolve independent task/role/snapshot expectations; then atomically consume immediately before the protected action. Any consumption failure denies the action.
+- Revocation remains a supplied verifier input; this prototype does not implement a live revocation feed or atomic revocation/consume coordination.
+- No production trust root, authenticated agent identity, workload attestation, multi-host service, or canonical SEI Gate integration is established.
+
+**Status: SINGLE-HOST SYNTHETIC REPLAY TESTS PASS / DISTRIBUTED REPLAY SAFETY NOT ESTABLISHED / TRUST PROVIDER NOT ESTABLISHED / CANONICAL MEMORY GATE NOT RUN.**
