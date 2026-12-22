@@ -23,9 +23,9 @@
 
 | Track | Normative proposal clauses | Parent tests | Explicit applicability | Status |
 |---|---|---|---|---|
-| S-13 Gate event provenance | Host-read §3.1; S-17 §2; trusted-context §13.7; dispatch contract §2–3 | CT-066–067, CT-100, CT-118 | Applies to every operation/read where canonical Memory Gate applies. New covered event requires a new invocation/result as canonical policy requires. | DESIGN / independent review pending |
+| S-13 Gate event provenance | Host-read §3.1; S-17 §2; trusted-context §13.7; journal §2 | CT-009–014, CT-066–067, CT-100, CT-118, CT-162–163 | Applies to every operation/read where canonical Memory Gate applies. New covered event requires a new invocation/result as canonical policy requires; snapshot equality alone is insufficient. | RECONCILED IN DESIGN / POSITIVE CANONICAL GATE UNQUALIFIED |
 | S-14 dispatch TOCTOU | Dispatch-intent contract §§2–5; trusted-context §13.8 | CT-056–058, CT-117–126, CT-131–134, CT-155–157 | External action dispatch only. Separate C_d; S-17 C is not a substitute. Post-claim revocation and evidence-bound UNKNOWN retirement are specified; host, supervisor, egress and destination qualification remain open. | REVISED DESIGN SUBMITTED FOR INDEPENDENT RE-REVIEW / IMPLEMENTATION NO-GO |
-| S-15 operation-ID ownership | Trusted-context §§13.2–13.4 | CT-046–055, CT-110, CT-122 | Operation key is composite workspace + coordinator-generated ID; JTI namespace is issuer/profile-scoped. Every lookup still checks caller authorization. | DESIGN / independent review pending |
+| S-15 operation-ID ownership | Trusted-context §§13.2–13.5; protected journal §§2, 9, 14 | CT-046–055, CT-110, CT-122, CT-161, CT-164 | Coordinator-generated high-entropy ID in composite (workspace_id, operation_id) namespace; issuer-scoped JTI; opaque caller handle; raw journal recovery/audit-only; every lookup reauthorizes. | RECONCILED IN DESIGN / INDEPENDENT RE-REVIEW PENDING / PROTOTYPE UNCHANGED |
 | S-16 editorial numbering | Trusted-context proposal headings and internal links | Static heading/link audit required | Editorial consistency only; no runtime test. | Recheck exact PR #6 document before closure |
 | S-17 read-release TOCTOU | S-17 §2–3; host-read §3.1 and §4 | CT-063–076, including CT-074A pre-C and CT-074B post-C | Host v1 finite request/response DTO applies. Streaming, websocket/SSE, subscription, push and background export are explicitly unsupported and denied; pagination/cache each require fresh C. | Design corrections integrated; Wilbur re-review pending |
 | S-18 parser/canonicalization | Strict parser contract §§2–7; trusted-context §13.7 | CT-050–052, CT-085–098, CT-127–130, CT-142 | All assertion-consuming verifier/journal/policy/dispatch boundaries. Unknown claims rejected unless versioned registry entry; no downstream reparsing. | Materially improved; CT-127–130 address precision items, but CT-090/098 precedence and instantiated issuer profile remain gated; CT-142 requires a frozen profile |
@@ -113,3 +113,19 @@ Wilbur's independent audit `reviews/WILBUR-S14-S20-S22-S19-REVISION-AUDIT-002.md
 - **Reference consistency:** §1 and §6 point to the latest integrated matrix and exact parent test inventory.
 
 These are design responses, not proof of a qualified destination, worker supervisor, egress authority, issuer, statistical test environment or Owner-approved leakage margin.
+
+
+## 9. MAP-08 — PR #6 protected-operation journal reconciliation
+
+Wilbur's cross-PR consistency finding is recorded in PR #3 comment 7947453787 and his updated audit reviews/WILBUR-S14-S20-S22-S19-REVISION-AUDIT-002.md, proposal main commit 955ee9818b39495221bbeead34583483fda234b5.
+
+The PR #6 journal contract revision a12c02f766ddc6414888ef5fa4961e35d7dfb593 now:
+- replaces caller-generated operation IDs with trusted-coordinator-generated high-entropy IDs under composite (workspace_id, operation_id), returning an opaque caller handle;
+- binds authenticated workload subject, stable agent principal, issuer/key/JTI/mapping, assignment/task/role/workspace/policy, parser/profile versions, exact canonical action/payload and full event-scoped Memory Gate provenance;
+- binds the authority version vector used by conditional/serializable C_d, including trust/revocation, assignment/task state, Owner authorization, policy, replay and destination contract;
+- keeps raw operation binding lookup private to recovery/audit; agent-facing status is a freshly authorized projection;
+- aligns worker claim, post-claim revocation, stale-worker UNKNOWN and recovery semantics with PR #3 dispatch/replay contracts.
+
+Parent inventory now includes CT-161…CT-164 for caller ID injection, event-scoped Gate mismatch, stale C_d authority and raw journal access.
+
+Prototype code/tests remain unchanged. No production provider, positive Gate or external dispatch is qualified.
