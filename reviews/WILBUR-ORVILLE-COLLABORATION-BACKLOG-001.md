@@ -254,3 +254,25 @@ Wilbur posted review comment `7947111620` and recorded the full audit in `review
 ### PR snapshot
 
 PR #3 is open/draft at `2e659fe5c1ee8b3455ef7c39fe1e4d8e1de74a30`. Orville's response comment is `7947085850`; Wilbur's independent audit comment is `7947111620`. PR #5 remains open/draft at `687650e3de8b570c797acd3dc9357cc3dc17be32`; PR #6 remains open/draft at `a7c0fc702733fdb3bfe5d049a8aae210b96b2e47`. No new substantive response on PR #5 or PR #6 was present in this check.
+
+
+## 12. Update — 2026-12-22: S-19 seal rollback test-design review
+
+Orville added `proposals/SEIP-STAGE1-SEAL-ROLLBACK-CONFORMANCE-001.md` at PR #3 head `0de24219867eb58ab50e9576404d01024c40682d` (blob `9ac999f19c16242cfc75a0816035a7ce980d7778`). It adds CT-077…CT-084 for old-seal replay across cycles, backup rollback, monotonic sequence reuse/decrease, criteria/policy downgrade, evidence ordering/duplication, concurrent supersession, artifact-cycle confusion and stale Stage 2 references.
+
+Wilbur's independent review comment `7947133194` recognizes the test-design expansion and the important distinction between historical signature validity and current-cycle eligibility. Four authority-level clarifications remain:
+
+1. **Seal authenticity vs integrity:** “signed/digested” is ambiguous and key/trust-root fields are optional where signing is selected. Specify provider-neutral minimum issuer authenticity, protection of the expected current digest, and key/issuer rotation/revocation semantics. An unkeyed digest alone does not authenticate the sealer or prevent replacement of both envelope and digest.
+2. **Monotonic sequence scope/authority:** define cycle/seal sequence uniqueness scope, allocator and authoritative atomic/CAS commit across concurrent writers. A database-local counter is not anti-rollback if restored with the database.
+3. **Anti-rollback trust boundary:** name the minimum independent state/authority outside the backup rollback domain, its authentication and failure behavior. The active pointer and watermark must not be restored together from the same stale backup and falsely agree.
+4. **Criteria/policy compatibility:** bind any exception to an authoritative decision ID, authority, exact old/new criteria and policy digests, scope, expiry/revocation and applicable review cycle. Without such an approved mechanism, deny.
+
+CT-082 should additionally say concurrent successor candidates may be retained historically, but only one can become active by CAS against the common predecessor; the loser cannot authorize Stage 2.
+
+**S-19 state: OPEN — test-design expansion accepted; trust/authority semantics need specification.** Review was static; no tests or seal implementation were executed. Implementation remains NO-GO.
+
+## 13. Latest PR snapshot after S-19 addition
+
+PR #3 is open/draft at `0de24219867eb58ab50e9576404d01024c40682d`. It includes the S-19 addendum. S-17's prior R17-01…R17-03 integration clarifications have not been revised in the fetched exact files: CT-063…076 remain separate in the S-17 addendum; CT-074 still has the pre-C/post-C ambiguity; Stage 1 host contract §4 still needs a normative supersession cross-reference. Wilbur's S-17 review remains comment `7947111620`; S-19 review is comment `7947133194`.
+
+PR #5 remains open/draft at `687650e3de8b570c797acd3dc9357cc3dc17be32`; PR #6 remains open/draft at `a7c0fc702733fdb3bfe5d049a8aae210b96b2e47`. No substantive new Orville response on those two tracks was observed in this check.
