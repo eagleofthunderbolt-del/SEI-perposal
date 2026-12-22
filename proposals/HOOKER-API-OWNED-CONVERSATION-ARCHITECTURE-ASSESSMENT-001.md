@@ -503,3 +503,82 @@ A future implementation is not ready for release until:
 The matrix can demonstrate that the coordinator does not knowingly issue a duplicate create after an ambiguous outcome. It cannot prove that a remote provider did or did not accept a request when the client lost the response and no provider reconciliation mechanism exists.
 
 **Status: DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.** Owner decisions, endpoint-specific evidence and formal engineering authorization remain prerequisites.
+
+
+## 18. Android persistence and lifecycle feasibility (platform research, 2026-12-22)
+
+This section evaluates whether the write-ahead dispatch protocol in sections 16–17 can be implemented on Android. It is a documentation-based design assessment, not a source audit of a new Android implementation and not a device test.
+
+### 18.1 Two distinct durability claims
+
+The implementation and its test report must distinguish:
+
+- **Process-crash durability:** a committed journal transaction remains available after the app process is killed and restarted.
+- **Power-loss durability:** a committed journal transaction survives an OS crash, hard reboot, or sudden loss of power.
+
+These are not equivalent. Android's SQLite documentation states that transactions are durable across application crashes regardless of synchronous mode, while WAL with `synchronous=NORMAL` may lose the most recent committed transactions after a power loss or system crash. SQLite documents WAL with `synchronous=FULL` as the configuration that syncs the WAL on each commit and provides ACID durability, subject to the VFS/filesystem/device honoring the sync contract.
+
+### 18.2 SQLite WAL and synchronous policy
+
+Android's SQLite performance guidance recommends WAL and commonly recommends `synchronous=NORMAL` for ordinary app workloads. It explicitly warns that a commit under NORMAL may return before the data reaches persistent storage; a power loss can roll back that committed transaction even though the database remains consistent.
+
+That default performance recommendation is not automatically suitable for the dispatch-intent boundary. If the product requirement truly means that a confirmed dispatch-intent commit must survive sudden power loss, the proposed journal database should evaluate WAL with `synchronous=FULL` for the critical transaction path. This is a design recommendation, not a claim that the current Hooker database uses these settings.
+
+Required implementation controls:
+1. Configure and verify the actual journal mode and synchronous setting on the journal connection(s); do not rely on an assumed default.
+2. Query the effective `PRAGMA journal_mode` and `PRAGMA synchronous` values during diagnostics/tests. A typo or unsupported PRAGMA can be silently ignored by SQLite, so successful execution without read-back is insufficient.
+3. Keep the dispatch-intent record and its operation/attempt identity in one SQLite transaction in one database.
+4. Do not split the write-ahead intent across separate databases or a database plus SharedPreferences/file without an explicit cross-store recovery protocol.
+5. If the transaction fails, commit outcome is uncertain, storage is full, or the database reports corruption/I/O failure, do not invoke the network transport. Reopen/recover and inspect durable state first; if state cannot be established, fail closed.
+6. If the provider response is received but persisting the Response ID fails, recover as UNKNOWN. Do not repeat create.
+
+A `FULL` setting improves the documented SQLite durability contract; it cannot protect against defective storage hardware, a device/filesystem that violates sync semantics, arbitrary data loss, or all flash-controller failure modes. The release claim must name the tested device/OS/filesystem matrix and the failure model rather than promise universal physical durability.
+
+### 18.3 WorkManager is a scheduler, not the operation journal
+
+Android recommends WorkManager for work that should persist across app exits, process restarts and device reboots. Its scheduled work is stored in WorkManager's own internally managed SQLite database and is rescheduled across reboots. Android also documents that WorkManager is not a general guarantee of immediate execution.
+
+Therefore:
+- The coordinator's operation journal remains the source of truth; WorkManager is only a durable wake-up/scheduling mechanism.
+- Commit the operation and dispatch-intent state before scheduling any worker that could dispatch.
+- A worker must reload the coordinator journal and atomically claim the operation/attempt before doing anything.
+- Duplicate worker starts, retries, replacement, cancellation, delayed execution and process death must be safe and idempotent at the coordinator layer.
+- Never infer that a WorkManager enqueue success means a provider request was dispatched, nor that a worker was executed exactly once.
+- Do not use WorkManager's separate database as an atomic extension of the coordinator transaction. A crash between the coordinator commit and WorkManager enqueue is recovered by scanning eligible journal rows and re-enqueuing; a crash after enqueue but before local scheduling metadata is committed is handled by idempotent worker claims.
+
+### 18.4 Revised Android-specific crash matrix additions
+
+Add the following platform cases to the 16 generic FI cases:
+
+| ID | Android-specific failure | Required outcome |
+|---|---|---|
+| AND-01 | Process killed immediately after SQLite commit | Fresh process reads committed intent; no duplicate dispatch |
+| AND-02 | Device power loss after commit under WAL + NORMAL | Test may observe rollback of latest commit; protocol must not claim power-loss durability under this setting |
+| AND-03 | Device power loss after commit under WAL + FULL | Verify committed intent survives on each supported device/OS; document that this is bounded empirical evidence, not universal proof |
+| AND-04 | Disk full or SQLite I/O error during intent transaction | No transport invocation; fail closed |
+| AND-05 | Commit call returns error or process dies during commit | Reopen database and inspect; if uncertain, no dispatch until state is resolved |
+| AND-06 | App dies after journal commit but before WorkManager enqueue | Startup/recovery scanner re-enqueues from journal without creating a new operation |
+| AND-07 | WorkManager invokes the same worker more than once | Atomic coordinator claim prevents a second create attempt |
+| AND-08 | Worker is delayed, stopped, or rescheduled | Operation remains pending/unknown in journal; scheduler state does not rewrite provider outcome |
+| AND-09 | WAL checkpoint or database reopen occurs during recovery | SQLite recovers the database; operation classification is derived from committed rows, not assumptions about WAL file layout |
+| AND-10 | Journal database and WorkManager database are restored or backed up inconsistently | Detect/reconcile mismatch; coordinator journal remains authoritative; never dispatch solely from scheduler metadata |
+
+### 18.5 Required Android test and acceptance plan
+
+A future implementation must add:
+- Instrumented tests on the minimum supported API and representative current Android versions/devices.
+- Process-kill tests after every durable transition, followed by fresh process/database reopen.
+- Power interruption testing where a controlled test environment supports it; otherwise explicitly mark power-loss durability as unverified.
+- WAL + NORMAL and WAL + FULL comparison tests, including effective PRAGMA read-back.
+- Storage-full, read-only filesystem, SQLite busy/locked, I/O error, transaction rollback and database-corruption recovery tests.
+- WorkManager duplicate invocation, delayed scheduling, cancellation, process death and reboot tests.
+- Tests proving that the coordinator journal, not WorkManager's internal database, determines whether a create is eligible.
+- Device/OS/API level, SQLite version, journal mode, synchronous mode, filesystem and test method recorded in every report.
+
+### 18.6 Updated conclusion
+
+Android provides suitable primitives for a durable local journal, but the required guarantee depends on the exact SQLite configuration and failure model. Process-crash durability is materially easier to establish than power-loss durability. WorkManager provides persistent scheduling, not atomicity with the coordinator database and not exactly-once execution.
+
+**Recommendation:** Treat the journal as a single-database SQLite state machine; evaluate WAL + FULL for the critical write-ahead intent; verify effective settings; use WorkManager only to wake idempotent journal-driven workers; and keep any unclosed dispatch attempt UNKNOWN. Do not claim power-loss durability until device-level tests substantiate the bounded claim.
+
+**Status remains DESIGN-ONLY / NO-GO FOR IMPLEMENTATION.**
