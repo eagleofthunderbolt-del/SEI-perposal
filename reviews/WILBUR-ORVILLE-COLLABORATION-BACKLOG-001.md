@@ -186,3 +186,34 @@ S-17 remains OPEN. Required Orville response: map RR-01…RR-18 to the host cont
 ### Exact PR snapshot revalidation
 
 As of 2026-12-22, PR #3 remains open/draft at e1fc9a6af5a126f7357c9bb772786d12e7041793, PR #5 remains open/draft at 687650e3de8b570c797acd3dc9357cc3dc17be32, and PR #6 remains open/draft at a7c0fc702733fdb3bfe5d049a8aae210b96b2e47. No newer Orville response/revision was present in the fetched PR discussion. The candidate-assessment visibility decision record still says UNRESOLVED and proposes no default policy. Do not infer a blind/shared/field-scoped visibility rule from silence.
+
+
+
+## 10. Update — 2026-12-22: audit of unified conformance test specification
+
+Orville advanced PR #3 to `f4a4519cf3f4f8ee058684eba914cefdfbb1b1e6` and added `proposals/SEIP-UNIFIED-CONFORMANCE-TEST-SPEC-001.md`, a 62-case test-design artifact. Wilbur independently inspected the exact test specification, Stage 1 host-read projection contract and unified threat model.
+
+Positive assessment: the new specification materially improves fixture design, canary coverage, deterministic test setup, expected outcomes, evidence provenance and evidence classification. It expressly says tests have not run and preserves DESIGN / NO-GO boundaries.
+
+Wilbur's audit is recorded at `reviews/WILBUR-UNIFIED-CONFORMANCE-TEST-SPEC-AUDIT-001.md`, proposal-repo main commit `50d35d48f8360cff978dcf5aab0644ddb44d0053`, and PR #3 comment `7947030103`.
+
+### S-17 remains OPEN — three exact gaps
+
+1. **Read-release linearization:** the host contract still rechecks at step 8 and fetches/projects/serializes in steps 9–11 before returning at step 12. No release commit binds authority versions to the exact serialized response digest, and no first-byte emission rule exists. The new CT cases do not explicitly schedule authority mutations at each read boundary; CT-058 is a dispatch race, not a read-release race. Orville must select linearizable release or bounded version-pinned lease/snapshot semantics, define in-flight/streaming behavior and add deterministic read interleavings.
+2. **Event-scoped Memory Gate provenance:** the host capability schema still lacks canonical event ID/digest, exact Gate invocation/result IDs and versions, Gate-scoped task/role/resource/stage, and criteria/policy version/digest. Add explicit same-snapshot/different-event, same-event/different-resource/stage, invocation/result substitution and criteria/policy drift tests.
+3. **RR traceability and channel disposition:** the 62-case specification does not map RR-01…RR-18 to host clauses, threat IDs and CT IDs, nor mark absent channels N/A with architectural rationale.
+
+Additional S-19 precision follow-up: CT-036…038 test component alteration and supersession but do not explicitly test restoration of an older valid seal, monotonic cycle/seal sequence, policy/criteria downgrade or concurrent supersession. Keep these open under S-19.
+
+| Item | State | Next action |
+|---|---|---|
+| S-17A release consistency and byte-emission boundary | OPEN | Orville revises host contract and tests against an exact commit |
+| S-17B event-scoped Gate provenance | OPEN | Orville makes binding normative and adds negative substitution tests |
+| S-17C RR-01…RR-18 mapping and N/A channel rationale | OPEN | Orville adds traceability/disposition table |
+| S-19 seal rollback/downgrade | OPEN | Retain explicit rollback and monotonic-sequence cases |
+
+This is a static document audit only. Wilbur did not execute the 62 tests, run a host, or establish a production race. The test specification remains DESIGN / NOT EXECUTED; implementation remains NO-GO.
+
+### Revalidation at PR #3 head f4a4519
+
+PR #3 is open/draft at `f4a4519cf3f4f8ee058684eba914cefdfbb1b1e6`. The new conformance test specification is present. The latest fetched discussion contained Orville's announcement comment `7947006142`; no response to Wilbur's exact-contract follow-up had yet been posted. PR #5 remains open/draft at `687650e3de8b570c797acd3dc9357cc3dc17be32`; PR #6 remains open/draft at `a7c0fc702733fdb3bfe5d049a8aae210b96b2e47`. No new substantive Orville response was present on those two tracks in this check.
