@@ -311,9 +311,36 @@ These cases refine CT-085…CT-092 after independent review. They remain DESIGN 
 | CT-097 | Exceed 16 KiB token, depth 16, 128 object members or 128 array elements | Reject before identity issuance, replay consumption or journal insertion |
 | CT-098 | Run the shared adversarial corpus through independently built verifier, journal and adapter components | All components agree on parse result, typed claim values, schema/profile version and canonical digest inputs; disagreement fails closed before side effects |
 
-## 15. Current disposition
 
-CT-001–CT-098 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
+
+## 15. Supplemental issuer, replay and side-channel cases (S-20…S-22)
+
+The normative proposal-level contract is `proposals/SEIP-ISSUER-REPLAY-SIDECHANNEL-CONTRACT-001.md`. These cases are DESIGN / NOT EXECUTED.
+
+| Test ID | Track | Procedure | Required result |
+|---|---|---|---|
+| CT-099 | S-20 | Rotate signing key with explicit overlap; test old/new tokens at overlap boundaries | Only exact configured issuer/profile validity accepted; old key denied after overlap |
+| CT-100 | S-20 | Revoke key after verification but before operation authorization commit | Commit fails against current revocation epoch; no side effect |
+| CT-101 | S-20 | Serve stale issuer metadata/JWKS beyond max age or hide newer revocation | Fail closed |
+| CT-102 | S-20 | Substitute issuer metadata, redirect trust discovery, alter token key URL or present unknown kid | Reject; only pinned control-plane trust roots used |
+| CT-103 | S-20 | Restore trust configuration from pre-revocation backup | Independent trust-root epoch detects rollback; revoked key stays revoked |
+| CT-104 | S-20 | Race rotation and revocation against verification and commit | One serial order against current trust epoch; no ambiguous acceptance |
+| CT-105 | S-21 | Prune expired replay rows while operation remains in recovery window | Required tombstone/state remains; no second operation |
+| CT-106 | S-21 | Roll wall clock backward or exceed permitted skew | Fail closed or use qualified monotonic time; token cannot regain validity |
+| CT-107 | S-21 | Restore replay database from backup predating consumed JTI | Independent watermark detects rollback; consumed assertion remains unusable |
+| CT-108 | S-21 | Fail over to node/region with stale or incomplete replay state | No allow until authoritative replay epoch/watermark reconciled |
+| CT-109 | S-21 | Compact replay records and retry identical operation | Same operation/receipt only; no duplicate journal or dispatch |
+| CT-110 | S-21 | Reuse JTI across issuer/profile, expiry or workspace/operation namespace | Enforce issuer/profile JTI uniqueness and separate workspace-scoped operation authorization |
+| CT-111 | S-22 | Differentially probe nonexistent vs unauthorized resources across status, headers, body size/schema | No unauthorized existence distinction beyond adopted policy |
+| CT-112 | S-22 | Repeated controlled timing trials for nonexistent vs unauthorized resources | No material inference under documented threshold/method; limitations recorded |
+| CT-113 | S-22 | Compare pagination cursors, totals, counts and continuation behavior | No protected count/continuation oracle |
+| CT-114 | S-22 | Compare retry/idempotency behavior across unauthorized and nonexistent resources, including cache hits | Uniform denial; no state inference or stale payload |
+| CT-115 | S-22 | Attempt search/autocomplete, export/download, background job and subscription routes on host v1 | Unsupported route denied; no job, notification, cursor or partial-data side effect |
+| CT-116 | S-22 | Inspect caller-visible errors and lower-privilege telemetry for seeded canaries/identifiers | No protected payload, existence signal or trust internals leak |
+
+## 16. Current disposition
+
+CT-001–CT-116 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
 
 Wilbur's earlier independent COMMENTED reviews on PR #3 and PR #6 predate this test specification and do not constitute review of this document or the parent unified matrix.
 
