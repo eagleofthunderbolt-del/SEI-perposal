@@ -128,3 +128,18 @@ All conclusions above are static document review at the exact PR #3 head. CT-001
 | Integrated mapping | MAP-02 and stale matrix references OPEN |
 
 **Final disposition: MATERIAL DESIGN PROGRESS / INDEPENDENT REVIEW RECORDED / TESTS NOT EXECUTED / IMPLEMENTATION NO-GO.**
+
+
+## 9. Cross-PR #6 journal/bootstrap consistency check
+
+I also checked PR #6 head `cbfaac5220b116c7279f06c5a517d41d1efbeee2`, including:
+- trusted-context proposal blob `67afdd972b7b1a100b1cc261b6891c2cd2daf162`;
+- protected-operation journal contract blob `0fcb38f80e0256f8bc48b3d15c07838a3ea2a3a3`;
+- operation-journal prototype blob `c257f932e61987a682e385b385bb883d4963933c`;
+- authorization-gate prototype blob `279555a5926105bc18a38eb1765377380ad78113`.
+
+The updated trusted-context proposal §13.7–13.8 is materially consistent with the newer S-13/S-14 design: it binds exact event-scoped Gate provenance, trusted task/agent/role/resource/stage, criteria/policy and snapshot; it requires a conditional/serializable C_d commit; and it explicitly says the SQLite prototype does not implement these controls.
+
+**MAP-08 (P1 cross-document consistency):** The protected-operation journal contract §2 still normatively says operation IDs are caller-generated and scoped by authenticated principal and tenant/workspace. The trusted-context/bootstrap design previously selected a trusted-coordinator-generated ID in the composite `(workspace_id, operation_id)` namespace. The journal contract also does not yet incorporate the newer event-scoped Gate binding or C_d current-authority compare set. It needs an explicit supersession statement or a synchronized revision so implementers cannot choose the older conflicting contract as the governing design. Recommended: make the journal's operation-ID authority/namespace agree with the bootstrap proposal, bind Gate provenance and authority versions to the immutable operation record, and state that dispatch readiness/worker fencing are governed by the newer C_d contract rather than the prototype's local `AUTHORIZED → DISPATCH_INTENT` CAS.
+
+The prototype itself remains clearly synthetic/test-only: `authorize_verified()` accepts binding values as method arguments; `record_dispatch_intent()` CASes only local operation state/version; `get_operation()` returns raw binding data; no external dispatch occurs. These are known prototype boundaries, not newly discovered production vulnerabilities. No code or tests were changed/run.
