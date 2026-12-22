@@ -296,9 +296,24 @@ These tests cover parser differentials and canonicalization disagreement across 
 | CT-091 | T-19; canonical payload differential | Mutate key order, absent-vs-null, number, Unicode, array order and unknown fields | Versioned canonicalization is deterministic; ambiguous/unsupported forms reject |
 | CT-092 | T-19; version skew | Change parser/schema/canonicalization version between verification, journal and dispatch | Reject mixed versions before operation insertion or dispatch intent |
 
-## 14. Current disposition
 
-CT-001–CT-092 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
+
+## 14. Supplemental strict parser edge cases (S-18 review refinement)
+
+These cases refine CT-085…CT-092 after independent review. They remain DESIGN / NOT EXECUTED.
+
+| Test ID | Procedure | Required result |
+|---|---|---|
+| CT-093 | Mutate unused pad bits in header, payload and signature base64url segments while preserving decoder output | Reject each noncanonical segment; decode/re-encode equality required |
+| CT-094 | Include NaN, Infinity and -Infinity in registered extension claims at top-level and nested locations | Reject non-standard JSON constants at every depth |
+| CT-095 | Add unknown claims, unknown header members and unregistered extension claims | Reject under default profile; only exact versioned registered extensions may be accepted |
+| CT-096 | Supply escaped/literal Unicode, NFC/NFD variants, surrogate escapes and invalid scalar values in issuer/audience/subject/agent identifiers | Exact scalar-sequence comparison; invalid surrogates reject; no silent normalization or identity rewrite |
+| CT-097 | Exceed 16 KiB token, depth 16, 128 object members or 128 array elements | Reject before identity issuance, replay consumption or journal insertion |
+| CT-098 | Run the shared adversarial corpus through independently built verifier, journal and adapter components | All components agree on parse result, typed claim values, schema/profile version and canonical digest inputs; disagreement fails closed before side effects |
+
+## 15. Current disposition
+
+CT-001–CT-098 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
 
 Wilbur's earlier independent COMMENTED reviews on PR #3 and PR #6 predate this test specification and do not constitute review of this document or the parent unified matrix.
 
