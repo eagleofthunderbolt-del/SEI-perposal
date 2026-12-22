@@ -253,3 +253,24 @@ Added `proposals/SEIP-DISTRIBUTED-REPLAY-CONSUMPTION-CONTRACT-001.md` as a desig
 The document deliberately does not select a cloud vendor or claim a distributed implementation exists. It also identifies the crash window between replay consumption and operation-journal persistence, which must be addressed before claiming crash-safe integration.
 
 **Status: DISTRIBUTED CONTRACT PROPOSED / NO MULTI-NODE IMPLEMENTATION / NO FAILURE-INJECTION EVIDENCE / NO TRUST PROVIDER / NO CANONICAL GATE.**
+
+
+## 16. Verify-then-consume authorization adapter
+
+Added `identity-prototype/authorization_gate.py` and `identity-prototype/test_authorization_gate.py`.
+
+The adapter takes the signed assertion and explicit verifier inputs, runs full signature/claim verification first, and then consumes the verified issuer/JTI pair in the replay store. It returns a verified context only after consumption succeeds. A duplicate is denied; replay-store errors propagate and must stop the protected action. Verification and consumption use the same effective timestamp to avoid inconsistent expiry decisions across the two stages.
+
+Four new tests cover:
+- valid assertion verified and consumed;
+- same assertion cannot authorize twice;
+- invalid claims do not consume the token;
+- replay-store unavailability does not return an authorization context.
+
+The combined synthetic suite now contains **31 tests**. GitHub Actions run `51021051844` for adapter code commit `2aa0219c08b5d85ab474d38c1210041c70a21aa4` completed the `python -m unittest -v` step with **31 tests, OK**. The latest adapter/documentation branch commits do not change the verifier, replay-store, or adapter test code.
+
+### Adapter limits
+
+This is still a local test harness. The caller-supplied issuer map, public keys, expected task/role/agent/snapshot values, and authorization policy are not authenticated by the adapter. The adapter is not an action gateway and does not atomically couple replay consumption with an external operation journal or action dispatch. A crash after consume but before action remains an unresolved operation, not permission to replay.
+
+**Status: VERIFY-THEN-CONSUME SYNTHETIC ADAPTER TESTED / TRUSTED CALLER NOT ESTABLISHED / DISTRIBUTED REPLAY SERVICE NOT IMPLEMENTED / CANONICAL MEMORY GATE NOT RUN.**
