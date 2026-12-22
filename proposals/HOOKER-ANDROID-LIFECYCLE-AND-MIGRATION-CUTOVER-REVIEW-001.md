@@ -168,6 +168,53 @@ The Android API documentation states that without `FLAG_RETRIEVE_INTERACTIVE_WIN
 
 This correction narrows the implementation recommendation to public APIs and identifies the missing configuration prerequisite. It remains a static design assessment; no Hooker implementation or device test was performed.
 
+### 4.6 Destination postcondition: distinguish entry, action, rendering, and persistence
+
+A fresh source inspection of Hooker PR #18 head `80e653b55459448b8d4bd0c2507c455d6d8fc3ce` clarifies the actual submission-verification boundary.
+
+**Observed implementation path:**
+- `insertSourceResponse()` invokes `ACTION_SET_TEXT`, refreshes the composer node, and compares its text with the exact source response. This establishes a composer read-back condition only.
+- `submitVerifiedEntry()` checks for a uniquely matching editable node and a recognized enabled Send control, persists `SUBMITTING_DESTINATION`, invokes `ACTION_CLICK`, then persists `VERIFYING_SUBMISSION`.
+- In `onAccessibilityEvent()`, both `VERIFYING_SUBMISSION` and `SUBMITTING_DESTINATION` are dispatched to `reconcileSubmission()`.
+- `reconcileSubmission()` searches for exact visible text and editable nodes. If a unique exact text match is found outside the composer, it still marks UNKNOWN because user-message identity is not established. All other paths also mark UNKNOWN.
+- A separate `verifySubmission()` method exists, but the inspected event-dispatch path does not call it. Even its positive-looking branch (empty composer plus exact visible text) marks UNKNOWN because the destination user-message identity anchor is absent.
+- `WorkflowPhaseTest` asserts that SUBMITTING, VERIFYING, and COMPLETED are distinct phases, but does not test any successful evidence-backed transition to COMPLETED.
+
+**Conclusion:** On the inspected source path, submission success is not reachable through the implemented reconciliation handler. This is more precise than saying the workflow "does not prove delivery": it currently has no positive success transition in the inspected handler. This does not show a lost message, duplicate send, or failure in the destination app.
+
+**Evidence ladder for future design:**
+
+| Level | Observable | What it supports | What it does not support |
+|---|---|---|---|
+| E0 | Exact text read back from editable composer | Text entry into a candidate composer | Send action or message creation |
+| E1 | Accessibility `performAction(ACTION_CLICK)` returns true | Framework reports the click action was performed | Destination accepted or persisted a message |
+| E2 | Composer clears after click | A UI state change consistent with submission | Identity or persistence of the submitted message |
+| E3 | Exact text appears in a non-editable conversation node | Text is rendered somewhere in the visible conversation UI | That it is the current user's message, belongs to this send attempt, or is persisted |
+| E4 | Exact text is bound to a destination-specific user-message node and a stable conversation/turn identity | Strong UI evidence that the intended user message exists in that conversation | Backend durability unless the destination exposes an authoritative receipt |
+| E5 | Authoritative destination receipt or documented API response bound to operation/conversation/message IDs | Destination-level acceptance/persistence within that API's documented semantics | Read by another person or downstream delivery |
+
+The labels E0–E5 are proposal vocabulary, not existing Hooker states or official Android guarantees. In particular, E2–E4 require a destination-specific profile and stable semantic anchors that are not established by the current source snapshot. E5 is unavailable for the reviewed consumer ChatGPT UI path on the evidence currently collected.
+
+**Required design correction:**
+1. Name the state being claimed: `COMPOSER_ENTRY_VERIFIED`, `ACTION_DISPATCHED`, `UI_MESSAGE_RENDERED`, `DESTINATION_PERSISTENCE_CONFIRMED`, and `DOWNSTREAM_DELIVERY_CONFIRMED` must not be collapsed into `SENT`.
+2. Bind each observation to workflow ID, execution ID, source-response digest, destination integration identity, conversation identity where observable, event/window identity, and observation time.
+3. Require an explicit user-message semantic anchor and an attempt-correlated postcondition before any UI-rendered success state.
+4. Keep UNKNOWN when the destination UI exposes only text or composer clearing without sufficient role/attempt identity.
+5. Do not claim durable persistence or downstream delivery from accessibility-tree observations alone.
+6. Preserve the one-shot send rule: a missing or ambiguous postcondition after dispatch is UNKNOWN, never an automatic second click.
+
+**Proposed conformance tests:**
+- E0 only: exact composer read-back must not advance to a submission-confirmed state.
+- E1 only: `performAction()` true must not advance to `SENT` or `COMPLETED`.
+- E2 only: composer clears, but no user-message anchor appears; remain UNKNOWN.
+- E3 only: exact text is rendered in a non-editable node with ambiguous role; remain UNKNOWN.
+- E4: attempt-correlated user-message node under the expected conversation may advance only to the explicitly named UI-rendered state.
+- E5: persistence state requires a separately documented authoritative receipt; no inference from UI rendering.
+- Dispatch event routes through the actual reconciliation function; tests must assert that a positive transition exists only when its evidence contract is satisfied.
+- Ensure the currently uncalled `verifySubmission()` cannot be mistaken for active verification; either wire it through the tested state machine or remove/rename it in a future authorized implementation.
+
+**Scope:** Static source and test inspection only. No Hooker source change, build, test execution, emulator/device test, or live ChatGPT UI inspection was performed. This proposal does not authorize implementation.
+
 ### 4.5 Window-ID matching is necessary but not an atomic side-effect guarantee
 
 A final limit matters for the threat model: matching the event, window, root, and target-node window IDs does not create an atomic transaction with the target app's UI.
