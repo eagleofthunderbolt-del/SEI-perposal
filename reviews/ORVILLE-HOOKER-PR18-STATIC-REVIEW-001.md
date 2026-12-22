@@ -139,3 +139,18 @@ A targeted inspection of the exact PR #18 versions of `ResponseMemoryStore.kt`, 
 **Required disposition:** Move SENT transition authority behind a narrow reconciliation method that requires a typed, validated destination-acceptance result bound to workflow ID, execution ID, source-response ID, destination app, and exact submitted content. Enforce legal state transitions atomically; make arbitrary status assignment unavailable to general callers. Test that PENDING cannot become SENT without the validated proof, terminal states cannot be silently downgraded, mismatched workflow/execution IDs are rejected, and retries remain idempotent.
 
 This remains a static design finding. Tests were inspected, not executed.
+
+
+## Follow-up — F-03 diagnostic serializer distinction
+
+A further exact-head review found that the PR does include a separate, better-instrumented traversal implementation for **diagnostic serialization**:
+
+- `AccessibilityTreeDumper` uses `TraversalState` and reports `visitedNodes`, `emittedNodes`, `truncated`, and `truncationReason`.
+- `TraversalBoundsTest` exercises depth 80/81 and node counts 3000/3001 against that serializer.
+- This is a positive control and should not be described as absent from the repository.
+
+However, the action dispatcher in `HookerAccessibilityService` does **not** use that serializer's traversal state. It separately collects `AccessibilityNodeInfo` values with a recursive `collect(node, out, depth)` function that silently returns at depth > 80 or out.size >= 3000. Its result is passed directly to composer/Send selection logic, with no completeness flag. The serializer's truncation tests therefore do not establish completeness for the action path.
+
+**Refined F-03:** Truncation reporting and boundary tests exist for read-only diagnostic serialization, but the separate action-sensitive collector remains uninstrumented and does not fail closed on truncation. The finding is limited to that action collector; it is not a claim that all Hooker accessibility traversal lacks truncation reporting.
+
+The required correction remains to share a completeness-aware traversal result with action code, or otherwise expose and enforce an explicit complete/incomplete result before any uniqueness-based side effect. Add action-path tests with the second matching composer/Send control beyond each traversal bound.
