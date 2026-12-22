@@ -168,6 +168,31 @@ The Android API documentation states that without `FLAG_RETRIEVE_INTERACTIVE_WIN
 
 This correction narrows the implementation recommendation to public APIs and identifies the missing configuration prerequisite. It remains a static design assessment; no Hooker implementation or device test was performed.
 
+### 4.7 Composer policy tests are not wired into the service decision path
+
+The exact PR #18 source also separates the tested composer policy from the runtime composer-selection logic.
+
+- `ChatGptComposerPolicy.kt` defines `ComposerCandidateEvidence` and `ChatGptComposerPolicy.recognize()`, requiring integration-identity match, visibility, editability, focusability, expected structural context, and plausible geometry.
+- `ChatGptComposerPolicyTest.kt` exercises those policy rules, including distinct Android-app and web-origin/browser/tab identities.
+- `HookerAccessibilityService.kt` references the policy's placeholder constant, but does not construct `ComposerCandidateEvidence`, call `ChatGptComposerPolicy.recognize()`, or use `IntegrationIdentity`.
+- Instead, `insertSourceResponse()` independently filters nodes by visibility, enabled/editable state, EditText class or view-ID substrings or the placeholder string, then requires one match.
+- The event handler's destination identity check is package-name equality. The service path does not bind a web destination to origin plus browser package plus tab context, despite those dimensions existing in the policy model.
+- `submitVerifiedEntry()` independently locates any visible editable node containing the exact response and a Send-labelled clickable node. It does not re-run the tested composer policy.
+
+**Conclusion:** The unit tests demonstrate the behavior of a standalone policy function, not that the runtime automation path enforces that policy. The tested identity/structure/geometry constraints therefore cannot be credited as runtime safeguards in this PR snapshot. This is a test-to-production traceability gap, not evidence that the policy itself is incorrect.
+
+**Required design correction:** Make the runtime decision path call one authoritative profile evaluator using evidence derived from the current event-bound window and target node. Require the same integration identity and structural profile at composer discovery, immediately before text insertion, and immediately before Send. Test the service orchestration (or an extracted production decision component), not only the isolated policy helper. For web integration, bind origin and tab context using evidence actually available to the accessibility provider; if the provider cannot prove them, return UNKNOWN rather than treating browser package as sufficient.
+
+**Proposed conformance tests:**
+- A policy-recognized candidate is the only candidate eligible for insertion.
+- A candidate with matching placeholder but wrong structural context is rejected by the service path.
+- A candidate with wrong integration identity is rejected even if editable and uniquely visible.
+- A web candidate with matching browser package but wrong origin or tab context is rejected.
+- The composer is re-evaluated immediately before Send; a replaced or changed node cannot inherit prior recognition.
+- A source-level/service test fails if runtime orchestration bypasses the production policy evaluator.
+
+**Scope:** Static inspection of exact PR #18 source and its unit test only. No tests were executed and no Hooker code was modified.
+
 ### 4.6 Destination postcondition: distinguish entry, action, rendering, and persistence
 
 A fresh source inspection of Hooker PR #18 head `80e653b55459448b8d4bd0c2507c455d6d8fc3ce` clarifies the actual submission-verification boundary.
