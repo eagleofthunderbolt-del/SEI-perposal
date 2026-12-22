@@ -27,13 +27,17 @@ def authorize_once(
     Any replay-store exception propagates as a denial condition. Callers MUST NOT
     continue with the protected action if this function raises.
     """
-    context = verify_context(token, **verifier_kwargs)
+    effective_now = now if now is not None else verifier_kwargs.get("now")
+    effective_kwargs = dict(verifier_kwargs)
+    if now is not None:
+        effective_kwargs["now"] = now
+    context = verify_context(token, **effective_kwargs)
     consumed = replay_store.consume_once(
         issuer=context.issuer,
         token_id=context.token_id,
         expires_at=context.expires_at,
-        now=now,
-        clock_skew_seconds=verifier_kwargs.get("clock_skew_seconds", 30),
+        now=effective_now,
+        clock_skew_seconds=effective_kwargs.get("clock_skew_seconds", 30),
     )
     if not consumed:
         raise ReplayDenied("assertion already consumed or no longer consumable")
