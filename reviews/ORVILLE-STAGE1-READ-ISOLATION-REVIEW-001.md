@@ -1,0 +1,109 @@
+# ORVILLE Stage 1 Review: Read-Isolation and Blind-Review Boundary
+
+**Status:** Static source review; proposal evidence only.  
+**Reviewer:** Orville (Big man GitHub account context).  
+**Canonical source repository:** `eagleofthunderbolt-del/SEI`  
+**Frozen source commit:** `3fef0d93d0438209a50f014eb65cf5cddd349c1c`  
+**Source tree:** `861d08b86753c7c5d3d4bb9d4b4e88e4da8bf3da`  
+**Primary sources:** `AGENTS.md`; `docs/WORKFLOW-IMPLEMENTATION-CONTRACT.md` §6, §10; `hei_core/event_store.py`.  
+**Execution status:** No source code modified; no tests or runtime experiments executed.
+
+## 1. Scope and source interpretation
+
+The workflow contract §6 defines Stage 1 as a blind first review of one immutable artifact version. The Reviewer receives only permitted artifact and technical context; implementation reasoning/history is withheld; identity is masked where feasible; actual visibility limits are recorded. Stage 1 findings, tests, limitations, packet hash and timestamp are preserved before Stage 2 context is released. A contaminated Stage 1 is invalid for blind claims.
+
+A separate read-isolation concern covers authenticated task-scoped access to EventStore records. These are related but not interchangeable:
+
+1. **Review-process confidentiality:** what the Reviewer is shown in the Stage 1 packet and host interface.
+2. **Reference-store authorization:** whether each callable read API enforces authenticated identity, assignment, task scope and field-level visibility.
+
+A safe packet-generation process does not by itself secure generic getters. Conversely, adding task-scoped getters does not prove that implementation history was withheld from the blind packet.
+
+## 2. Static findings
+
+### S1-01 — Generic read methods do not accept an actor context
+
+The following methods expose records without an `ActorContext` parameter or an in-method call to `_principal()`:
+
+- `get_task_block(block_id)`
+- `get_task_recovery(recovery_id)`
+- `get_handoff(handoff_id)`
+- `get_review(review_id)`
+- `get_candidate(candidate_id)`
+- `get_task(task_id)`
+- `list_events(entity_id=None)`
+
+`list_events(None)` returns the full event table. The filtered form scopes only by entity ID, not by authenticated actor or assignment. The other getters use record IDs/task IDs but do not establish that the caller is authorized for the record.
+
+**Impact boundary:** this is an unscoped reference-store API surface. It is not proof that an external host exposes these methods to either AI or that a production confidentiality breach occurred. The canonical operating instructions and workflow contract explicitly require trusted host identity/authorization and warn that runtime enforcement must not be claimed absent a gateway.
+
+### S1-02 — Aggregate task read returns more than task status
+
+`get_task(task_id)` aggregates the assignment (including Implementer and Reviewer identities), handoffs, blocks, recoveries and reviews, including review reports and evidence references. No caller identity, assignment-role, Stage 1/Stage 2, or field-visibility policy is evaluated in the method.
+
+This makes a task-ID-only facade insufficient if it simply forwards the aggregate object. The host must construct an authorized projection for the caller and review stage.
+
+### S1-03 — Review read returns reviewer identity and full report
+
+`get_review(review_id)` returns the stored review row, including `reviewer_id`, verdict, report and evidence references. It does not distinguish Stage 1 from Stage 2 visibility.
+
+Even if the Stage 1 packet is identity-masked, a separate call to this getter can reveal reviewer identity and report content unless the host blocks or projects the response. Identity masking in the packet is therefore not an end-to-end confidentiality control.
+
+### S1-04 — Stage 1 write guard is injected, not a complete read boundary
+
+`record_stage1_review()` checks that the authenticated principal is the assigned Reviewer, requires `identity_masking_verified`, and requires a configured `stage1_access_verifier` to return exactly `True`. It records packet/artifact digests and an isolation evidence reference.
+
+However:
+- The verifier is an injected callback; this source does not implement the trusted platform verifier.
+- The boolean and evidence reference are inputs to an attestation passed to that callback, not self-authenticating proof.
+- After commit, the method returns `get_review(review_id)`, whose result includes the reviewer identity and full report.
+- Generic read methods remain callable without actor context.
+
+The write guard is a useful fail-closed integration seam, but it does not close the complete read surface by itself.
+
+### S1-05 — Stage 2 context verification is also an integration seam
+
+`record_stage2_review()` requires the same assigned Reviewer and an existing Stage 1 ACCEPT for the exact handoff. It requires `stage2_context_verifier` to return exactly `True` before recording Stage 2. The verifier is injected and not implemented here. This does not establish that the host released only the permitted context bundle or prevented alternate read paths from exposing it.
+
+## 3. Required control design
+
+A suitable implementation should place all agent-facing reads behind a host-owned capability boundary. The EventStore should not be directly exposed to agent runtimes.
+
+Minimum properties:
+
+1. Authenticate the caller from a trusted host credential; never accept caller-supplied agent ID or role as proof.
+2. Resolve the current Task assignment and review stage from authoritative state.
+3. Bind each read capability to principal, task, role, stage, allowed record IDs/fields, snapshot/version, expiry and policy version.
+4. Return explicit DTO/projections rather than raw database rows or aggregate objects.
+5. Enforce Stage 1 packet allowlists at the source boundary; deny implementation reasoning/history and identity-bearing fields unless expressly permitted.
+6. Prevent Stage 1 callers from invoking Stage 2/context-bundle and unrestricted event-log reads.
+7. Make event access task-scoped and field-filtered; `list_events(None)` must not be available to an agent-facing principal.
+8. Ensure mutation methods do not return unrestricted getter results; return a minimal receipt or an authorized projection.
+9. Record access decisions and denied attempts without leaking protected fields in error messages.
+10. Revalidate capability and record version at read time; fail closed on stale assignment, revoked access, missing policy or unavailable identity provider.
+
+## 4. Minimum acceptance tests
+
+- Unauthenticated caller denied on every getter and list method.
+- Authenticated but unassigned agent denied.
+- Agent assigned to Task A cannot read Task B by guessed IDs.
+- Implementer cannot read Reviewer-only private material.
+- Stage 1 Reviewer cannot read implementation reasoning/history, Stage 2 bundle, identity escrow, or unrestricted event log.
+- Stage 1 Reviewer receives only the allowlisted packet fields for the exact immutable handoff.
+- Stage 1 packet digest and artifact digest are bound to the same handoff/version.
+- Stage 1 response projections do not expose reviewer identity where masking is required.
+- `list_events(None)` is denied to agent-facing callers; task-scoped event reads return only permitted fields/events.
+- Mutation return values do not bypass read authorization.
+- Expired/revoked capabilities and stale assignment/version are denied.
+- Missing/throwing host verifier, identity provider or policy fails closed.
+- Stage 1 contamination is marked invalid and cannot be represented as blind acceptance.
+- Stage 2 cannot be read or released before Stage 1 is sealed.
+- Access-control regression tests cover every public read method and every mutation return path.
+
+## 5. Limitations and conclusions
+
+This is a static review of the exact frozen canonical source snapshot, not a test report. No runtime host, API gateway, deployment configuration, production database or actual agent-facing invocation path was inspected. No exploit, live disclosure or policy violation is claimed.
+
+**Conclusion:** The EventStore reference API does not itself enforce task-scoped read authorization. Stage 1 blind-review confidentiality requires a separate host-enforced packet and read-capability boundary. The current injected Stage 1 verifier is necessary as an integration seam but is not evidence that this boundary is operational.
+
+**Disposition:** Design/implementation readiness remains blocked pending an authoritative host identity provider, task-role resolver, Stage 1 visibility policy, and end-to-end negative tests. This report does not authorize canonical SEI changes or production implementation.
