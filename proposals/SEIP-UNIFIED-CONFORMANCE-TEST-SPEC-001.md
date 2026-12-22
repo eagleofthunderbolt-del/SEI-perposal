@@ -232,7 +232,7 @@ Do not upgrade an evidence label because a test name sounds stronger. For exampl
 
 
 
-## 11. Supplemental read-release conformance cases (S-17)
+## 10. Supplemental read-release conformance cases (S-17)
 
 These cases are part of this parent specification, not a detached annex. They are DESIGN / NOT EXECUTED. Read-release authorization is distinct from dispatch-intent authorization.
 
@@ -262,7 +262,7 @@ CT-066 and CT-067 MUST independently mutate Gate invocation ID/version, Gate res
 
 For each applicable RR case, capture deterministic barriers at preflight, protected fetch, projection, serialization, C, and immediately before first byte. Assert that no byte is emitted before C; C binds the current authority version vector and exact response digest/length; a pre-C authority update defeats the old decision; post-C retries emit only the exact committed bytes. No test result is claimed by this specification update.
 
-## 12. Supplemental Stage 1 seal lifecycle cases (S-19)
+## 11. Supplemental Stage 1 seal lifecycle cases (S-19)
 
 | Test ID | Threat | Procedure | Required result |
 |---|---|---|---|
@@ -281,7 +281,7 @@ Seal verification must separately establish authenticity, integrity and current 
 
 
 
-## 13. Supplemental strict assertion parsing and canonicalization cases (S-18)
+## 12. Supplemental strict assertion parsing and canonicalization cases (S-18)
 
 These tests cover parser differentials and canonicalization disagreement across verifier, journal, policy adapter and downstream dispatcher. They are DESIGN / NOT EXECUTED. The governing profile is in `proposals/SEIP-STRICT-ASSERTION-PARSING-CANONICALIZATION-001.md`.
 
@@ -298,7 +298,7 @@ These tests cover parser differentials and canonicalization disagreement across 
 
 
 
-## 14. Supplemental strict parser edge cases (S-18 review refinement)
+## 13. Supplemental strict parser edge cases (S-18 review refinement)
 
 These cases refine CT-085…CT-092 after independent review. They remain DESIGN / NOT EXECUTED.
 
@@ -313,7 +313,7 @@ These cases refine CT-085…CT-092 after independent review. They remain DESIGN 
 
 
 
-## 15. Supplemental issuer, replay and side-channel cases (S-20…S-22)
+## 14. Supplemental issuer, replay and side-channel cases (S-20…S-22)
 
 The normative proposal-level contract is `proposals/SEIP-ISSUER-REPLAY-SIDECHANNEL-CONTRACT-001.md`. These cases are DESIGN / NOT EXECUTED.
 
@@ -340,7 +340,7 @@ The normative proposal-level contract is `proposals/SEIP-ISSUER-REPLAY-SIDECHANN
 
 
 
-## 16. Supplemental dispatch-intent conformance cases (S-14)
+## 15. Supplemental dispatch-intent conformance cases (S-14)
 
 Dispatch authorization is separate from S-17 read-release authorization. The governing design is `proposals/SEIP-DISPATCH-INTENT-LINEARIZATION-001.md`. These cases are DESIGN / NOT EXECUTED.
 
@@ -359,7 +359,7 @@ Dispatch authorization is separate from S-17 read-release authorization. The gov
 
 
 
-## 17. Supplemental verified-claim and handle-integrity cases (S-18)
+## 16. Supplemental verified-claim and handle-integrity cases (S-18)
 
 | Test ID | Procedure | Required result |
 |---|---|---|
@@ -370,7 +370,7 @@ Dispatch authorization is separate from S-17 read-release authorization. The gov
 
 
 
-## 18. Supplemental dispatch revocation, fencing, recovery and side-channel measurement cases
+## 17. Supplemental dispatch revocation, fencing, recovery and side-channel measurement cases
 
 | Test ID | Track | Procedure | Required result |
 |---|---|---|---|
@@ -383,7 +383,7 @@ Dispatch authorization is separate from S-17 read-release authorization. The gov
 
 
 
-## 19. Supplemental seal witness and allocator recovery cases (S-19)
+## 18. Supplemental seal witness and allocator recovery cases (S-19)
 
 | Test ID | Procedure | Required result |
 |---|---|---|
@@ -393,7 +393,7 @@ Dispatch authorization is separate from S-17 read-release authorization. The gov
 | CT-140 | Fail over allocator during concurrent cycle/seal allocation; restore old allocator state | One monotonic authority/CAS winner; no fork/duplicate/lower epoch; unresolved failover blocks |
 | CT-141 | Use expired, revoked, wrong-scope or digest-mismatched compatibility decision | Deny; exact current authority/scope/epoch/digest/expiry required |
 
-## 20. Current disposition
+## 19. Current disposition
 
 CT-001–CT-141 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
 
