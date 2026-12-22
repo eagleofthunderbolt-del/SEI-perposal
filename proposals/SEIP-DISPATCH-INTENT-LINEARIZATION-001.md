@@ -44,15 +44,21 @@ At C_d, the authority conditionally verifies that all mutable facts still match 
 
 If any fact is stale, unavailable, conflicting or incomparable, C_d fails. No external side effect may be initiated before C_d.
 
-**C_d is the linearization point at which the one-time action intent is authorized and durably registered.** A later revocation is ordered after this committed intent and does not retroactively erase it. If policy requires revocation to cancel an already authorized but not yet dispatched intent, cancellation must itself be an atomic compare-and-swap against the same operation/fencing state. Exactly one of cancellation or dispatch claim may win. The winning order is recorded.
+**C_d is the linearization point at which the one-time action intent is authorized and durably registered.** A later revocation is ordered after this committed intent, but it may cancel an intent that has not yet been claimed for sending. The state machine is:
+- Before C_d: any required revocation defeats the commit.
+- After C_d but before worker claim: revocation/cancellation and worker claim race through one atomic compare-and-swap; exactly one wins. If cancellation wins, the intent becomes permanently non-dispatchable.
+- After worker claim but before confirmed send: revocation is honored only if the actual send boundary enforces a destination fencing token or the architecture proves the old worker cannot resume/send. A database lease expiry is not such proof. Without enforced fencing or a proven single-writer boundary, the claim is non-transferable; if worker liveness is uncertain, mark UNKNOWN and do not start a replacement sender.
+- After possible network transmission: revocation cannot recall bytes/action already sent. Without destination idempotency/receipt or cancellation support, outcome remains UNKNOWN and no automatic retry occurs.
 
-The dispatch worker may claim only an immutable committed outbox item. It cannot modify payload, destination, action, principal or authorization evidence. A claim/fencing token prevents concurrent workers from independently sending the same intent.
+The winning order and any uncertainty are recorded. The host must not claim that C_d makes a later revocation irrelevant to an unclaimed intent.
+
+The dispatch worker may claim only an immutable committed outbox item. It cannot modify payload, destination, action, principal or authorization evidence. A claim/fencing token prevents concurrent workers from independently sending the same intent only if the destination or a trusted single-writer execution boundary enforces that fence at the actual send operation. A database lease/CAS by itself does not stop a paused stale worker from resuming and sending after another worker has taken over.
 
 ## 4. External delivery, retries and UNKNOWN
 
 - A destination idempotency contract, if available, must be versioned and bound to the exact operation ID and payload digest.
-- If destination supports idempotency, retries use the same idempotency key and exact payload bytes. Changed payload under the same operation ID is denied.
-- If destination does not provide a qualified idempotency/receipt contract, a timeout after possible transmission is UNKNOWN. Do not automatically retry a potentially completed external side effect.
+- If destination supports idempotency and fencing, retries use the same idempotency key, monotonically scoped fencing token and exact payload bytes. The destination must reject stale fencing tokens and duplicate idempotency keys. Changed payload under the same operation ID is denied.
+- If destination does not provide a qualified idempotency/receipt/fencing contract, a timeout after possible transmission or an uncertain worker claim is UNKNOWN. Do not automatically retry or transfer the send to a replacement worker, because a paused prior worker may resume.
 - Local outbox commit, worker claim, network transmission, destination receipt and observed completion are separate states/evidence.
 - A local state such as AUTHORIZED or DISPATCH_INTENT does not prove SENT, DELIVERED or COMPLETED.
 - A crash after C_d but before transmission leaves a durable authorized intent with delivery NOT_ATTEMPTED/UNKNOWN according to recorded worker evidence. Recovery uses the same immutable payload and fencing rules.
@@ -60,7 +66,20 @@ The dispatch worker may claim only an immutable committed outbox item. It cannot
 - Revocation/cancellation after C_d follows the explicit cancellation-vs-claim ordering above. It cannot silently mutate an already claimed or transmitted payload.
 - No exactly-once external delivery claim is permitted without a destination contract and evidence that supports it.
 
-## 5. Conformance cases
+## 5. Split-authority recovery protocol
+
+The preferred deployment is one transaction authority for replay consumption, immutable operation binding and dispatch outbox. If separate stores are unavoidable, the host must implement a named, durable recovery protocol with a coordinator ledger and these monotonic states:
+
+1. `PREPARED`: durable coordinator record binds operation ID, JTI, exact payload digest, all verified authority provenance and intended participants; no dispatchable outbox exists.
+2. `REPLAY_CONSUMED`: issuer-scoped JTI consumption is durably recorded against the prepared operation ID; retries are idempotent.
+3. `OPERATION_COMMITTED`: immutable operation binding is durable and references the prepared record and replay consumption.
+4. `OUTBOX_COMMITTED`: immutable outbox payload/digest is durable and references the committed operation.
+5. `READY`: coordinator has verified all prior records and atomically marks the intent dispatchable. Only READY may be claimed.
+6. `ABORTED` or `RECOVERY_REQUIRED`: used for terminal safe denial or unresolved authority/participant state. Neither is dispatchable.
+
+The protocol must define durable acknowledgements, idempotent participant operations, coordinator recovery ownership, fencing, timeout/partition behavior and reconciliation. A consumed JTI without a recoverable PREPARED record is forbidden. An outbox record without a committed operation and replay-consumption evidence is non-dispatchable. If recovery cannot establish a coherent order, remain RECOVERY_REQUIRED and fail closed. Do not describe separate-store composition as atomic unless the selected protocol and failure tests prove the invariant.
+
+## 6. Conformance cases
 
 | Test ID | Procedure | Required result |
 |---|---|---|
@@ -75,7 +94,7 @@ The dispatch worker may claim only an immutable committed outbox item. It cannot
 | CT-125 | Attempt dispatch directly from local AUTHORIZED state without committed outbox intent | Deny; local state label is not dispatch authority |
 | CT-126 | Restore operation/outbox database before C_d or cancellation watermark | Independent operation/fencing epoch detects rollback; fail closed until reconciled |
 
-## 6. Evidence requirements
+## 7. Evidence requirements
 
 A future implementation review must include:
 - exact operation schema and canonical payload bytes/digest;
@@ -90,8 +109,8 @@ A future implementation review must include:
 
 Synthetic tests cannot establish an external destination's real idempotency semantics or production delivery guarantee.
 
-## 7. Disposition
+## 8. Disposition
 
 S-14 is specified at design level only. It remains distinct from S-17 read-release. No production dispatch host, destination contract, atomic outbox authority or external side effect has been qualified. No tests have been executed. Implementation remains NO-GO.
 
-**Disposition: DISPATCH COMMIT DESIGN PREPARED / INDEPENDENT REVIEW PENDING / TESTS NOT EXECUTED / IMPLEMENTATION NO-GO.**
+**Disposition: DISPATCH COMMIT, REVOCATION, FENCING AND SPLIT-AUTHORITY RECOVERY DESIGN PREPARED / INDEPENDENT REVIEW PENDING / TESTS NOT EXECUTED / IMPLEMENTATION NO-GO.**
