@@ -263,3 +263,15 @@ In the inspected PR #18 `MainActivity`, the two capture actions are consumed by 
 This means the reviewed source-navigation path does not itself establish a successful copy-and-capture sequence. This finding is bounded to the inspected PR snapshot and call paths; it is not proof that no external integration or uninspected caller exists.
 
 **Recommendation:** make the source-capture state machine explicit and testable. A trusted capture controller should bind the copy request, expected app/window identity, clipboard-change event, capture token, and response record. If no trustworthy origin signal exists, remain UNKNOWN rather than treating arbitrary changed clipboard text as a source response.
+
+
+## Cross-file confirmation of F-07 and capture-state reachability
+
+A complete read of `HookerAccessibilityService.kt` at the same PR head confirms:
+
+- The service's `FINDING_SOURCE_LATEST` branch calls `navigateAndCopy(..., "source")`.
+- `navigateAndCopy()` immediately calls `markUnknown()` because app-specific message identity, response boundaries, and generation-completion evidence are not established.
+- The service contains no references to `ACTION_CAPTURE_SOURCE`, `ACTION_CAPTURE_DESTINATION`, clipboard APIs, or a launch of `MainActivity` with either capture action.
+- The activity's capture handler is therefore not reached by the inspected service workflow. The exported activity can consume a matching intent, but no trusted in-repository producer was found in this exact snapshot.
+
+This independently confirms the functional boundary: the current source-navigation phase stops before copy/capture. It does not establish that all possible external integrations are absent; the conclusion is limited to the inspected PR tree and call paths.
