@@ -244,3 +244,63 @@ The source does not define the outer host's exception serialization or logging p
 **Acceptance:** verify authorization occurs before target-existence or policy-detail disclosure where appropriate; use consistent external denial responses for unknown and unauthorized targets; keep detailed reasons in restricted audit records.
 
 **Limitations:** these are source-level observations of event construction and exception behavior. No API gateway, log collector, exception serializer, production database or deployed agent runtime was inspected. No disclosure incident or exploit is claimed.
+
+
+## 11. Deny-by-default visibility matrix for host-boundary design
+
+The frozen workflow contract defines review stages and task roles, but the inspected material does not provide a complete field-by-field disclosure policy for every role. The following is therefore a **proposed minimum policy matrix for Owner decision**, not a claim that these permissions are already canonical or adopted.
+
+Legend: **Allow** = may receive the stated projection when assigned and current; **Deny** = must not receive it through an agent-facing interface; **Policy** = an explicit Owner/governance decision is required before implementation. All access also requires trusted authentication, current task assignment, exact resource binding and a non-revoked capability.
+
+| Data class | Unauthenticated / unassigned | Assigned Implementer | Assigned Reviewer, Stage 1 | Assigned Reviewer, Stage 2 | Owner / audit principal |
+|---|---|---|---|---|---|
+| Minimal task status and own next-action receipt | Deny | Allow, task-scoped | Allow, task-scoped | Allow, task-scoped | Policy |
+| Assignment identities and role mapping | Deny | Own assignment only | Reviewer identity masked from packet where feasible; own role only | Policy after Stage 1 seal | Policy |
+| Exact handoff artifact and permitted technical context | Deny | Own submitted artifact | Allow exact allowlisted artifact/version only | Allow exact artifact/version | Policy |
+| Implementation reasoning/history withheld for blind review | Deny | Own implementation context | Deny | Allow only the exact approved Stage 2 release | Policy |
+| Stage 1 packet and original findings | Deny | Deny unless separately authorized | Allow own sealed packet/findings after recording | Allow immutable Stage 1 record | Policy |
+| Stage 2 context bundle | Deny | Deny unless separately authorized | Deny before Stage 1 seal | Allow exact verified bundle | Policy |
+| Reviewer identity escrow / private identity mapping | Deny | Deny | Deny | Policy | Policy |
+| Other agent's private candidate/priority assessment | Deny | Deny unless explicitly adopted as shared | Deny unless explicitly adopted as shared | Deny unless explicitly adopted as shared | Policy |
+| Raw global event log | Deny | Deny | Deny | Deny | Policy |
+| Task-scoped projected events | Deny | Allow own permitted events | Allow redacted Stage 1 projection | Allow stage-appropriate projection | Policy |
+| Raw identity-provider exceptions and security diagnostics | Deny | Deny | Deny | Deny | Restricted audit policy |
+| Authorization internals, tokens, nonces and capability claims | Deny | Deny | Deny | Deny | Restricted audit policy |
+
+### Matrix interpretation and unresolved decisions
+
+1. "Assigned" is necessary but not sufficient: the host must also check task ID, role, review stage, resource ID, artifact version, policy version and capability expiry at each read.
+2. Stage 1 access is limited to a packet allowlist, not merely to hiding selected fields after loading a broad task aggregate.
+3. Stage 2 does not imply unrestricted repository or event-log access. It releases only the recorded context bundle authorized for that review.
+4. A Reviewer must not learn their own identity-masking escrow mapping through an alternate endpoint, mutation receipt, event, exception or log.
+5. The Owner's visibility is deliberately marked **Policy** rather than assumed universal. Owner authority over decisions does not by itself define a need-to-know policy for every private record.
+6. Candidate assessment confidentiality is a separate policy question. If the intended process requires bilateral independent assessments before exchange, the host must enforce that release point; if shared assessments are intended, the policy must explicitly say when they become visible.
+7. Audit principals should be distinct from ordinary Owner/agent application roles where practical, with explicit scope, reason, retention and access logging.
+
+### Host implementation shape
+
+A safe boundary should not expose the EventStore object or its generic getters to agent runtimes. Instead:
+
+- Authenticate a host-issued principal; never trust agent ID, role, task ID or stage supplied only in request JSON.
+- Resolve assignment and workflow stage from authoritative state on the server.
+- Resolve an allowlisted resource and field projection from a versioned policy.
+- Check capability audience, action, resource, task, role, stage, artifact/version, policy version, expiry and revocation.
+- Fetch only the necessary rows; do not load a broad aggregate and rely on the caller to ignore protected fields.
+- Return typed minimal DTOs/receipts. Mutation responses must use the same projection policy as reads.
+- Redact event payloads and exception details before serialization; unknown fields/event types default to deny.
+- Emit a separate restricted audit record for allow/deny decisions without copying protected payloads into broadly readable logs.
+- Revalidate immediately before data release; stale assignment, changed artifact version, revoked capability, missing policy or unavailable authority fails closed.
+
+### Additional conformance cases
+
+- Every matrix cell has positive and negative tests, including cross-task guessed IDs and stale assignments.
+- A Stage 1 Reviewer cannot recover hidden fields by changing endpoint, identifier, pagination, filter, sort order or response format.
+- The Stage 1 packet builder cannot fetch implementation history through a generic task aggregate.
+- A Stage 1 review write returns only a minimal receipt or Stage 1-authorized projection, not reviewer identity or unrestricted report metadata.
+- Stage 2 release is impossible until the exact Stage 1 record is sealed and the exact bundle digest is approved.
+- Revocation and assignment changes invalidate previously issued read capabilities before the next read.
+- Global event access is denied to agent-facing principals; task event projections enforce per-event and per-field visibility.
+- Exception, retry, cache, telemetry and tracing paths cannot reintroduce fields removed from the primary response.
+- Owner/audit access follows the eventual explicit visibility policy and is tested independently of ordinary task roles.
+
+**Disposition:** this matrix is a design proposal to make missing policy decisions visible. It is not adopted SEI policy, does not authorize implementation in canonical SEI, and does not claim a production host exists.
