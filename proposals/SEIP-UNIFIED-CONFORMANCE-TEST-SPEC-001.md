@@ -449,9 +449,20 @@ A passing Track A suite does not establish general task-scoped read isolation. A
 | CT-159 | S-22 | Execute randomized interleaved classes across ≥5 runs using power-derived sample size; use grouped run/time-block classifier split; report equivalence CI, corrected AUC upper bound and sensitivity analyses | PASS only if power assumptions hold, 95% standardized-effect CI lies within pre-approved ±0.1 margin and corrected AUC upper bound ≤0.55; otherwise INCONCLUSIVE/FAIL as appropriate |
 | CT-160 | S-22 | Perturb noise, outlier policy, class order and run grouping; repeat analysis with declared robustness checks | No post-hoc sample/threshold changes; instability or assumption failure is INCONCLUSIVE and requires a new preregistered run |
 
-## 24. Current disposition
 
-CT-001–CT-160 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
+
+## 25. Supplemental protected-operation journal consistency cases (MAP-08)
+
+| Test ID | Track | Procedure | Required result |
+|---|---|---|---|
+| CT-161 | PR #6 journal / S-15 | Attempt to select or reserve an operation ID as caller; then request a new operation through the trusted coordinator in two workspaces | Caller-selected ID cannot reserve/retrieve an operation; coordinator generates high-entropy ID under composite (workspace_id, operation_id) and returns only an opaque handle; JTI uniqueness remains issuer-scoped |
+| CT-162 | S-13 / journal | Reuse a Gate PASS with same snapshot but different event; same event but different resource; same event/resource but different review stage | Deny each mismatch; immutable operation binding includes exact event ID/digest, invocation/result IDs/versions, trusted task/agent/role, resource/stage, criteria/policy and snapshot |
+| CT-163 | S-14 / journal | Change trust epoch, workload mapping, assignment/task state, Owner authorization, Gate provenance, action policy, replay epoch or destination contract after preflight but before C_d | Conditional/serializable C_d fails against stale authority vector; no dispatch intent or side effect |
+| CT-164 | journal read isolation | Attempt raw get_operation() or query by guessed/global operation ID from agent-facing principal; repeat with wrong workspace/task/role | Raw journal remains recovery/audit-only; status projection reauthorizes workspace, principal, assignment, role, stage and resource; no existence or field disclosure |
+
+## 26. Current disposition
+
+CT-001–CT-164 are design cases only. No tests in this specification have been executed by creating or updating this document. Existing PR #6 synthetic CI results remain evidence only for the exact prototype test suite and commits recorded in that PR; they do not satisfy this broader specification.
 
 Wilbur's independent COMMENTED reviews cover the exact revisions identified in their review records; the additions CT-155…CT-160 require further independent review. COMMENTED is not APPROVED.
 
