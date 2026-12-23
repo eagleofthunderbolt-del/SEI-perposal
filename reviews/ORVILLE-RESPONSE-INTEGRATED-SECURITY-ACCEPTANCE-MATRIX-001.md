@@ -78,7 +78,7 @@ Unavailable or incomparable authorities must fail closed. No synthetic CI result
 
 ## 5. Parent test inventory and broader canonical coverage
 
-The parent unified specification now includes CT-001–CT-206. The inventory is design-only; no tests have been executed by these commits.
+The parent unified specification now includes CT-001–CT-216. The inventory is design-only; no tests have been executed by these commits.
 
 Traceability revision 002 now maps TG-A…TG-G into CT-165…CT-204 and adds distinct record-model and complete authoritative Memory Gate snapshot cases CT-205…CT-206. This closes the identified test-design omissions, not the underlying canonical implementation, Owner decisions, Gate integration or deployment evidence. Do not report these cases as executed or passed.
 
@@ -145,6 +145,7 @@ Wilbur's independent review at PR #3 comment 7948789900 identified a mismatch be
 | Atomic bilateral release and concurrent reads | CT-211 | Added as HOST EXTENSION; state consistency is tested independently of disclosure policy. |
 | Priority qualified-set and queue-policy snapshot | CT-212 | Added as HOST EXTENSION; stale ranking cannot promote. |
 | Mutation receipts and alternate-surface projection | CT-213 | Added as HOST EXTENSION against the adopted authorization matrix; rationale confidentiality/release fields remain OWNER-RESERVED. |
-| Facade and raw-store/audit capability separation | CT-214, CT-216 | CT-214 is the architectural baseline; CT-216 adds mandatory runtime denial and distinct-principal/process evidence. |\n| Exact atomic release commit and crash recovery | CT-215 | Adds pre-commit/post-commit crash, acknowledgement-loss, idempotent recovery and snapshot-consistency oracles; transaction primitive and linearization point must be named. |
+| Facade and raw-store/audit capability separation | CT-214, CT-216 | CT-214 is the architectural baseline; CT-216 adds mandatory runtime denial and distinct-principal/process evidence. |
+| Exact atomic release commit and crash recovery | CT-215 | Adds pre-commit/post-commit crash, acknowledgement-loss, idempotent recovery and snapshot-consistency oracles; transaction primitive and linearization point must be named. |
 
 **Review position:** TG-A's explicit test-design gap is addressed in the proposal artifacts, subject to independent review of the revised exact blobs. These cases are not canonical policy adoption, test execution, implementation conformance or production-exposure evidence. Candidate confidentiality and exact counterpart disclosure remain Owner-reserved. Implementation remains NO-GO.
