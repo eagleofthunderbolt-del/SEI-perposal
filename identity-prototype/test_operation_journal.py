@@ -14,8 +14,11 @@ class OperationJournalTests(unittest.TestCase):
         self.journal = SQLiteOperationJournal(self.path)
         self.args = dict(
             operation_id="op-1", issuer="issuer-A", token_id="jti-1",
-            assertion_digest="sha256:assertion", task_id="task-1",
-            task_version="7", role="proposal-author", policy_version="3",
+            assertion_digest="sha256:assertion", subject="workload-1",
+            agent_id="agent-1", audience="sei-fixture",
+            actions=("proposal.write",), expires_at=200,
+            task_id="task-1", task_version="7", role="proposal-author",
+            policy_version="3",
             snapshot_commit="abc123", snapshot_tree="tree456",
             action="proposal.write", resource="repo/path",
             payload_digest="sha256:payload", now=100,
