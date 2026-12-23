@@ -312,3 +312,16 @@ Wilbur's correction is accepted: the original design already contained the durab
 The execution-journal design now adds H-RESET-01…H-RESET-05 in §11A, and the threat traceability matrix maps them to T-09 / INV-10. The five phases are pre-dispatch preparation, committed dispatch intent without acknowledgement, VERIFYING_SUBMISSION, UNKNOWN, and recovery already in progress. Each case names the permitted UI clearing, durable execution/recovery identity, abandonment disposition, Reset linearization point, crash-before/after behavior, repeated-request idempotency, stale callback handling and recovery fencing.
 
 This is proposal/test design only. The reviewed Hooker source remains unchanged; no build, test, emulator or device execution is claimed.
+
+
+## Runtime follow-up — exported capture-intent remediation and delivery boundary
+
+Follow-up source review was performed against Hooker PR #20, branch `fix/phase-aware-workflow-reset`.
+
+At exact Hooker head `06c079d6a608fffb4595be13f61e840c65533d11`, the exported `MainActivity` no longer parses or dispatches `ACTION_CAPTURE_SOURCE` / `ACTION_CAPTURE_DESTINATION`. Its custom action constants, `onNewIntent()` routing, window-focus capture dispatch, and now-unreachable clipboard capture path were removed. MainActivity remains exported for its launcher entry point. Repository-wide search at the prior head found no trusted in-repository producer for either custom action, so this is a narrow removal of an unproduced external IPC route, not a replacement authenticated capture architecture.
+
+**Result:** the unauthenticated custom capture-intent entry point is removed from this source head. Response capture is intentionally unavailable until a non-exported internal component and trusted producer/capability boundary are designed and validated. This is a static source-level remediation only; no Android build, instrumentation test, device exploit test, or platform-version validation is claimed.
+
+The same runtime follow-up also confirms that no production code writes `TransferStatus.SENT`. The current store transition graph is monotonic and phase-aware source reads fail closed, but a successful-delivery transition remains unavailable. Do not treat accessibility click success, composer text, or a matching visible string as delivery evidence. The minimum future receipt should be immutable and validated against workflow ID, execution ID, source-response ID, destination package, exact content digest, and a destination-owned message identity anchor, then committed atomically with a compare-and-set transition. A generic caller-provided boolean or unverified string is insufficient.
+
+Wilbur was asked to review the exact remediation head and challenge remaining external entry points. Runtime implementation and proposal design remain separate; no canonical SEI files were changed.
