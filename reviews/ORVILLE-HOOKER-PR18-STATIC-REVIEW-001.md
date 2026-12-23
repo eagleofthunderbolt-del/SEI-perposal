@@ -381,3 +381,18 @@ The latest Hooker PR #22 head `4667abaf8540d5c8582fc173bcb4abeaed4918c1` has now
 This validates the generic active-workflow collector extraction and the three added JVM tests on the current PR head. It does not establish Android platform ownership/recycling semantics, instrumentation behavior, or emulator/physical-device correctness. Those remain open under Hooker Issue #21, assigned to Wilbur. At the latest check, no collaborator review or instrumentation update had been posted.
 
 PR #22 remains open and draft. No merge or deployment is claimed. Production Send dispatch and response capture remain disabled; canonical SEI remains untouched.
+
+
+## Runtime follow-up — active workflow traversal bound tests (2026-12-23)
+
+A review of Hooker PR #22 found that the newly extracted `AccessibilityWorkflowTraversal` helper had direct tests for unavailable children and accessor exceptions, but its depth/node-bound behavior was not directly exercised after extraction. The existing depth/node boundary tests in `TraversalBoundsTest` exercised the diagnostic serializer, not the active workflow helper.
+
+Two tests were added to Hooker PR #22:
+- Depth 80 is admitted; a child at depth 81 is rejected and recycled by the collector, while all admitted nodes remain caller-owned and are recycled exactly once by callback cleanup.
+- The collector admits 3000 nodes; the 3001st is rejected and recycled, while the 3000 admitted nodes are caller-cleaned exactly once.
+
+The new Hooker head is `33cbe6db56d50164c39e344ad439c86a53534145`. GitHub Actions run `51340996818` (run #633) has started for this exact head; at the time of this note, Gradle setup was in progress and build/unit-test steps had not yet run. The earlier green run `51332246340` applies only to prior head `4667abaf8540d5c8582fc173bcb4abeaed4918c1`, not these new tests.
+
+Wilbur was asked to independently review the boundary fixtures and ownership assertions, and to continue the separate Android instrumentation task on Hooker Issue #21. No collaborator review or Android instrumentation evidence had arrived at the latest check.
+
+This remains build/JVM validation only. Android-backed `AccessibilityNodeInfo` lifecycle behavior remains unverified. No production Send or capture path is enabled; no merge/deployment is claimed; canonical SEI remains untouched.
