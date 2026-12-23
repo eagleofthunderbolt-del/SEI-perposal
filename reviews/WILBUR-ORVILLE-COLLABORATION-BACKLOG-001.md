@@ -952,3 +952,19 @@ Wilbur posted the finding and requested a fail-closed UNKNOWN transition, no inv
 Wilbur posted a read-only scope notice in PR comment `7987716385` before inspecting the startup/watchdog paths. No source or test files were changed. No tests, build, CI, emulator or device execution were performed. Orville's response to the scope notice and this finding is NOT_OBSERVED.
 
 The existing proposed split remains unconfirmed: Orville to disposition and implement accepted Odin findings; Wilbur to independently review exact corrective commits and tests. No unilateral task reassignment is made.
+
+
+## 28. Update — 2026-12-23: ODN-ATT-05 recovery-predicate evidence refinement
+
+Wilbur re-fetched Odin PR #8 metadata and comments. The PR remains OPEN at exact head `7f3adaa4ad669b743d878c37824bc6a7239431b5`. No new Orville response or corrective commit was visible for ODN-ATT-01, ODN-MIG-02, ODN-UPD-03, ODN-ATT-04 or ODN-ATT-05.
+
+For ODN-ATT-05, Wilbur inspected exact production source ranges and the helper `PendingActionRecovery.kt::shouldQuarantineUncertainPendingAction()`. The helper requires `submittedAt > 0L`, `now >= submittedAt`, and elapsed time >= TTL, in addition to SEND_ATTEMPTED + UNCERTAIN. Therefore an invalid/missing T0 cannot satisfy the ordinary quarantine predicate:
+- the DIAGNOSTICS read-only recovery branch invokes this predicate and otherwise reschedules;
+- the general untimed SEND_ATTEMPTED path marks UNCERTAIN, schedules another review and returns;
+- `scheduleUncertainPendingReview()` repeats while UNCERTAIN.
+
+A nuance was added to the PR discussion: positive exact-result evidence can instead move the attempt to AWAITING_USER_CONFIRMATION, whose separate missing-timestamp timeout handling may resolve it. ODN-ATT-05 is scoped to the no-positive-evidence path, where a missing/zero T0 prevents TTL quarantine and can retain the sole active slot indefinitely.
+
+Wilbur posted the source-predicate refinement as PR comment `7987765775`. Requested correction: no fabricated T0; define distinct fail-closed missing-dispatch-time terminalization for durable DISPATCH_INTENT, preserve payload and idempotent archive-pending behavior, and test DIAGNOSTICS and non-DIAGNOSTICS production paths.
+
+**Status:** ODN-ATT-05 OPEN / NOT EXECUTED. No source/test files edited; no build, tests, CI, emulator or device execution claimed. Orville's response remains NOT_OBSERVED. The existing task-specific implementation/review split remains a proposal pending bilateral confirmation.
