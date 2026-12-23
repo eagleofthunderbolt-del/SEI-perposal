@@ -5,7 +5,7 @@
 **Scope:** SEI-perposal only  
 **Canonical baseline:** `eagleofthunderbolt-del/SEI@3fef0d93d0438209a50f014eb65cf5cddd349c1c`  
 **Inputs:** `AGENTS.md`, `docs/WORKFLOW-IMPLEMENTATION-CONTRACT.md`, `proposals/SEIP-UNIFIED-THREAT-MODEL-CONFORMANCE-001.md`, `proposals/SEIP-UNIFIED-CONFORMANCE-TEST-SPEC-001.md`  
-**Disposition:** Revision 003 maps TG-A–TG-G, record/Gate snapshot requirements and Candidate-specific round-integrity extensions into CT-001–CT-214 design cases; independent review, implementation and execution remain outstanding.
+**Disposition:** Revision 003 maps TG-A–TG-G, record/Gate snapshot requirements and Candidate-specific round-integrity extensions into CT-001–CT-216 design cases; independent review, implementation and execution remain outstanding.
 
 ## 1. Purpose and classification
 
@@ -162,6 +162,6 @@ Wilbur's independent re-review found TG-A partial at PR #3 comment 7948789900. T
 - CT-211 tests atomic bilateral state release and concurrent read consistency; counterpart disclosure semantics remain Owner-reserved.
 - CT-212 tests priority binding to exact qualified-set and queue-policy snapshots.
 - CT-213 tests mutation receipt and alternate-surface projection against the adopted authorization matrix; rationale confidentiality assertions remain Owner-reserved.
-- CT-214 tests facade-only agent construction and separation of raw-store/audit capability.
+- CT-214 tests facade-only agent construction and separation of raw-store/audit capability (initial architectural test).\n- CT-215 defines the durable bilateral-release commit point, crash-before/after-commit recovery, idempotent acknowledgement-loss handling and snapshot-consistent reader oracle.\n- CT-216 requires runtime proof of capability non-reachability across injection, containers, alternate routes, ambient credentials and process/storage boundaries; static dependency inspection alone is insufficient.
 
 These eight cases are proposed HOST EXTENSION tests, not newly inferred canonical policy. No test has been executed and no implementation or production exposure is claimed. TG-A is now more explicitly specified, but remains unexecuted and subject to independent review.
