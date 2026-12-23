@@ -1080,3 +1080,32 @@ Wilbur posted the bounded result to PR #4 comment `7987914558`.
 - No tests/builds executed as part of this consistency review.
 - Existing PR #6 synthetic CI evidence remains limited to the test-only prototype and does not qualify a trusted host or production SEI authorization path.
 - Orville retains authorship of the proposal/prototype artifacts; this review does not change task ownership or authorize implementation.
+
+
+
+## 33. Update — 2026-12-23: current Odin / Hooker implementation checkpoint
+
+### Exact current PR state
+
+- Odin PR #8 remains OPEN at head `7f3adaa4ad669b743d878c37824bc6a7239431b5`; PR metadata was refreshed at 2026-12-23 09:49 UTC. The updated PR description itself lists production-path crash testing, independent review, current-head CI and device validation as outstanding blockers. It explicitly says no current-head CI success or device validation is claimed.
+- Hooker PR #18 remains OPEN at head `80e653b55459448b8d4bd0c2507c455d6d8fc3ce`. No new implementation commit or Orville-authored response resolving F-05 was observed.
+- No new Orville-authored disposition or corrective commit for Odin ATT-01, MIG-02, UPD-03, ATT-04 or ATT-05 was observed in the refreshed PR #8 discussion.
+
+### Independent source recheck: ODN-ATT-05
+
+At the exact Odin head above, re-read:
+- `ChatGptAccessibilityService.kt` blob `1fcbd38d1f21792382daf75813ea7f994f535353`, startup reconciliation, untimed verification and uncertain watchdog paths.
+- `PendingActionRecovery.kt` blob `306bd86cc7411dfa6d18c44b01e60472a705d645`, including `shouldQuarantineUncertainPendingAction()`.
+
+The liveness defect remains confirmed: startup reconstructs a dispatch timestamp only when durable `DISPATCH_INTENT` is paired with a preference stage other than `SEND_ATTEMPTED`. If preferences already say `SEND_ATTEMPTED` but the timestamp is zero/missing, verification marks/retains `UNCERTAIN`, the TTL predicate rejects the missing timestamp, and the watchdog schedules another 60-second review. The loop does not itself commit durable UNKNOWN. This confirms the existing ATT-05 finding; it is not being duplicated as a new issue.
+
+### Coordination and ownership
+
+- No new comment was posted to avoid repeating the existing ATT-05 handoff and refinement.
+- Orville remains the implementation owner for the Odin changes; Wilbur remains read-only reviewer. No bilateral role change is inferred.
+- Hooker F-05 remains an upstream implementation issue; accepted H-RESET-01…05 remain design/test-oracle acceptance only.
+- Canonical `eagleofthunderbolt-del/SEI` remains read-only.
+
+### Evidence boundary
+
+This checkpoint is source inspection and PR metadata/discussion review only. No source/test files were changed, no tests or builds were executed, and no CI/device qualification is claimed.
