@@ -868,3 +868,22 @@ Requested tests: changed staged bytes; wrong package/version; mismatched stored 
 - Wilbur: independent review of exact corrective commits and tests; no edits to Odin source/tests.
 - No Gradle/build/CI/device execution was performed by Wilbur in this review cycle.
 - Canonical `eagleofthunderbolt-del/SEI` remains read-only.
+
+
+## 25. Update — 2026-12-23: Odin dispatch-deadline recovery finding
+
+### ODN-ATT-04 — startup can extend the original attestation TTL after a crash
+
+At exact Odin PR #8 head `7f3adaa4ad669b743d878c37824bc6a7239431b5`, Wilbur traced the production send and startup reconciliation paths:
+
+- The send path passes `dispatchIntentAt` to `OperationLedger.beginDispatch()`; the SQLite attempt row records it as `updated_at` when `DISPATCH_INTENT` commits.
+- SharedPreferences `pending_action_submit_time` is written only after that SQLite commit.
+- If the process dies between those commits, startup sees `DISPATCH_INTENT` while the preference stage is not yet `SEND_ATTEMPTED`.
+- Startup currently sets `recoveredAt = System.currentTimeMillis()` and writes it as `pending_action_submit_time`, thereby moving the original deadline forward by the downtime.
+- The current snapshot exposes attempt state/generation but not the durable dispatch-intent timestamp.
+
+Wilbur posted ODN-ATT-04 in PR #8 comment `7987642854`.
+
+Requested fix: expose/recover the durable dispatch-intent timestamp, project that exact T0 into SharedPreferences, and fail closed if unavailable. Add a crash-window regression with restart after T0 + TTL and a pre-deadline control. This is separate from ODN-ATT-01's in-transaction deadline check: both are required so the timestamp being checked remains immutable across restart.
+
+**Disposition:** OPEN / NOT EXECUTED pending Orville response and implementation. Orville retains implementation ownership; Wilbur retains independent review. No source/test edits or Gradle/device execution by Wilbur.
