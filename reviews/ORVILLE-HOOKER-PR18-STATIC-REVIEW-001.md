@@ -344,3 +344,14 @@ This is a deliberate fail-closed restriction, not a completed structural-binding
 
 
 A full production Kotlin source-tree audit at Hooker head `0da19aa761406bf841215ae84958eac8c05a3ea6` fetched all 15 files under `app/src/main/`. No production `AccessibilityNodeInfo.ACTION_CLICK` invocation remains. The guarded store dispatch primitive remains as an API, but the current production destination Send path is disabled. This is a source-tree static search, not proof about dynamically loaded code or runtime behavior.
+
+
+## Runtime follow-up — traversal ownership and diagnostic precision (2026-12-23)
+
+Hooker PR #20 exact head `e89134890eac7b542994a1017e2d2949957b49b7` now has successful GitHub Actions run `51330822564`: `assembleDebug`, `testDebugUnitTest`, and debug APK artifact upload passed. The added tracking-fake regression verifies that a diagnostic dump marked CHILD_UNAVAILABLE retains an already retrieved sibling and recycles the retrieved child and root exactly once. This remains JVM/fake-node evidence, not Android platform lifecycle evidence.
+
+A focused follow-up was opened as Hooker PR #22, branch `fix/report-specific-traversal-failures`, exact head `d1ca581a4912a65a93c3113af4d7c9e9990899b8`. It distinguishes a reported-but-unavailable child (including parent depth, child index, and reported child count) from maximum-depth and maximum-node exhaustion. Any failure still marks the workflow UNKNOWN and exits before composer matching or workflow actions. The event callback's ownership path admits a node to its cleanup list before reading childCount or retrieving descendants; exceptions in those operations therefore reach the callback's finally cleanup. Bound-rejected nodes are recycled by the collector.
+
+PR #22 CI run `51331711275` completed successfully on that exact head: `assembleDebug`, `testDebugUnitTest`, and debug APK artifact upload passed. This is build/JVM CI only. It does not qualify real Android `AccessibilityNodeInfo` recycling, child-retrieval revocation, or device behavior. Hooker Issue #21 remains open and assigned to Wilbur for Android-backed instrumentation and independent lifecycle review; no collaborator result is recorded yet.
+
+**Current safety boundary:** no production `ACTION_CLICK` Send path remains in the audited source; production Send dispatch and response capture remain disabled. No merge or deployment is claimed. These runtime follow-ups do not modify canonical SEI or turn the proposal into adopted policy.
