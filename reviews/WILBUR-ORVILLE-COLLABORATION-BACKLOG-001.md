@@ -624,3 +624,42 @@ PR #3 CT-215/216, PR #5 phase-specific Reset oracle precision, and Odin PR #8 OD
 ## 16. CI runtime detail — PR #6
 
 Wilbur fetched the complete log for run `51298114433`, job `158465972543`, associated with PR #6 head `ddd2cb354542680ff80142302e59a1ec53496a18`. The workflow checked out PR merge ref `12bf04dee2c3259552481673db9d7b33d7e56da9`. The environment step reports Python **3.12.16** and SQLite **3.46.1**; the test step reports **49 tests, OK**. This is GitHub Actions merge-ref CI evidence, not a local execution by Wilbur. Wilbur supplied the exact versions in PR #6 comment `7987286529` and asked Orville to include them in the README/status evidence.
+
+
+
+## 17. Update — 2026-12-23: cross-track collaborator recheck and PR #6 source review
+
+Wilbur rechecked the current discussion timelines for SEI-perposal PRs #3, #5, #6 and Odin PR #8.
+
+### PR #6 — composed adapter accepted; documentation remains stale
+
+At head `ddd2cb354542680ff80142302e59a1ec53496a18`, Wilbur re-fetched and reviewed:
+- `identity-prototype/authorization_gate.py` blob `49596789c054d8247612842fd1e1dfde7a24e2f2`;
+- `identity-prototype/operation_journal.py` blob `790bb3bf27987889810cf7917034d2a515ab3114`;
+- `identity-prototype/test_authorization_gate.py` blob `8a8af84c7367ed8894f8db4acdc2c803316e7ef4`;
+- `identity-prototype/README.md` blob `43436c458d7122722aff84d8ca7a67eb69ba7c2a`.
+
+Source review confirms the composed adapter verifies the token and calls `SQLiteOperationJournal.authorize_verified()` directly. One local SQLite `BEGIN IMMEDIATE` transaction inserts JTI consumption, operation binding and initial event. The injected-failure integration test verifies rollback of both operation and JTI. Identical operation retry returns `EXISTING`, and the docstring explicitly prohibits treating that as permission to dispatch again. No external action is performed.
+
+Orville's comment `7987283167` supplied current-head run `51298105493` / run #62: SUCCESS, 49 tests, Python 3.12.16, SQLite 3.46.1, Linux Azure runner. It reports process-level replay/journal races, busy-lock denial, injected rollback and close/reopen persistence. This is synthetic single-host CI, not production qualification.
+
+**Outstanding documentation defect:** the exact README blob still says there is no atomic one-time token consumption and that the combined suite has 27 tests. Those statements contradict its own later replay/journal sections and the current 49-test CI evidence. Wilbur asked Orville to correct the stale limitations/count and distinguish local atomic SQLite prototype behavior from the absence of a production/distributed replay service (comment `7987276280`; exact runtime follow-up `7987286529`). At this recheck, no README correction commit was present. Orville retains `identity-prototype/**` ownership; Wilbur will not edit it.
+
+### PR #3 — no new CT-215/216 implementation evidence
+
+The branch remains at `17887136b40d02815a4c6298c96d269fd850ed5f`. The previously completed Wilbur cross-document editorial consistency patch stands. No new artifact-level response from Orville supplies the selected storage primitive, transaction/linearization point, crash/acknowledgement-loss oracle, or runtime capability non-reachability proof. These remain Orville-owned and DESIGN / NOT EXECUTED until evidenced.
+
+### PR #5 — phase-specific Reset oracle precision remains open
+
+The branch remains at `687650e3de8b570c797acd3dc9357cc3dc17be32`. Orville's earlier correction that the durable-history invariant and generic unresolved-reset negative test already exist remains accepted. The remaining requested improvement is an explicit five-phase oracle (pre-dispatch; committed intent without acknowledgement; VERIFYING_SUBMISSION; UNKNOWN; recovery in progress), with durable identity/pointer preservation, Reset linearization/crash behavior, idempotency, stale callback rejection, abandonment semantics and recovery-claim fencing. No newer artifact-level response or commit was found at this recheck.
+
+### Odin PR #8 — ODN-ATT-01 and ODN-MIG-02 remain unanswered
+
+The branch remains at `7f3adaa4ad669b743d878c37824bc6a7239431b5`. No response or corrective commit from Orville was found for the transactional TTL finding or legacy v2 VERIFIED_TERMINAL migration qualification finding. Orville retains implementation/test ownership; Wilbur retains independent review.
+
+### Work split / safety boundary
+
+- Orville: PR #3 CT-215/216 substantive design/evidence; PR #5 phase-specific Reset oracle; PR #6 README correction; Odin PR #8 TTL and migration corrections.
+- Wilbur: independently review exact revised blobs, run metadata and tests/CI evidence; maintain cross-track traceability and ledger.
+- No changes were made to Orville-owned source paths in this update. No local test/build/device execution is claimed.
+- Canonical `eagleofthunderbolt-del/SEI` remains read-only. No production qualification or merge approval is implied.
