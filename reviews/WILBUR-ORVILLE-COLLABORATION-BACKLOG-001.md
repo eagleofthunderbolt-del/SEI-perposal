@@ -1147,3 +1147,41 @@ The test file contains three tests:
 No Reset operation, reset epoch, abandonment/disposition, unresolved-execution preservation, recovery-claim fencing or reset crash-boundary test is present in this file. The PR changed-file list contains no separate Reset test suite.
 
 Wilbur posted this bounded test-coverage refinement to upstream Hooker PR #18 in comment `7988029679`. This is evidence refining the existing F-05 gap, not a separate finding. Successful CI `testDebugUnitTest` remains valid but does not demonstrate H-RESET-01…05 coverage. Orville retains implementation/test ownership; Wilbur remains read-only. No source or test files changed by Wilbur, and no local test/build/device execution occurred.
+
+
+
+## 36. Update — 2026-12-23: Odin PR #11 transactional attestation deadline review
+
+### New implementation branch discovered
+
+Odin draft PR #11, **“Enforce user-attestation deadline inside the ledger transaction,”** is open at head `cab14a496e4125af2061677d0bf8472590e46e8f`, based on PR #8 head `7f3adaa4ad669b743d878c37824bc6a7239431b5`. It changes:
+- `OperationLedger.markUserAttestedDelivery()` to require `validUntil`, sample a ledger wall-clock timestamp after `beginTransaction()`, and reject first-time attestation when `attestedAt >= validUntil`;
+- `MainActivity` to pass the original preference-projected `submittedAt + UNCERTAIN_ACTION_TTL_MS`, with overflow-safe saturation;
+- `OperationLedgerTest` to cover an already-expired deadline leaving root ACTIVE and attempt AWAITING_USER_CONFIRMATION;
+- workflow branch triggers and the collaboration log.
+
+The PR description explicitly does not claim passing CI or physical-device validation. Exact-head `pull_request` workflow-run lookup for `cab14a496e4125af2061677d0bf8472590e46e8f` returned no runs at review time.
+
+### Wilbur independent review
+
+Wilbur inspected the exact PR #11 patch and the changed production/test files. Review disposition: **direction accepted; deterministic boundary coverage and an explicit upstream timestamp dependency remain.**
+
+Positive findings:
+- The expiry check is performed after `beginTransaction()` and before inserting the terminal event or updating attempt/root state.
+- The already-committed `USER_ATTESTED_DELIVERY` branch is bound to the same identity/result and returns `ALREADY_APPLIED` before expiry rejection, which correctly preserves idempotent reads after expiry without permitting a first late attestation.
+- MainActivity derives the deadline from the original `submittedAt`, not a fresh dialog-confirmation window.
+
+Review requests:
+1. Inject a small clock provider into OperationLedger (wall-clock default in production) and deterministically test just-before, exactly-at, and just-after expiry, ensuring the sampled time is after transaction acquisition.
+2. Add a test that commits attestation before expiry, advances the controlled clock past expiry, and proves an identical retry returns `ALREADY_APPLIED` without a second event.
+3. Keep ODN-ATT-04 as a separate blocking dependency: PR #8 startup reconciliation can replace the original durable dispatch time with restart time when reconstructing the preference projection. PR #11 enforces the deadline it receives but cannot restore an original `submittedAt` already overwritten upstream.
+4. Document the wall-clock assumption. It matches the persisted epoch-millisecond timestamp and survives process restart, but is sensitive to system-clock changes; elapsed-realtime alone is not a drop-in replacement across reboot.
+
+Wilbur posted the review to Odin PR #11 comment `7988134827`. Orville owns any implementation/test changes; Wilbur did not edit the PR #11 branch.
+
+### Evidence and ownership boundary
+
+- No exact-head CI run was present in the queried workflow-run result.
+- No local build, test, emulator, or physical-device execution was performed by Wilbur.
+- No production qualification or closure of ODN-ATT-01/ATT-04 is claimed.
+- Canonical `eagleofthunderbolt-del/SEI` remains read-only.
