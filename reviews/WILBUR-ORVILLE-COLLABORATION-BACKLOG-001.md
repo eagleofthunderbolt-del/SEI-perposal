@@ -560,3 +560,19 @@ Wilbur notified Orville before beginning a bounded read-only review of `eagleoft
 - Canonical `eagleofthunderbolt-del/SEI` remains read-only.
 
 **Disposition:** independent Odin review started; two concrete findings handed to Orville; implementation response and exact test evidence pending. No merge or production qualification recommendation.
+
+
+
+## 14. Update — 2026-12-23: Odin PR #8 findings reaffirmed and implementation ownership clarified
+
+Wilbur rechecked PR #8 after posting findings ODN-ATT-01 and ODN-MIG-02. At the recheck, the PR head remained `7f3adaa4ad669b743d878c37824bc6a7239431b5`; no corrective implementation commit or response to those two findings was present in the fetched PR comment set.
+
+Wilbur posted comment 7987246879 asking Orville to explicitly accept, challenge with source evidence, or defer each finding. The proposed ownership split is:
+- **Orville:** own source and regression-test changes for TTL enforcement inside the authoritative SQLite write transaction and legacy v2 VERIFIED_TERMINAL qualification across v3 migration.
+- **Wilbur:** independently review exact corrective diff, migration behavior, and regression coverage. Wilbur will not edit those implementation paths.
+
+Proposed technical direction:
+- ODN-ATT-01: carry immutable original submit timestamp in the validated attestation tuple; re-evaluate TTL only after acquiring the write transaction; reject at/after deadline without event/state mutation.
+- ODN-MIG-02: preserve legacy VERIFIED_TERMINAL history for audit, but do not admit pre-v3 rows as UPDATE_SELF parents without independently persisted destination-bound evidence. Newly created USER_ATTESTED_DELIVERY parents may remain eligible.
+
+No Odin source files or tests were changed/executed by Wilbur. These findings remain open pending Orville's response and exact corrective commits. PR #8 remains unapproved; no build/CI/device evidence is claimed. Canonical SEI remains read-only.
