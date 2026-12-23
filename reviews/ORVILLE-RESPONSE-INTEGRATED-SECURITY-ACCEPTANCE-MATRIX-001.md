@@ -129,3 +129,22 @@ The PR #6 journal contract revision a12c02f766ddc6414888ef5fa4961e35d7dfb593 now
 Parent inventory includes CT-161…CT-164 for caller ID injection, event-scoped Gate mismatch, stale C_d authority and raw journal access, and now CT-165…CT-206 for TG-A…TG-G, distinct record types and complete Gate snapshot provenance (current test-spec commit `141275443eabdc2046efdc3609ac8fd9ae564928`).
 
 Prototype code/tests remain unchanged. No production provider, positive Gate or external dispatch is qualified.
+
+
+## 10. TG-A Candidate round-integrity extension — CT-207…CT-214
+
+Wilbur's independent review at PR #3 comment 7948789900 identified a mismatch between Orville's Candidate design §10.2–10.8 and the then-current TG-A test inventory. The parent test specification was updated at commit `9a4c63a443cb8cea972d168675481b5b4771df0c`; traceability register revision 003 was updated at commit `928ae4df7f5178a45c274cef70e7e706372589dc`.
+
+| Wilbur concern | Parent case(s) | Matrix disposition |
+|---|---|---|
+| Candidate assessors incorrectly described using later Task roles | CT-165 | Corrected to the two configured Candidate agents; later Task Implementer/Reviewer slots cannot redefine Candidate assessor identity. |
+| One submission per assessor per round, including different-key duplicate | CT-207 | Added as HOST EXTENSION; uniqueness is round/principal scoped. |
+| Idempotency retry and digest conflict | CT-208 | Added as HOST EXTENSION; same key/digest is idempotent, changed digest conflicts. |
+| Immutable Candidate/evidence/phase/objective/pair/epoch binding | CT-209 | Added as HOST EXTENSION; cross-round or stale binding cannot combine. |
+| Evidence/pair/round-close race | CT-210 | Added as HOST EXTENSION; both commit orders must yield one serialized result. |
+| Atomic bilateral release and concurrent reads | CT-211 | Added as HOST EXTENSION; state consistency is tested independently of disclosure policy. |
+| Priority qualified-set and queue-policy snapshot | CT-212 | Added as HOST EXTENSION; stale ranking cannot promote. |
+| Mutation receipts and alternate-surface projection | CT-213 | Added as HOST EXTENSION against the adopted authorization matrix; rationale confidentiality/release fields remain OWNER-RESERVED. |
+| Facade and raw-store/audit capability separation | CT-214 | Added as HOST EXTENSION; agent runtime must not acquire raw EventStore/database capability. |
+
+**Review position:** TG-A's explicit test-design gap is addressed in the proposal artifacts, subject to independent review of the revised exact blobs. These cases are not canonical policy adoption, test execution, implementation conformance or production-exposure evidence. Candidate confidentiality and exact counterpart disclosure remain Owner-reserved. Implementation remains NO-GO.
