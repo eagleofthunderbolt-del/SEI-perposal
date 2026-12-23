@@ -9,7 +9,7 @@
 
 ## 1. Purpose and classification
 
-This register was first authored against CT-001–CT-062. Revision 003 maps the expanded parent CT-001–CT-214 design to the same frozen canonical baseline; all cases remain DESIGN / NOT EXECUTED. It distinguishes:
+This register was first authored against CT-001–CT-062. Revision 003 maps the expanded parent CT-001–CT-216 design to the same frozen canonical baseline; all cases remain DESIGN / NOT EXECUTED. It distinguishes:
 
 - **DIRECT:** the canonical source explicitly requires the behavior.
 - **HOST EXTENSION:** a proposed security/control implementation that supports the canonical requirement but is not itself stated as a canonical requirement.
@@ -31,7 +31,7 @@ A test may support more than one requirement. Mapping a requirement to a test do
 | Workflow contract §2 | Candidate, Task, Assignment, Authorization, Artifact, Handoff, Review, Verification and Diagnostic Evaluation are distinct records/state dimensions | CT-205 | DIRECT / DESIGN ADDED | CT-205 adds explicit record-type/state-dimension substitution tests; not executed. |
 | Workflow contract §3 | Candidate qualification requires two separate current assessments, explicit agreement, active objective, evidence/uncertainty and duplicate/overlap checks; disagreement does not qualify | CT-165–167 | DIRECT / DESIGN ADDED | Bilateral assessment names the two configured Candidate agents, not later Task role slots; disagreement, freshness, duplicate/overlap and active-objective cases added; not executed. |
 | Workflow contract §3 | Promotion requires separate priority/eligibility process; rejection, deferral and withdrawal preserve reasons/history | CT-168–170, CT-212 | DIRECT + HOST EXTENSION / DESIGN ADDED | Canonical priority/eligibility and disposition cases remain distinct; CT-212 adds proposed exact qualified-set and queue-policy snapshot binding; not executed. |
-| Candidate round integrity, retries and release / Orville static assessment §10.2–10.8 | One vote per assessor/round; idempotency digest binding; same Candidate/evidence/phase/pair epoch; stale-round race; atomic release; priority snapshot; output projection; facade/raw-store separation | CT-207–214 | HOST EXTENSION / DESIGN ADDED; disclosure fields OWNER-RESERVED | Eight explicit adversarial cases now trace the proposed round and capability invariants. CT-213 checks the adopted field matrix only; rationale confidentiality/release semantics remain Owner-reserved. No execution evidence. |
+| Candidate round integrity, retries and release / Orville static assessment §10.2–10.8 | One vote per assessor/round; idempotency digest binding; same Candidate/evidence/phase/pair epoch; stale-round race; atomic release; priority snapshot; output projection; facade/raw-store separation | CT-207–216 | HOST EXTENSION / DESIGN ADDED; disclosure fields OWNER-RESERVED | Eight explicit adversarial cases now trace the proposed round and capability invariants. CT-213 checks the adopted field matrix only; rationale confidentiality/release semantics remain Owner-reserved. No execution evidence. |
 | Workflow contract §4 | Task creation, selection, assignment, activation and each lifecycle transition require specified guards; transitions are atomic and cannot be caller-set directly | CT-006–008, CT-015–017, CT-044–045, CT-056–058, CT-171–178 | DIRECT / DESIGN ADDED | Full table-driven transition graph, atomic races, exact guards and lifecycle history cases are now specified; not executed. |
 | Workflow contract §4 | Exactly one Implementer and one Reviewer; authenticated identities and task roles; Implementer accepts before activation | CT-006–008, CT-045, CT-173–174 | DIRECT / DESIGN ADDED | Missing/duplicate slots, incompatible principals, wrong-agent acceptance and activation-before-acceptance are now specified; not executed. |
 | Workflow contract §4 | Handoff identifies immutable artifact/version, changed files, actual work, commands, outputs, environment, limitations and next action | CT-179–180 | DIRECT / DESIGN ADDED | Complete manifest and exact artifact verification cases added; not executed. |
@@ -56,7 +56,7 @@ A test may support more than one requirement. Mapping a requirement to a test do
 
 ## 3. Previously missing test groups now represented in the parent design
 
-The following additions were identified by the initial audit and are now represented in the parent test design at CT-165–CT-204; CT-205–CT-206 add record-model and full Memory Gate snapshot coverage; CT-207–CT-214 add Candidate-specific HOST EXTENSION coverage. This is design coverage, not execution or acceptance.
+The following additions were identified by the initial audit and are now represented in the parent test design at CT-165–CT-204; CT-205–CT-206 add record-model and full Memory Gate snapshot coverage; CT-207–CT-216 add Candidate-specific HOST EXTENSION coverage. This is design coverage, not execution or acceptance.
 
 ### TG-A — Candidate lifecycle
 - Bilateral assessment and explicit agreement by the two configured Candidate agents.
@@ -127,7 +127,7 @@ These extensions may be necessary to demonstrate the canonical outcomes in a sel
 
 Until TG-A through TG-G are independently reviewed, implemented where adopted, and executed against a selected host:
 
-- call CT-001–CT-214 a **214-case integrated trust, read-isolation, Stage 1 and canonical workflow test design**; do not imply the tests ran;
+- call CT-001–CT-216 a **214-case integrated trust, read-isolation, Stage 1 and canonical workflow test design**; do not imply the tests ran;
 - do not call it complete coverage of the full canonical implementation contract;
 - do not report any CT case as executed or passed without exact raw evidence;
 - keep canonical SEI and adjacent repositories unchanged;
@@ -139,7 +139,7 @@ Until TG-A through TG-G are independently reviewed, implemented where adopted, a
 ## 6. Revision 002 — TG-A through TG-G coverage added
 
 The parent unified conformance specification revision 002 included CT-001–CT-206 at proposal branch commit `141275443eabdc2046efdc3609ac8fd9ae564928`. The lifecycle expansion added:
-- TG-A Candidate qualification, bilateral assessments, priority and disposition: CT-165–170; proposed round/retry/release/capability extensions: CT-207–214.
+- TG-A Candidate qualification, bilateral assessments, priority and disposition: CT-165–170; proposed round/retry/release/capability extensions: CT-207–216.
 - TG-B Task lifecycle, assignment, role slots, Owner authorization, block/recovery and reopen: CT-171–178.
 - TG-C complete handoff, Reviewer write boundary, verdict binding, verification aggregation and merge/release separation: CT-179–184.
 - TG-D criteria/cycle binding, visibility inventory, immutable Stage 1 evidence, repetition rules, BLOCKED semantics and exact Stage 2 release: CT-185–190.
