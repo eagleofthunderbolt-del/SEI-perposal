@@ -86,10 +86,10 @@ A conditional update must include the expected round state and pinned version tu
 | After idempotency/submission insert, before release rows | No partial transaction survives | SQLite recovery/rollback leaves the previous committed state; retry with same key/digest can be attempted again |
 | After release/event/outbox writes, before COMMIT | No release marker or second submission from this transaction survives | Roll back as one unit; no phantom second vote |
 | During COMMIT | Under the selected local SQLite/filesystem durability assumptions, recovery yields either the complete transaction or none of it; this must be validated on the actual filesystem and runtime | Reopen and inspect authoritative records; never infer outcome from a lost client connection |
-| After durable COMMIT, before caller acknowledgement | All release records and state transition are durable | Same key/digest retry returns the original receipt/release ID; no duplicate submission, release event or outbox row |
+| After durable COMMIT, before caller acknowledgement | All release records and state transition are durable | Authenticate the same assessor, resolve the exact idempotency scope before any OPEN/current-version precondition, then return the original receipt/release ID for the same digest. Changed digest conflicts; a new key is rejected as a second vote/closed round. No duplicate submission, release event or outbox row. |
 | During recovery/reopen | Do not expose a partially reconstructed state | Reopen using SQLite recovery, validate record invariants, then serve current projections; if consistency cannot be established, fail closed |
 
-The commit acknowledgement is not itself the durable release. A connection error after commit is an ambiguous acknowledgement to the caller, not proof that commit failed. Recovery must inspect the durable idempotency/release records and return the same receipt when the transaction committed.
+The commit acknowledgement is not itself the durable release. A connection error after commit is an ambiguous acknowledgement to the caller, not proof that commit failed. Recovery must authenticate the same assessor and resolve the exact idempotency scope before testing whether the round is OPEN or current; otherwise the committed OPEN → RECONCILIATION_READY transition would incorrectly block its own retry. The durable idempotency record returns the same receipt ID and release ID when the transaction committed.
 
 ### 3.4 Reader snapshots and downstream use
 
@@ -108,7 +108,7 @@ CT-215 is mapped to the storage model above:
 | Name transaction primitive | SQLite `BEGIN IMMEDIATE` plus one explicit transaction | DESIGN |
 | Name linearization point | Durable COMMIT of submission + release row + round transition + event/outbox | DESIGN |
 | Enforce one vote per assessor/round | Unique `(round_id, assessor_id)` constraint | DESIGN |
-| Bind retries | Unique idempotency key and canonical request digest with stable receipt | DESIGN |
+| Bind retries | Authenticate the same assessor, look up `(round_id, assessor_id, idempotency_key)` before OPEN/current-version checks; same digest returns the same receipt/release ID, changed digest conflicts, new key cannot create a second vote | DESIGN |
 | Crash before commit | Entire second-submission/release transaction absent after recovery | DESIGN / NOT EXECUTED |
 | Crash after durable commit, before acknowledgement | Complete release remains; retry returns same receipt | DESIGN / NOT EXECUTED |
 | Prevent duplicate release events | Unique release row and deterministic unique event/outbox IDs | DESIGN |
