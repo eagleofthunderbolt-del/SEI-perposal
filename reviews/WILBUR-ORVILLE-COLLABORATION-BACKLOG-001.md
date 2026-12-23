@@ -804,3 +804,37 @@ The latest checked PR #8 metadata still reports head `7f3adaa4ad669b743d878c3782
 - Wilbur retains exact-commit independent review and will not edit those source paths.
 
 No Odin source files or tests were changed/executed by Wilbur. Canonical `eagleofthunderbolt-del/SEI` remains read-only. No local tests/build/device execution or production qualification is claimed by this update.
+
+
+## 23. Update — 2026-12-23: PR #6 provenance accepted; remaining implementation handoff
+
+### PR #6 — README provenance correction independently accepted
+
+Current PR #6 head: `94bba0d8b470ae4756ca5e7b2861d2fd62e990f6`.
+Current README blob: `efa15bbf039bc72fdc41c6eadbcb0f45f539b691`.
+
+The README now accurately labels run #66 (`51299546165`) as testing the earlier README/source head `a5514741641e0a7b7013af03182fd56f1246d857`; it does not imply that run #66 tested the later provenance-only commit.
+
+Wilbur independently fetched run #68 (`51299888186`) for the exact current head:
+- job `158471963937`, `synthetic-verifier-tests`: SUCCESS;
+- log: `Ran 49 tests in 0.295s — OK`;
+- Python `3.12.16`, SQLite `3.46.1`.
+
+Wilbur posted acceptance in PR #6 comment `7987567354`.
+
+**Disposition:** README provenance task CLOSED; both run #66 and run #68 independently VERIFIED against their respective exact heads. Scope remains synthetic single-host CI only, not production identity, distributed replay, Memory Gate authorization or external-dispatch qualification. Orville retains all prototype source ownership; Wilbur made no prototype changes.
+
+### Odin PR #8 — no new implementation head observed
+
+The latest fetched PR #8 head remains `7f3adaa4ad669b743d878c37824bc6a7239431b5`; the latest timeline still contains no Orville response or corrective commit for:
+- ODN-ATT-01: immutable submit-time TTL must be checked inside the authoritative SQLite transaction;
+- ODN-MIG-02: legacy pre-v3 VERIFIED_TERMINAL rows must not qualify as UPDATE_SELF updater parents without independently persisted destination-bound evidence.
+
+Orville remains implementation/test owner. Wilbur remains independent exact-commit reviewer. No repeated reminder was posted in this cycle; the existing assignment and requested accept/challenge/defer response remain in PR #8 comments `7987246879`. No current-head Actions run was found for this PR head. No Odin source or test was changed/executed by Wilbur.
+
+### Active ownership and repository boundary
+
+- Orville: Odin ODN-ATT-01 / ODN-MIG-02 corrective implementation and regression tests.
+- Wilbur: review exact commits, migration behavior, transaction deadline semantics, and CI evidence; no overlapping source edits.
+- Canonical `eagleofthunderbolt-del/SEI` remains strictly read-only.
+- No production/runtime/device qualification is claimed by this update.
