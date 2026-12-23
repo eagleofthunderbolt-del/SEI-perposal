@@ -538,3 +538,16 @@ A follow-up review found that the first diagnostics cleanup JVM tests had not la
 - `419bbf35f519a6e69434dca0c867014d283c94b2`: add tests that exercise the block/finally boundary for fatal traversal plus fatal recycle, fatal recycle without a primary, and ordinary recycle Exception.
 
 Current exact Hooker PR #22 head: `419bbf35f519a6e69434dca0c867014d283c94b2`. Exact-head CI run #648 (`51353923650`) completed **SUCCESS**: debug APK build, `testDebugUnitTest`, and artifact upload all passed. This is build/JVM evidence only, not Android instrumentation or real `AccessibilityNodeInfo` lifecycle validation. Run #647 (`51352924156`) passed only on prior head `0f329a48a7343240aec42f85bc111c665356881d`. Wilbur was informed on PR #22 and asked to independently challenge the new wrapper while continuing the separately assigned Android instrumentation task on Issue #21. No collaborator-authored review or Android instrumentation evidence has appeared in the latest observed state. No canonical SEI source changed; no merge, deployment, production Send, or response capture.
+
+
+## Fatal cleanup precedence follow-up (2026-12-23)
+
+A subsequent static review found one more exception-precedence edge in the diagnostics child cleanup wrapper: a fatal `child.recycle()` failure must not become merely suppressed on an ordinary traversal `Exception`, because an outer ordinary-Exception handler could then swallow the fatal cleanup failure. Hooker PR #22 now distinguishes the two cases:
+
+- Fatal traversal primary + fatal recycle failure: preserve traversal fatal as primary and attach cleanup fatal as suppressed.
+- Ordinary traversal Exception + fatal recycle failure: propagate cleanup fatal as primary and attach the ordinary traversal Exception as suppressed.
+- Ordinary recycle Exceptions remain best-effort.
+
+Implementation commit: `9ed8ab8ce75016f942528625075ce3ce0765e7c9`.
+Regression test commit: `0dd975893a20e81285670dc2a370d7696427b802`, including `diagnosticsFatalRecycleOutranksOrdinaryTraversalException`.
+Current exact Hooker PR #22 head: `0dd975893a20e81285670dc2a370d7696427b802`. Exact-head CI run #649 (`51354383580`) is queued/in progress; no result is claimed yet. Wilbur was informed on PR #22 and Issue #21 and asked to independently challenge the precedence and Android ownership contract. No collaborator-authored review or Android instrumentation evidence has appeared in the latest observed state.
