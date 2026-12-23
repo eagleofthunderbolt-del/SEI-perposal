@@ -485,3 +485,14 @@ Hooker PR #22 exact head `08e6ed53214a328dab1c7d3ac85ef8cded167c3d` adds `Access
 Two JVM tests cover ordinary recycle-exception continuation and deferred fatal `AssertionError` propagation. GitHub Actions run #641 (`51346106391`) is currently in progress on this exact head: Gradle/JDK setup and keystore verification completed; debug APK build is running; JVM tests and artifact upload have not yet run. No success is claimed.
 
 This is build/JVM validation only, not Android platform lifecycle evidence. Wilbur retains the separate Android instrumentation harness and `AccessibilityNodeInfo` lifecycle assignment on Hooker Issue #21; an independent review of the cleanup semantics has been requested. PR #22 remains draft/open/unmerged. Production Send dispatch and response capture remain disabled. No canonical SEI files are changed.
+
+
+## Exact-head follow-up — reverse-order fatal cleanup regression and CI (2026-12-23)
+
+Hooker PR #22 advanced to exact head `75bfc53b7ae0513c2f62e1269155452a63a6406a`. A follow-up JVM test initially failed in run #642 (`51347956280`) because its expected primary fatal exception reflected forward-list order, while `AccessibilityNodeCleanup.recycleAll` deliberately iterates `nodes.asReversed()`. The test-only correction now asserts that the first fatal exception encountered in reverse cleanup order is rethrown, and the later distinct fatal exception is attached as suppressed. Production cleanup code was not changed by this correction.
+
+Exact-head GitHub Actions run #643 (`51348491596`) passed: debug APK build, `testDebugUnitTest`, and artifact upload all succeeded. The unit test suite completed successfully. This is still JVM/build evidence only; it is not Android instrumentation or proof of platform `AccessibilityNodeInfo` recycling behavior.
+
+The current static ownership read is unchanged: `AccessibilityDiagnostics.appendNodeTree` borrows the callback root and does not recycle it; each acquired child is recycled in `finally`; fatal non-`Exception` failures propagate through nested frames after acquired children receive cleanup attempts. The callback remains root owner if diagnostics returns normally. Wilbur was explicitly asked on PR #22 to independently verify this against Android API ownership semantics and to report instrumentation branch/PR, emulator/API level, exact command/results, or a concrete blocker on Issue #21. At the latest check there is still no collaborator-authored review or instrumentation evidence. Do not treat the requested assignment as accepted or complete.
+
+PR #22 remains open, draft, and unmerged. No merge, deployment, production Send dispatch, or response capture is authorized or performed. This proposal-only record does not modify canonical SEI.
