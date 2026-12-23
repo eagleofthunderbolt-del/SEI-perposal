@@ -33,7 +33,7 @@ A production integration must replace fixture keys with a real trust root, obtai
 
 `replay_store.py` adds a single-host SQLite reference primitive. After the caller has fully verified an assertion, it atomically consumes the pair `(issuer, jti)` using `BEGIN IMMEDIATE` and a database uniqueness constraint. Concurrent attempts are serialized; only one can win. Storage/locking errors raise and must be treated as denial.
 
-`test_replay_store.py` covers first-use success, duplicate rejection, issuer scoping, expiration-grace cleanup, eight concurrent consumers, invalid storage path fail-closed behavior, and rejection of an in-memory database. The combined test suite currently contains 27 tests.
+`test_replay_store.py` covers first-use success, duplicate rejection, issuer scoping, expiration-grace cleanup, eight concurrent consumers, invalid storage path fail-closed behavior, and rejection of an in-memory database. The combined suite's current test count and runtime evidence are recorded in the final CI evidence paragraph below; do not infer a test count from this earlier section.
 
 ### Limits and integration semantics
 
