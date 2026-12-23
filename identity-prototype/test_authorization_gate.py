@@ -85,7 +85,7 @@ class AuthorizationGateTests(unittest.TestCase):
         self.assertEqual(self.authorize_operation(journal)[1], "AUTHORIZED")
         self.assertEqual(self.authorize_operation(journal)[1], "EXISTING")
 
-    def test_journal_failure_does_not_return_authorized_context_or_consume_separate_jti(self):
+    def test_journal_failure_rolls_back_operation_and_jti_without_returning_context(self):
         import sqlite3
         path = str(Path(self.tempdir.name) / "operations.sqlite3")
         journal = SQLiteOperationJournal(path)
@@ -119,11 +119,12 @@ class AuthorizationGateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.authorize_operation(journal, token_for(agent_id="other-agent"))
         self.assertIsNone(journal.get_operation("op-fixture-1"))
+
     def test_unavailable_replay_store_never_returns_context(self):
         bad_store = SQLiteReplayStore(str(Path(self.tempdir.name) / "ok.sqlite3"))
         bad_store.path = str(Path(self.tempdir.name) / "missing" / "bad.sqlite3")
         with self.assertRaises(Exception):
-            authorize_once(
+            consume_verified_assertion(
                 token_for(), replay_store=bad_store,
                 verifier_kwargs=self.kwargs, now=NOW
             )
