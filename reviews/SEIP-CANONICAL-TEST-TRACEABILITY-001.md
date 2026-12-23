@@ -5,7 +5,7 @@
 **Scope:** SEI-perposal only  
 **Canonical baseline:** `eagleofthunderbolt-del/SEI@3fef0d93d0438209a50f014eb65cf5cddd349c1c`  
 **Inputs:** `AGENTS.md`, `docs/WORKFLOW-IMPLEMENTATION-CONTRACT.md`, `proposals/SEIP-UNIFIED-THREAT-MODEL-CONFORMANCE-001.md`, `proposals/SEIP-UNIFIED-CONFORMANCE-TEST-SPEC-001.md`  
-**Disposition:** Revision 002 maps TG-A–TG-G and the remaining record/Gate snapshot requirements into CT-001–CT-206 design cases; independent review, implementation and execution remain outstanding.
+**Disposition:** Revision 003 maps TG-A–TG-G, record/Gate snapshot requirements and Candidate-specific round-integrity extensions into CT-001–CT-214 design cases; independent review, implementation and execution remain outstanding.
 
 ## 1. Purpose and classification
 
@@ -138,7 +138,7 @@ Until TG-A through TG-G are independently reviewed, implemented where adopted, a
 
 ## 6. Revision 002 — TG-A through TG-G coverage added
 
-The parent unified conformance specification now includes CT-001–CT-214 at proposal branch commit `141275443eabdc2046efdc3609ac8fd9ae564928`. The lifecycle expansion adds:
+The parent unified conformance specification revision 002 included CT-001–CT-206 at proposal branch commit `141275443eabdc2046efdc3609ac8fd9ae564928`. The lifecycle expansion added:
 - TG-A Candidate qualification, bilateral assessments, priority and disposition: CT-165–170; proposed round/retry/release/capability extensions: CT-207–214.
 - TG-B Task lifecycle, assignment, role slots, Owner authorization, block/recovery and reopen: CT-171–178.
 - TG-C complete handoff, Reviewer write boundary, verdict binding, verification aggregation and merge/release separation: CT-179–184.
