@@ -24,7 +24,7 @@ python -m unittest -v
 - The fixture private key is embedded in the test source and is intentionally public. It is not suitable for any real deployment.
 - The fixture identity strings are synthetic and do not authenticate Orville, Wilbur, GitHub Actions, or any ChatGPT runtime.
 - The trusted issuer map and all expected values are supplied by the caller. This code does not authenticate that caller or retrieve assignments.
-- There is no key rotation service, online revocation, atomic one-time token consumption, durable audit log, host attestation, or canonical Memory Gate invocation.
+- There is no key rotation service, online revocation service, production audit authority, host attestation, or canonical Memory Gate invocation. Local single-host SQLite replay consumption and operation/JTI atomic persistence are implemented only as synthetic reference primitives; they do not establish distributed or production replay safety.
 - A passing test means only that this isolated verifier behaves as expected against its synthetic fixtures. It is not a positive SEI Gate result.
 
 A production integration must replace fixture keys with a real trust root, obtain expectations from an independently authenticated host/broker, enforce replay prevention atomically, and undergo separate security review.
@@ -57,4 +57,4 @@ A production integration must replace fixture keys with a real trust root, obtai
 
 `operation_journal.py` and `test_operation_journal.py` provide a single-host SQLite reference for atomically binding an immutable operation record and consuming its assertion JTI in one transaction. It has no external dispatch capability. The suite tests same-operation retries, immutable binding conflicts, same-JTI cross-operation rejection, compare-and-set dispatch-intent transition, concurrent duplicate requests, storage failure, and injected rollback after the JTI insert.
 
-The combined synthetic suite includes additional process-level replay/journal races, configured SQLite busy-lock denial and close/reopen persistence checks. The workflow run for the current head is the source of truth for the executed test count and outcome. This prototype does not authenticate its caller or prove any external action occurred.
+The combined synthetic suite contains 49 tests, including process-level replay/journal races, configured SQLite busy-lock denial, injected operation/JTI rollback and close/reopen persistence checks. CI run `51298105493` tested head `ddd2cb354542680ff80142302e59a1ec53496a18` and passed all 49 tests with Python 3.12.16 and SQLite 3.46.1. This prototype does not authenticate its caller or prove any external action occurred.
