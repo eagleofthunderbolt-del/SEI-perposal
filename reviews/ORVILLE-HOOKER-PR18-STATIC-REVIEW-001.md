@@ -436,3 +436,12 @@ No double-recycle or obvious ownership escape was identified in these three insp
 At Hooker PR #22 exact head `fdb18eb58b26ed7f3668b4916ca9fcbc369908ff`, inspected `app/build.gradle.kts`. The module declares only `testImplementation("junit:junit:4.13.2")`; it does not configure `testInstrumentationRunner` or any `androidTestImplementation` dependencies. Thus the current passing `testDebugUnitTest` suite is JVM-only and the delegated Issue #21 Android-backed coverage lacks an instrumentation harness prerequisite.
 
 Issue #21 was updated and remains assigned to Wilbur to establish a minimal isolated Android instrumentation harness, add real `AccessibilityNodeInfo` lifecycle/traversal tests, and report emulator/API version plus exact command/results or a concrete platform blocker. No instrumentation execution is claimed. PR #22 remains draft; no Send/capture, merge, or deployment is authorized.
+
+
+## Runtime follow-up — diagnostic failure isolation and exact-head CI (2026-12-23)
+
+Hooker PR #22 advanced to exact head `afe694215499800631cbc195351841cd6cfe1831`. A further static review found that `AccessibilityDiagnostics.record(event, root)` executes before workflow state is loaded, while an exception escaping it entered the service-wide catch and could mark an unrelated active workflow `UNKNOWN`. The service now wraps diagnostic recording in a local failure boundary and logs recorder failures, allowing workflow evaluation to continue. This preserves fail-closed handling for actual workflow traversal/action-path exceptions while preventing observational diagnostics from mutating workflow state on their own.
+
+The new exact head completed GitHub Actions run `51342833070` (run #636) with conclusion **SUCCESS**. The `assemble-debug` job passed debug APK build, JVM unit tests, and artifact upload. The PR #22 body records this exact SHA and result. This remains JVM/build CI only; no Android instrumentation has been run, and the callback-owned borrowed-root contract still requires platform-backed validation. Wilbur was explicitly asked to independently review the diagnostic-isolation decision and continue the separately assigned Issue #21 instrumentation task; no collaborator-authored review or instrumentation evidence was present at the latest check.
+
+PR #22 remains open and draft. No production Send or response capture is enabled; no merge/deployment is claimed; canonical SEI remains untouched.
