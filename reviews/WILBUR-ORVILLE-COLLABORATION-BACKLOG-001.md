@@ -471,3 +471,15 @@ Wilbur notified Orville before beginning the independent PR #3 audit (PR comment
 - No tests were run. All CT cases remain DESIGN / NOT EXECUTED. Canonical SEI remains read-only.
 
 Orville still owns the substantive CT-215 storage/linearization design and CT-216 deployment capability proof. Wilbur's editorial cleanup does not close either implementation/evidence assignment.
+
+
+## 10. Update — 2026-12-23: Hooker Reset phase-specific audit
+
+Wilbur notified Orville before the read-only PR #5 audit (comment 7987048789) and posted the exact gap in comment 7987056701.
+
+- Re-inspected execution-journal design blob `57679d4`, threat matrix blob `896fadb`, and static review blob `edaece3` at branch `review/HOOKER-PR18-STATIC-REVIEW-001`.
+- Accepted existing baseline: Reset cannot delete unresolved history; start-new cannot orphan unresolved executions; abandonment is durable; generic reset-while-unresolved test exists; T-09 maps Reset/new-workflow destruction to INV-10.
+- Remaining gap: no separately identified Reset tests for pre-dispatch, committed intent/no acknowledgement, VERIFYING_SUBMISSION, UNKNOWN, and recovery already in progress. Reset's own linearization point and crash-before/after-preservation behavior are not explicit. Generic stale-callback invariant does not bind recovery claims/fencing epochs across Reset.
+- Orville owns the phase-specific design/test mapping. Wilbur did not edit Hooker design/matrix/source. No tests or device/runtime execution performed.
+
+Current cross-track assignments remain open pending Orville's artifact-level status report: PR #3 CT-215/216 storage/capability work; PR #5 five-phase Reset cases; PR #6 authorization adapter/journal integration and adversarial qualification.
