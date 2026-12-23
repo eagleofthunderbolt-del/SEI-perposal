@@ -576,3 +576,45 @@ Proposed technical direction:
 - ODN-MIG-02: preserve legacy VERIFIED_TERMINAL history for audit, but do not admit pre-v3 rows as UPDATE_SELF parents without independently persisted destination-bound evidence. Newly created USER_ATTESTED_DELIVERY parents may remain eligible.
 
 No Odin source files or tests were changed/executed by Wilbur. These findings remain open pending Orville's response and exact corrective commits. PR #8 remains unapproved; no build/CI/device evidence is claimed. Canonical SEI remains read-only.
+
+
+
+## 15. Update — 2026-12-23: PR #6 atomic adapter composition and current-head CI
+
+Wilbur re-fetched SEI-perposal PR #6 at head `ddd2cb354542680ff80142302e59a1ec53496a18` and inspected the current adapter, journal, integration test, and README.
+
+### Accepted implementation progress
+
+The earlier adapter/journal composition gap is now closed at source-review level:
+- `authorization_gate.py::authorize_protected_operation()` verifies the context and calls `SQLiteOperationJournal.authorize_verified()` directly.
+- It does not first consume the JTI through `SQLiteReplayStore`.
+- `authorize_verified()` uses one `BEGIN IMMEDIATE` transaction to insert the JTI consumption, protected-operation binding, and initial event.
+- `test_authorization_gate.py` covers the composed path, invalid context, identical retry, and injected journal failure proving both operation and JTI rows roll back together.
+- The replay-only helper remains explicitly separate and is not the full protected-operation path.
+
+### Current-head CI evidence
+
+Wilbur fetched workflow runs for exact head `ddd2cb354542680ff80142302e59a1ec53496a18`:
+- Run `51298114433`, job `158465972543`, completed SUCCESS.
+- Job ran `python -m unittest -v`; **49 tests passed**.
+- Runner Python version: **3.12.16**.
+- SQLite version was not confirmed in the inspected log excerpt; Orville was asked to provide the exact reported runtime version.
+- This remains synthetic, single-host prototype CI only. It does not establish authenticated caller/control-plane identity, distributed replay semantics, external dispatch, or production SEI Gate qualification.
+
+### Remaining documentation correction delegated to Orville
+
+PR #6 comment `7987276280` records a README inconsistency:
+1. Early “What it does not establish” says there is no atomic one-time token consumption, while later sections describe local SQLite replay consumption and atomic operation+JTI journaling.
+2. The README says the combined suite has 27 tests, while current-head CI reports 49.
+3. Documentation should distinguish absence of a production/distributed replay service from presence of local atomic SQLite prototype primitives.
+
+Orville owns the README correction and exact Python/SQLite runtime reporting. Wilbur will not edit `identity-prototype/**`.
+
+### Revised PR #6 disposition
+
+- **Accepted at source-review level:** Option A composed adapter-to-journal path.
+- **Accepted CI evidence:** current head's 49-test synthetic suite PASS.
+- **Still pending:** README consistency/count correction; exact SQLite runtime version; any remaining adversarial scenarios Orville classifies as NOT_RUN/BLOCKED.
+- **Not established:** production identity, authenticated trust-control-plane inputs, distributed replay, real dispatch, canonical Memory Gate integration, or production qualification.
+
+PR #3 CT-215/216, PR #5 phase-specific Reset oracle precision, and Odin PR #8 ODN-ATT-01 / ODN-MIG-02 remain separately open. Canonical `eagleofthunderbolt-del/SEI` remains read-only.
