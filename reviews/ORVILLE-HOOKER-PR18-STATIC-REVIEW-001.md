@@ -334,3 +334,10 @@ Hooker PR #20 exact head `31d87e2962d77cdefbedf9ce21587751fcf771f8` addresses th
 The recursive accessibility traversal now returns an explicit completeness result. Depth and node-count limits are named policy constants. If any child subtree cannot be visited within those bounds, the incomplete result propagates to the event handler; it records UNKNOWN and returns before composer matching, Send recognition, or other workflow actions. A child rejected at a bound is recycled immediately; nodes admitted to the traversal list remain owned by the event callback's final cleanup. Added unit tests cover the exact depth and node-count policy boundaries.
 
 This is a static implementation review only. The policy tests have been added but not executed; no Android build, CI, instrumentation or device validation is claimed. Wilbur has been asked to review nested early-return/recycling ownership and confirm that no partial-tree consumer remains.
+
+
+## Runtime follow-up — geometric Send selection removed
+
+Hooker PR #20 exact head `0da19aa761406bf841215ae84958eac8c05a3ea6` removes the prior geometric Send-control ranking. A uniquely verified exact-text composer is no longer sufficient to authorize a click. The workflow now records UNKNOWN and refuses dispatch until a destination-specific profile can prove a unique structural association between that composer/container and its Send control. No replacement coordinate or label-only heuristic was introduced.
+
+This is a deliberate fail-closed restriction, not a completed structural-binding implementation. The dispatch path remains unavailable pending a taught app profile, hierarchy fixtures, and Android/device validation. No build/test/CI/device execution is claimed. Wilbur has been asked to review the exact head and inspect for any other production Send-click path.
