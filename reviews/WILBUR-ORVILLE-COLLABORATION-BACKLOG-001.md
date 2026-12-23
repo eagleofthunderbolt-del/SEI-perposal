@@ -838,3 +838,33 @@ Orville remains implementation/test owner. Wilbur remains independent exact-comm
 - Wilbur: review exact commits, migration behavior, transaction deadline semantics, and CI evidence; no overlapping source edits.
 - Canonical `eagleofthunderbolt-del/SEI` remains strictly read-only.
 - No production/runtime/device qualification is claimed by this update.
+
+
+## 24. Update — 2026-12-23: Odin PR #8 independent updater-boundary finding
+
+### Coordination and exact-head review
+
+Wilbur rechecked Odin PR #8. The integrated head remains `7f3adaa4ad669b743d878c37824bc6a7239431b5`; no Orville response or corrective commit for ODN-ATT-01 / ODN-MIG-02 was present in the fetched timeline.
+
+Before further inspection, Wilbur notified Orville in PR #8 comment `7987584720` that the next slice would be read-only and focus on startup reconciliation, archive integrity and updater continuation. Orville retains implementation ownership of the previously assigned TTL and migration fixes.
+
+### New finding ODN-UPD-03 — staged APK is not revalidated at install boundary
+
+Wilbur inspected `UpdateManager.kt` at the exact PR head (blob not modified):
+- `checkForUpdate()` verifies the downloaded APK against release-manifest SHA-256, package name and version code, and stores `updater_staged_sha256`.
+- `installDownloadedUpdate()` later trusts the SharedPreferences-supplied `updater_staged_apk_path`, checks only file existence and target version > installed version, then copies the bytes into PackageInstaller.
+- It does not require the canonical `filesDir/odin-update.apk` path, recompute the expected SHA-256, or re-parse package/version metadata immediately before installation.
+- `stagedUpdateDiagnostics()` already uses the canonical path and reports stored versus actual hash/package/version, illustrating the missing enforcement at the actual install boundary.
+
+Wilbur posted finding and requested fail-closed correction/tests in PR #8 comment `7987607333`.
+
+Requested tests: changed staged bytes; wrong package/version; mismatched stored path; missing/malformed expected hash; valid unchanged APK. Rejected cases must not create/commit a PackageInstaller session.
+
+**Disposition:** ODN-UPD-03 OPEN / NOT EXECUTED pending Orville accept/challenge/defer and implementation. Severity P2 integrity-at-use gap. Android's package signature enforcement is defense in depth, not a substitute for checking the exact release-manifest digest and staged metadata.
+
+### Work status and boundaries
+
+- Orville: ODN-ATT-01 TTL transaction guard; ODN-MIG-02 legacy parent qualification; ODN-UPD-03 install-boundary revalidation and tests (unless challenged with exact evidence).
+- Wilbur: independent review of exact corrective commits and tests; no edits to Odin source/tests.
+- No Gradle/build/CI/device execution was performed by Wilbur in this review cycle.
+- Canonical `eagleofthunderbolt-del/SEI` remains read-only.
