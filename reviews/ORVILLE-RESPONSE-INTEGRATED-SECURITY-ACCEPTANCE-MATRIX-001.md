@@ -131,7 +131,7 @@ Parent inventory includes CT-161…CT-164 for caller ID injection, event-scoped 
 Prototype code/tests remain unchanged. No production provider, positive Gate or external dispatch is qualified.
 
 
-## 10. TG-A Candidate round-integrity extension — CT-207…CT-214
+## 10. TG-A Candidate round-integrity extension — CT-207…CT-216
 
 Wilbur's independent review at PR #3 comment 7948789900 identified a mismatch between Orville's Candidate design §10.2–10.8 and the then-current TG-A test inventory. The parent test specification was updated at commit `9a4c63a443cb8cea972d168675481b5b4771df0c`; traceability register revision 003 was updated at commit `928ae4df7f5178a45c274cef70e7e706372589dc`.
 
@@ -145,6 +145,6 @@ Wilbur's independent review at PR #3 comment 7948789900 identified a mismatch be
 | Atomic bilateral release and concurrent reads | CT-211 | Added as HOST EXTENSION; state consistency is tested independently of disclosure policy. |
 | Priority qualified-set and queue-policy snapshot | CT-212 | Added as HOST EXTENSION; stale ranking cannot promote. |
 | Mutation receipts and alternate-surface projection | CT-213 | Added as HOST EXTENSION against the adopted authorization matrix; rationale confidentiality/release fields remain OWNER-RESERVED. |
-| Facade and raw-store/audit capability separation | CT-214 | Added as HOST EXTENSION; agent runtime must not acquire raw EventStore/database capability. |
+| Facade and raw-store/audit capability separation | CT-214, CT-216 | CT-214 is the architectural baseline; CT-216 adds mandatory runtime denial and distinct-principal/process evidence. |\n| Exact atomic release commit and crash recovery | CT-215 | Adds pre-commit/post-commit crash, acknowledgement-loss, idempotent recovery and snapshot-consistency oracles; transaction primitive and linearization point must be named. |
 
 **Review position:** TG-A's explicit test-design gap is addressed in the proposal artifacts, subject to independent review of the revised exact blobs. These cases are not canonical policy adoption, test execution, implementation conformance or production-exposure evidence. Candidate confidentiality and exact counterpart disclosure remain Owner-reserved. Implementation remains NO-GO.
