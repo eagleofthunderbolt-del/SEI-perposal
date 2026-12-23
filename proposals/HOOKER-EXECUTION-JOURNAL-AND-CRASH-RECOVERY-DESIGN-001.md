@@ -242,3 +242,71 @@ Owner/product decisions still required before implementation:
 **Implementation status: NO-GO pending Owner decisions, approved evidence contract, migration plan, and required engineering authorization.**
 
 This document is a proposal in SEI-perposal only. It does not change Hooker, canonical SEI, or any adjacent repository policy. No code or tests were run as part of this design work.
+
+
+## 11A. Phase-specific Reset protocol and conformance oracles
+
+This section refines the existing Reset invariant and generic unresolved-reset test. It does not claim that the reviewed Hooker source implements the protocol.
+
+### 11A.1 Reset transaction and linearization point
+
+Reset is a UI/workflow projection command, not an execution deletion command.
+
+The Reset command must use the same authoritative journal transaction boundary as execution state. In one transaction it must:
+
+1. Validate the reset request ID, current UI generation, and expected workflow/execution projection version.
+2. Enumerate and preserve all nonterminal or uncertain execution identities in the durable unresolved-execution index. Each entry retains workflow ID, execution ID, source-response ID, operation ID, destination identity, payload digest, last committed phase/version and recovery pointer.
+3. Increment a separate `ui_reset_epoch` and append `WorkflowResetCommitted` with the request ID, prior/new UI epoch, preserved execution IDs and a digest of the unresolved index.
+4. Clear only explicitly allowlisted UI preferences/draft presentation state. Do not clear the execution journal, response records, operation records, unresolved index or recovery claim.
+5. If an explicit abandonment command is included, append its separate reasoned event under the stricter rules in §11A.3; ordinary Reset does not implicitly abandon.
+
+**Reset linearization point:** the durable commit of the transaction containing `WorkflowResetCommitted`, the new `ui_reset_epoch`, and the preserved unresolved-execution index. Before that commit, Reset has not happened. After it, the UI reset is committed but unresolved executions remain recoverable.
+
+A crash before commit leaves the old UI state and all execution records intact. A crash after commit leaves the new UI projection and the same durable execution/recovery obligations. Reopen must rebuild from committed events and verify that no unresolved execution disappeared.
+
+### 11A.2 Phase-specific Reset table
+
+| Case | Phase at Reset | UI state Reset may clear | Durable execution identity and recovery pointer that must survive | Abandonment and post-reset disposition |
+|---|---|---|---|---|
+| H-RESET-01 | Pre-dispatch preparation; no committed `SEND_DISPATCH_INTENT_RECORDED` | Draft composer/selection/progress UI may clear after the Reset transaction commits | Preserve workflow ID, execution ID, source-response ID, operation ID, content digest, prepared reservation and event history in the unresolved index until a separate disposition is committed | Explicit abandonment may close the prepared operation as `ABANDONED_PRE_DISPATCH` only after a transaction proves no dispatch-intent event exists and records operator identity, reason and evidence. Ordinary Reset does not silently abandon or delete it. |
+| H-RESET-02 | Dispatch intent committed; acknowledgement absent | UI may clear; it must show unresolved/reconciliation state on next entry | Preserve the committed intent, operation ID, execution identity, destination, exact payload digest, intent timestamp, attempt identity and recovery pointer | Must remain potentially dispatched / `UNKNOWN`. Reset or abandonment cannot infer `NOT_SENT`. Explicit abandonment records an unresolved operator disposition only; it does not resolve delivery or permit an automatic retry. |
+| H-RESET-03 | `VERIFYING_SUBMISSION` | UI may clear only if verification/recovery state remains discoverable independently of the old screen | Preserve exact operation/execution/source IDs, destination identity, payload digest, verification attempt, evidence references, validator version, expected version and recovery pointer | No automatic retry. Explicit abandonment may stop operator-facing verification only by appending an abandonment record; underlying outcome remains unresolved unless a valid receipt/rejection is later appended. |
+| H-RESET-04 | `UNKNOWN` | UI may clear; next session must still surface unresolved status through the durable recovery index | Preserve the immutable UNKNOWN event, operation and execution IDs, evidence/attempt history, destination/payload binding and recovery pointer | Ordinary Reset cannot convert UNKNOWN to FAILED, NOT_SENT, cancelled or a fresh-send-ready state. Explicit abandonment is an operator disposition only and cannot remove the unresolved record or authorize replacement dispatch. |
+| H-RESET-05 | Recovery/reconciliation already in progress | UI preferences may clear; active recovery ownership and progress must remain intact | Preserve recovery claim ID, claim owner/service identity, lease/expiry, fencing epoch, execution version, operation ID and recovery pointer | Reset cannot clear or duplicate the active claim. Either it commits a UI-only reset while preserving the claim, or rejects if the implementation cannot do that atomically. Only the current claim owner with matching fencing epoch may append recovery results. |
+
+### 11A.3 Abandonment, archival and deletion
+
+Abandonment is a separate typed command, never an implicit side effect of Reset. It requires a separately authorized operator, an exact workflow/execution/operation binding, expected journal version, non-empty reason, and the evidence available at decision time. The append-only event records the operator, timestamp, reason, current phase, operation identity and evidence references.
+
+- For H-RESET-01, abandonment may record `ABANDONED_PRE_DISPATCH` only if the journal proves that no dispatch intent was committed. It still preserves the immutable execution history.
+- For H-RESET-02 through H-RESET-04, abandonment does not prove non-delivery. Keep the underlying execution in an unresolved/UNKNOWN disposition with an appended abandonment marker. It must not be rewritten to `NOT_SENT` or `FAILED`.
+- For H-RESET-05, abandonment cannot steal or invalidate an active recovery claim. First complete or explicitly fence/expire the claim under its own recovery protocol; then revalidate current state and append abandonment if policy permits.
+- Archival or deletion of durable journal/response evidence is not authorized by Reset or abandonment. It requires a separate Owner-approved retention policy, verified backup/export, no active recovery claim, and a durable archival/deletion audit record.
+
+A later valid destination receipt may append a correction/resolution event under the receipt contract. It never rewrites the earlier Reset or abandonment event.
+
+### 11A.4 Idempotency, crash points and stale callbacks
+
+Every Reset request carries a stable `reset_request_id` and expected `ui_reset_epoch`. The journal enforces uniqueness on the request ID and stores the resulting reset receipt.
+
+- Same request ID and same canonical request digest returns the original Reset receipt and does not increment the UI epoch again.
+- Same request ID with changed digest is a conflict.
+- A new authorized Reset request may advance the UI epoch, but cannot delete or supersede an unresolved execution or recovery claim.
+- Crash before the Reset transaction commits: no Reset event/epoch change is visible; previous UI state and recovery pointers survive.
+- Crash after durable commit but before acknowledgement: recovery finds the Reset event by request ID and returns the same receipt; UI reset is applied once and unresolved execution records remain.
+- Stale UI callbacks must include workflow ID, execution ID, operation ID, expected execution version and the UI reset epoch. A callback from an earlier UI epoch is rejected from mutating the new UI projection.
+- Recovery callbacks use the separately stored recovery claim ID, owner, execution version and fencing epoch. A stale or superseded claim cannot append an outcome. A valid in-progress recovery claim is not invalidated merely because UI preferences were reset.
+- The Reset transaction must not increment the execution's state version or recovery fencing epoch unless a separately specified recovery command does so. UI generation and recovery fencing are separate version domains.
+
+### 11A.5 Required phase-specific tests
+
+| Test ID | Setup and fault point | Required oracle |
+|---|---|---|
+| H-RESET-01 | Reset during pre-dispatch preparation; inject crash before and after Reset commit; retry same reset ID; deliver old UI callback | Pre-commit crash leaves old state. Post-commit reset clears only UI preferences and preserves execution/reservation/history. Explicit pre-dispatch abandonment requires proof of no intent. Retry returns same receipt; stale UI callback is rejected. |
+| H-RESET-02 | Reset after durable dispatch intent but before acknowledgement; inject crash before/after Reset commit and simulate absent acknowledgement | Intent and recovery pointer survive; projection remains possibly dispatched/UNKNOWN; no NOT_SENT inference or automatic retry. Same reset retry is idempotent; stale callbacks cannot overwrite the unresolved state. |
+| H-RESET-03 | Reset while VERIFYING_SUBMISSION; crash during reset and after commit; race verifier callback with reset | Verification attempt, payload/operation binding and recovery pointer survive. Old UI callback is rejected; valid current verifier/recovery callback is accepted only with matching execution version and claim/fencing identity. No resend. |
+| H-RESET-04 | Reset while UNKNOWN; repeat Reset and attempt start-new/replacement dispatch; deliver stale result callback | UNKNOWN and all evidence remain discoverable. Reset does not clear or downgrade uncertainty. Replacement dispatch is blocked pending explicit reconciliation policy. Stale callback cannot mutate the execution; only a valid receipt/reconciliation event can append a resolution. |
+| H-RESET-05 | Reset while a recovery claim is active; race reset, lease renewal, recovery completion and a second reconciler; crash before/after reset commit | Reset preserves claim ID/owner/fencing epoch or fails atomically. Exactly one current reconciler may append results; stale/expired claim callbacks are rejected. Reset cannot create a second claim or make an old callback current. |
+
+These are proposal/test-design cases only. Deterministic fake coordinators can verify journal ordering and fencing. Actual Android process death, filesystem durability, accessibility-service behavior and destination delivery still require selected-host/device testing. Reset tests do not establish that an external action did or did not occur.
+
