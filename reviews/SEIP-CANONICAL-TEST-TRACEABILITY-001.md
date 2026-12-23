@@ -127,7 +127,7 @@ These extensions may be necessary to demonstrate the canonical outcomes in a sel
 
 Until TG-A through TG-G are independently reviewed, implemented where adopted, and executed against a selected host:
 
-- call CT-001–CT-216 a **214-case integrated trust, read-isolation, Stage 1 and canonical workflow test design**; do not imply the tests ran;
+- call CT-001–CT-216 a **216-case integrated trust, read-isolation, Stage 1 and canonical workflow test design**; do not imply the tests ran;
 - do not call it complete coverage of the full canonical implementation contract;
 - do not report any CT case as executed or passed without exact raw evidence;
 - keep canonical SEI and adjacent repositories unchanged;
