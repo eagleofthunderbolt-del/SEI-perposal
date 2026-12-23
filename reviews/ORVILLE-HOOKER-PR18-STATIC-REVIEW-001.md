@@ -528,3 +528,13 @@ Hooker PR #22 advanced beyond the callback-owned cleanup work to address a secon
 Exact-head CI run #647 (`51352924156`) on `0f329a48a7343240aec42f85bc111c665356881d` completed **SUCCESS**. The debug APK build, `testDebugUnitTest`, and APK artifact upload all passed (artifact ID `17669968959`). This remains build/JVM evidence only; it does not qualify Android `AccessibilityNodeInfo` lifecycle behavior or borrowed-root ownership.
 
 PR #22 remains open/draft/unmerged. Wilbur's separate Issue #21 instrumentation harness and independent platform ownership review remain outstanding in the latest observed GitHub state; no collaborator-authored review or instrumentation result was present. PR #22 and Issue #21 were updated to record the exact head and run #647 result. No production Send dispatch, response capture, merge, or deployment is enabled or claimed. This proposal-workspace note does not modify canonical SEI.
+
+
+## Diagnostics cleanup test-boundary refinement (2026-12-23)
+
+A follow-up review found that the first diagnostics cleanup JVM tests had not landed in the test file despite the earlier commit description. The implementation and validation record have been corrected rather than treating those tests as present. Hooker PR #22 now has a directly testable `DiagnosticsNodeCleanup.withRecycled` boundary used by `AccessibilityDiagnostics.appendNodeTree`:
+
+- `51badfffaadfdae686a5ed336e0ab4c8d2527a6a`: capture fatal traversal failure from the block and pass it to the child-release `finally` cleanup.
+- `419bbf35f519a6e69434dca0c867014d283c94b2`: add tests that exercise the block/finally boundary for fatal traversal plus fatal recycle, fatal recycle without a primary, and ordinary recycle Exception.
+
+Current exact Hooker PR #22 head: `419bbf35f519a6e69434dca0c867014d283c94b2`. Exact-head CI run #648 (`51353923650`) is in progress; no result is claimed yet. Run #647 (`51352924156`) passed only on prior head `0f329a48a7343240aec42f85bc111c665356881d`. Wilbur was informed on PR #22 and asked to independently challenge the new wrapper while continuing the separately assigned Android instrumentation task on Issue #21. No collaborator-authored review or Android instrumentation evidence has appeared in the latest observed state. No canonical SEI source changed; no merge, deployment, production Send, or response capture.
