@@ -47,12 +47,14 @@ A production integration must replace fixture keys with a real trust root, obtai
 
 ## Verify-then-consume adapter
 
-`authorization_gate.py` adds a small test-only adapter that calls the signed-context verifier first, then consumes the returned verified `(issuer, jti)` in the replay store. It never accepts a caller-supplied issuer or token ID separately from the verified context. It uses one effective timestamp for both checks, and it returns a context only after successful consumption. A duplicate is denied; replay-store errors propagate as denial conditions.
+`authorization_gate.py` exposes two deliberately distinct TEST-ONLY paths. `consume_verified_assertion()` is replay-only: it verifies the signed context and consumes `(issuer, jti)`, but it is not sufficient evidence that a protected operation was durably journaled. It must not be treated as the full protected-operation authorization path.
 
-`test_authorization_gate.py` covers valid verify-then-consume, duplicate assertion denial, invalid claims not consuming a token, and replay-store unavailability. This adapter does not authenticate its caller or source the verifier's expected values. Those remain explicit trusted-control-plane inputs, which the prototype does not provide.
+`authorize_protected_operation()` is the composed path. It verifies the token, derives the assertion digest and immutable identity/task/role/snapshot/action claims from the verifier result, then passes that result and trusted-control-plane operation bindings to `SQLiteOperationJournal.authorize_verified()`. The journal commits the operation record, JTI consumption and initial event in one SQLite transaction. It performs no separate replay-store write first. `AUTHORIZED` means a new local transaction committed; `EXISTING` means an identical retry and is not permission to dispatch again. Neither result authorizes external dispatch or establishes a real caller identity; all verifier expectations and operation/policy/resource/payload bindings remain explicit trusted-control-plane inputs.
+
+`test_authorization_gate.py` covers the replay-only helper and the composed path, including invalid context, idempotent retry and injected journal failure proving the operation and JTI roll back together. The replay-only helper is explicitly not a substitute for the composed path.
 
 ## Protected operation journal prototype
 
 `operation_journal.py` and `test_operation_journal.py` provide a single-host SQLite reference for atomically binding an immutable operation record and consuming its assertion JTI in one transaction. It has no external dispatch capability. The suite tests same-operation retries, immutable binding conflicts, same-JTI cross-operation rejection, compare-and-set dispatch-intent transition, concurrent duplicate requests, storage failure, and injected rollback after the JTI insert.
 
-The combined synthetic suite now contains 40 tests. See the trusted-context bootstrap proposal for CI run IDs and limitations. This prototype does not authenticate its caller or prove any external action occurred.
+The combined synthetic suite includes additional process-level replay/journal races, configured SQLite busy-lock denial and close/reopen persistence checks. The workflow run for the current head is the source of truth for the executed test count and outcome. This prototype does not authenticate its caller or prove any external action occurred.
