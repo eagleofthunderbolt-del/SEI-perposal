@@ -30,7 +30,7 @@ class SQLiteOperationJournal:
         connection = sqlite3.connect(
             self.path, timeout=self.timeout_seconds, isolation_level=None
         )
-        connection.execute("PRAGMA busy_timeout = 5000")
+        connection.execute(f"PRAGMA busy_timeout = {max(0, int(self.timeout_seconds * 1000))}")
         return connection
 
     def _initialize(self):
