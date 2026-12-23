@@ -325,3 +325,12 @@ At exact Hooker head `06c079d6a608fffb4595be13f61e840c65533d11`, the exported `M
 The same runtime follow-up also confirms that no production code writes `TransferStatus.SENT`. The current store transition graph is monotonic and phase-aware source reads fail closed, but a successful-delivery transition remains unavailable. Do not treat accessibility click success, composer text, or a matching visible string as delivery evidence. The minimum future receipt should be immutable and validated against workflow ID, execution ID, source-response ID, destination package, exact content digest, and a destination-owned message identity anchor, then committed atomically with a compare-and-set transition. A generic caller-provided boolean or unverified string is insufficient.
 
 Wilbur was asked to review the exact remediation head and challenge remaining external entry points. Runtime implementation and proposal design remain separate; no canonical SEI files were changed.
+
+
+## Runtime follow-up — incomplete accessibility traversal now fails closed
+
+Hooker PR #20 exact head `31d87e2962d77cdefbedf9ce21587751fcf771f8` addresses the F-03 truncation behavior at the workflow consumer boundary.
+
+The recursive accessibility traversal now returns an explicit completeness result. Depth and node-count limits are named policy constants. If any child subtree cannot be visited within those bounds, the incomplete result propagates to the event handler; it records UNKNOWN and returns before composer matching, Send recognition, or other workflow actions. A child rejected at a bound is recycled immediately; nodes admitted to the traversal list remain owned by the event callback's final cleanup. Added unit tests cover the exact depth and node-count policy boundaries.
+
+This is a static implementation review only. The policy tests have been added but not executed; no Android build, CI, instrumentation or device validation is claimed. Wilbur has been asked to review nested early-return/recycling ownership and confirm that no partial-tree consumer remains.
