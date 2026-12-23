@@ -454,3 +454,12 @@ A review of the diagnostic isolation guard identified that Kotlin `runCatching` 
 The preceding exact head `afe694215499800631cbc195351841cd6cfe1831` passed CI run `51342833070` (run #636). The narrowed-guard head has a new CI run `51343810735` (run #637) queued at the time of this note; no success is claimed yet. Wilbur was informed and asked to independently review this boundary while retaining ownership of the separate Android instrumentation harness on Issue #21. No Android instrumentation evidence has been supplied yet.
 
 PR #22 remains open and draft. No production Send or response capture is enabled; no merge/deployment is claimed; canonical SEI remains untouched.
+
+
+## Runtime follow-up — nested broad-catch audit (2026-12-23)
+
+The first Exception-only diagnostics guard did not fully preserve fatal-error propagation because `AccessibilityDiagnostics` still contained internal Kotlin `runCatching` calls around root traversal, package/device metadata, child retrieval, and child recycling. The service also used `runCatching` for callback node/root cleanup, transfer-status fallback, and status-UI launch. Since `runCatching` catches `Throwable`, those nested boundaries could still suppress fatal VM conditions.
+
+Hooker PR #22 head `b7a0384777b24864e3867750b17dc9553fd1b617` replaces those broad catches with `Exception`-only handling. Ordinary diagnostic/cleanup errors remain best-effort or are logged; fatal `Throwable` conditions are not deliberately swallowed. Run #637 (`51343810735`) completed SUCCESS on prior head `f84aa8878d28b5feff961ede6e7f7fd03004c444`; fresh exact-head run #639 (`51344049783`) is in progress on the updated patch. Wilbur has been asked to independently challenge the cleanup semantics and complete the delegated Android instrumentation work; no collaborator-authored review or Android evidence is recorded yet.
+
+PR #22 remains open/draft/unmerged. No production Send or response capture is enabled; canonical SEI remains untouched.
