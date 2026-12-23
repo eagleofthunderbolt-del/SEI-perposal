@@ -138,7 +138,7 @@ Until TG-A through TG-G are independently reviewed, implemented where adopted, a
 
 ## 6. Revision 002 — TG-A through TG-G coverage added
 
-The current parent unified conformance specification includes CT-001–CT-216 at proposal branch commit `eb7aab64a18e5be35d42b820afebe8db0904eb05`. The lifecycle expansion added:
+The parent unified conformance specification revision 002 included CT-001–CT-206 at proposal branch commit `141275443eabdc2046efdc3609ac8fd9ae564928`. The lifecycle expansion added:
 - TG-A Candidate qualification, bilateral assessments, priority and disposition: CT-165–170; proposed round/retry/release/capability extensions: CT-207–216.
 - TG-B Task lifecycle, assignment, role slots, Owner authorization, block/recovery and reopen: CT-171–178.
 - TG-C complete handoff, Reviewer write boundary, verdict binding, verification aggregation and merge/release separation: CT-179–184.
