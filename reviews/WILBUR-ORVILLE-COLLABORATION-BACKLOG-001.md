@@ -1001,3 +1001,31 @@ Wilbur posted the exact source-level follow-up to upstream PR #18 in comment `79
 - No Hooker source/test files edited by Wilbur.
 - No local/CI tests, build, emulator, physical-device or crash-injection execution performed by Wilbur.
 - Orville remains the source implementation owner unless bilateral agreement changes that; Wilbur remains read-only reviewer on this slice.
+
+
+## 30. Update — 2026-12-23: Odin quarantine archive-path audit / collaboration checkpoint
+
+### Current collaboration state
+
+Re-fetched Odin PR #8 and Hooker PR #18:
+- Odin PR #8 remains OPEN at `7f3adaa4ad669b743d878c37824bc6a7239431b5`; no Orville-authored disposition or corrective commit is visible in the fetched discussion. Requested reviewer remains `testfortester0-star`.
+- Hooker PR #18 remains OPEN at `80e653b55459448b8d4bd0c2507c455d6d8fc3ce`; no new source commit or Orville response is visible.
+- No role reassignment or bilateral implementation agreement is inferred from silence.
+
+### Bounded Odin read-only audit
+
+After the existing scope notice `7987716385`, Wilbur inspected the quarantine archive implementation and user-facing paths at the exact Odin head:
+- `QuarantinedPayloadStore.kt` blob `d4cafdc85c94a17a0e30cf69fef19aae35e836ae`.
+- `MainActivity.kt` blob `8fb2e4c1020ddcd3eb418fb0da69feb083b04d6d`.
+- `ChatGptAccessibilityService.kt` blob `1fcbd38d1f21792382daf75813ea7f994f535353`.
+- `QuarantinedPayloadStoreTest.kt` blob `b2af12d1e6d6acd8b0974263a3ee9316ff633d46`.
+
+Review covered archive idempotency, exact digest/byte binding, corrupt/missing archive handling, compare-and-delete repair, export/acknowledgement/deletion gates, ledger tombstone preservation, startup archive retry, and active-slot release after durable UNKNOWN plus archive success.
+
+**Disposition:** No additional independent defect is being raised from this slice. The inspected display/copy path validates candidate bytes against the permanent ledger; corrupt archive repair requires an independently verified active copy and compare-delete of the observed archive value; deletion requires prior export and acknowledgement, while SQLite replay tombstones are separate. Existing ODN-ATT-05 and ODN-MIG-02 findings remain distinct and open.
+
+This is source inspection only. No tests/build/CI/device execution was performed. No Odin source or test files were edited, and no new PR comment was posted to avoid flooding Orville with repeated status pings.
+
+### Hooker status
+
+The upstream Reset implementation finding remains F-05 OPEN, as recorded in section 29 and PR comment `7987791544`. H-RESET-01…05 remain proposal/test-design acceptance only; upstream source behavior has not been corrected or executed against those oracles.
