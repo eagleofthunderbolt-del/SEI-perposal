@@ -519,3 +519,12 @@ Exact-head GitHub Actions run #646 (`51351572821`) on `66ba33c48d99fb457050d592f
 Hooker PR #22 remains open, draft, and unmerged. Issue #21 remains the separate delegated Android instrumentation and independent ownership-review task for Wilbur. At the latest observed check, no collaborator-authored PR review or Android instrumentation result had been recorded. The implementation-side status and exact-head validation were communicated on PR #22 and recorded in Issue #21.
 
 No production Send dispatch or response capture is enabled. No merge or deployment is claimed. This proposal-workspace update does not modify canonical SEI.
+
+
+## Diagnostics nested-cleanup follow-up — exact-head CI (2026-12-23)
+
+Hooker PR #22 advanced beyond the callback-owned cleanup work to address a second Kotlin `finally` exception-replacement edge in `AccessibilityDiagnostics.appendNodeTree`. If recursive traversal raises a fatal non-`Exception` `Throwable` and releasing the acquired child also raises a fatal `Throwable`, a plain `finally` could replace the original traversal failure. Commit `c964265f8b2be534acc62d8ce15c17094e44f930` introduces a narrow diagnostics child-release helper: it preserves an in-flight fatal primary and attaches fatal cleanup failure as suppressed; without an existing primary, fatal cleanup propagates. Ordinary recycle Exceptions remain best-effort. Commit `0f329a48a7343240aec42f85bc111c665356881d` adds JVM regression coverage for cleanup with/without an existing primary and ordinary recycle Exception behavior.
+
+Exact-head CI run #647 (`51352924156`) on `0f329a48a7343240aec42f85bc111c665356881d` completed **SUCCESS**. The debug APK build, `testDebugUnitTest`, and APK artifact upload all passed (artifact ID `17669968959`). This remains build/JVM evidence only; it does not qualify Android `AccessibilityNodeInfo` lifecycle behavior or borrowed-root ownership.
+
+PR #22 remains open/draft/unmerged. Wilbur's separate Issue #21 instrumentation harness and independent platform ownership review remain outstanding in the latest observed GitHub state; no collaborator-authored review or instrumentation result was present. PR #22 and Issue #21 were updated to record the exact head and run #647 result. No production Send dispatch, response capture, merge, or deployment is enabled or claimed. This proposal-workspace note does not modify canonical SEI.
