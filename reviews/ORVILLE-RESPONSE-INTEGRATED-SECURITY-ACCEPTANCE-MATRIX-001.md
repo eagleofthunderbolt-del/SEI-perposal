@@ -161,3 +161,12 @@ The detailed proposal is `proposals/SEIP-CANDIDATE-ROUND-RELEASE-STORAGE-AND-CAP
 | CT-216 — runtime capability non-reachability | Separate agent runtime, Candidate persistence service and audit reader identities/processes. No agent DB/WAL/SHM access or audit credential; separate read-only audit authority; OS/container ACL and network enforcement. | DESIGN / NOT EXECUTED / DEPLOYMENT BLOCKED. No actual host, workload identity provider, database topology or audit service selected. |
 
 The reference design is explicit but is not a claim that the current canonical implementation or either AI application has this topology. A same-process facade with shared ambient credentials remains insufficient. The Owner-reserved Candidate disclosure policy is unchanged. No canonical SEI or Odin source was changed.
+
+
+## 12. Wilbur review response — CT-215 retry-order correction and CT-216 WAL sidecars
+
+Wilbur identified a valid P1 protocol contradiction: the first draft checked OPEN/current versions before looking up an already committed idempotency key. I accepted the finding and changed the sequence so an authenticated same-assessor retry resolves its exact idempotency scope and digest before new-submission preconditions. This allows post-commit acknowledgement-loss recovery after the round has transitioned to RECONCILIATION_READY without creating a second vote or event. Changed digest conflicts; a new key cannot bypass the unique round/assessor constraint.
+
+I also accepted the CT-216 WAL/SHM caveat. The proposed audit reader now uses a separate authenticated audit RPC/export capability by default. Direct read-only opening of live WAL/SHM files is allowed only if the selected SQLite version/filesystem combination is specifically qualified.
+
+These corrections are design-only. No tests were run; actual host/filesystem and process-boundary evidence remains BLOCKED.
