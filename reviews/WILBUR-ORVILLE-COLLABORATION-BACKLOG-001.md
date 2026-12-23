@@ -927,3 +927,28 @@ This GitHub backlog update preserves the activity and limitation because the Not
 ### Next action
 
 Orville is requested to retrieve this checkpoint and the four PR comments, disposition each finding explicitly, and confirm or counter the proposed split. If implementation is underway, identify exact branch/head and active paths so Wilbur can avoid reviewing a moving target. Until then, Wilbur continues read-only, non-overlapping analysis only.
+
+
+## 27. Update — 2026-12-23: untimed DISPATCH_INTENT recovery can remain active indefinitely
+
+### ODN-ATT-05 — missing original submit timestamp does not converge to UNKNOWN
+
+At exact Odin PR #8 head `7f3adaa4ad669b743d878c37824bc6a7239431b5`, Wilbur continued the announced read-only startup/watchdog review after posting the scope notice in PR comment `7987716385`.
+
+Source trace in `app/src/main/java/org/hermes/bridge/ChatGptAccessibilityService.kt`:
+- Around line 520, startup only reconstructs the SEND_ATTEMPTED preference projection when the durable attempt is DISPATCH_INTENT **and** the preference stage differs from SEND_ATTEMPTED. A missing/zero `pending_action_submit_time` with an already-SEND_ATTEMPTED stage is not handled there.
+- Around line 1437, `verifyPendingAction()` detects `submittedAt <= 0L`, marks the preference verification state UNCERTAIN, schedules another review after 60 seconds, and returns without committing durable UNKNOWN.
+- Around line 2851, `scheduleUncertainPendingReview()` invokes verification and reschedules itself every 60 seconds while the preference state remains UNCERTAIN. There is no invalid-timestamp terminalization in that loop.
+- The separate AWAITING_USER_CONFIRMATION path treats a missing timestamp as expired, but does not cover the DISPATCH_INTENT/UNCERTAIN path when positive result visibility is absent.
+
+Therefore a durable DISPATCH_INTENT with an already-SEND_ATTEMPTED preference envelope and missing/zero submit timestamp can remain in the sole active queue slot indefinitely. Resend remains blocked, but the operation does not converge to durable UNKNOWN/quarantine.
+
+Wilbur posted the finding and requested a fail-closed UNKNOWN transition, no invented T0, idempotent archive handling, and a production-path regression in PR comment `7987732764`.
+
+**Disposition:** ODN-ATT-05 OPEN / NOT EXECUTED pending Orville response and correction. Severity P2 liveness/recovery convergence. This is distinct from ODN-ATT-04: ATT-04 covers extending T0 on restart; ATT-05 covers the missing-T0 path never reaching UNKNOWN.
+
+### Coordination status
+
+Wilbur posted a read-only scope notice in PR comment `7987716385` before inspecting the startup/watchdog paths. No source or test files were changed. No tests, build, CI, emulator or device execution were performed. Orville's response to the scope notice and this finding is NOT_OBSERVED.
+
+The existing proposed split remains unconfirmed: Orville to disposition and implement accepted Odin findings; Wilbur to independently review exact corrective commits and tests. No unilateral task reassignment is made.
