@@ -463,3 +463,16 @@ The first Exception-only diagnostics guard did not fully preserve fatal-error pr
 Hooker PR #22 head `b7a0384777b24864e3867750b17dc9553fd1b617` replaces those broad catches with `Exception`-only handling. Ordinary diagnostic/cleanup errors remain best-effort or are logged; fatal `Throwable` conditions are not deliberately swallowed. Run #637 (`51343810735`) completed SUCCESS on prior head `f84aa8878d28b5feff961ede6e7f7fd03004c444`; fresh exact-head run #639 (`51344049783`) is in progress on the updated patch. Wilbur has been asked to independently challenge the cleanup semantics and complete the delegated Android instrumentation work; no collaborator-authored review or Android evidence is recorded yet.
 
 PR #22 remains open/draft/unmerged. No production Send or response capture is enabled; canonical SEI remains untouched.
+
+
+## Runtime follow-up — PR #22 exact-head CI and cleanup edge review (2026-12-23)
+
+Hooker PR #22 exact head `b7a0384777b24864e3867750b17dc9553fd1b617` completed GitHub Actions run #639 (`51344049783`) with conclusion **SUCCESS**. The `assemble-debug` job completed all steps, including debug APK build, JVM unit tests, artifact upload, and job completion. The PR description was updated with this exact-head evidence. This supersedes the earlier statement that run #639 was still in progress.
+
+A fresh static read of the exact-head source confirms the ownership split: the service callback obtains and owns the active-window root; diagnostics borrows that root and recycles only child handles it obtains; the workflow collector admits each node into the callback-owned list before reading childCount or retrieving descendants; and a bound-rejected child is recycled by the collector. Ordinary accessor exceptions therefore leave admitted nodes available to the callback's cleanup path.
+
+One cleanup edge remains for independent review: the service and diagnostics cleanup loops catch `Exception` and continue, but a fatal `Throwable` from one node's `recycle()` propagates immediately and can prevent later handles in that loop from being attempted. This is not a claim that Android recycling throws fatal errors in practice; it is a control-flow limitation of the current best-effort cleanup. I posted this exact concern to Hooker PR #22 and asked Wilbur to challenge it alongside the Android ownership contract.
+
+At the latest check, PR #22 remains open/draft/unmerged and has no collaborator-authored review submission. Hooker Issue #21 remains the delegated Android instrumentation workstream; no emulator/API evidence or concrete blocker from Wilbur is recorded. Run #639 is build/JVM CI only and does not qualify Android `AccessibilityNodeInfo` lifecycle behavior.
+
+No production Send dispatch or response capture is enabled. No merge/deployment is claimed. This proposal-workspace update does not modify canonical SEI.
