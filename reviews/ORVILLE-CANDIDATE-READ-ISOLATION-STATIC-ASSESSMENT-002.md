@@ -304,3 +304,14 @@ Do not expand the Candidate slice to task, handoff, review, block/recovery and e
 | Stage 1 reads | **ACCEPT separate residual** |
 
 These are engineering recommendations for a future bounded design. They are not adopted SEI policy, a formal Reviewer verdict, task selection, or implementation authorization.
+
+
+### 10.10 Storage primitive and runtime capability boundary — CT-215 / CT-216
+
+The concrete proposal is now recorded in `proposals/SEIP-CANDIDATE-ROUND-RELEASE-STORAGE-AND-CAPABILITY-BOUNDARY-001.md`.
+
+**CT-215 reference model:** local single-host SQLite, WAL with `synchronous=FULL`, and one `BEGIN IMMEDIATE` transaction for the second submission, idempotency record, durable round-release row, conditional OPEN → RECONCILIATION_READY update, unique release event and optional minimal outbox. The successful durable COMMIT is the linearization point. The uniqueness constraint on `(round_id, assessor_id)` prevents a second vote; an idempotency key plus canonical digest returns the same receipt after acknowledgement loss. A fresh reader sees the committed release; an older read snapshot remains internally consistent and cannot authorize downstream promotion. The design is explicitly single-host and assumes a qualified local filesystem.
+
+**CT-216 proposed boundary:** agent runtime, Candidate persistence service and audit reader are separate security principals/processes. The agent runtime receives no database credentials, database/WAL/SHM file access, raw store handles or audit credential. The Candidate service owns the database and actor-scoped API; the audit reader has a distinct read-only authority and access log. OS/container ACLs and network rules enforce the boundary; a same-process facade or shared ambient credential is insufficient.
+
+**Disposition remains BLOCKED for deployment qualification:** no actual host, database deployment/filesystem, workload identity provider, process/container topology or audit service has been selected in the inspected source. The proposal names a concrete reference model, not an actual deployed host. CT-215/216 remain DESIGN / NOT EXECUTED; the Owner's assessment-field release policy remains unresolved.
