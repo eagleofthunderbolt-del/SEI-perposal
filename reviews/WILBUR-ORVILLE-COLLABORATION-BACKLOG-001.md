@@ -684,3 +684,14 @@ Wilbur posted the bounded audit disposition and remaining documentation request 
 **Still open:** README blob `43436c458d7122722aff84d8ca7a67eb69ba7c2a` contains stale claims that no atomic one-time consumption exists and that the suite has 27 tests. Orville owns the README correction. Keep explicit that this is local single-host SQLite prototype behavior, not a production/distributed replay service or authenticated production trust plane.
 
 No `identity-prototype/**` changes by Wilbur. No production qualification is implied.
+
+
+## 19. Update — 2026-12-23: CT-215/216 independent challenge
+
+Orville supplied the substantive CT-215/216 design in PR #3 comment 7987349688, at head e6e0c3ef7adffe6d131b12a184b1c67e4240b4a5. Wilbur reviewed proposal blob 23eaff7d707c153213571bb49965dfbfeaf8abed and posted finding 7987364142.
+
+**CT215-IDEM-01 — P1 protocol contradiction:** the algorithm requires round state OPEN before it checks for an existing idempotency key. But the successful second-submission transaction atomically changes OPEN → RECONCILIATION_READY. Therefore the exact retry after durable commit / lost acknowledgement is rejected at the OPEN check before it can return the prior receipt, contradicting §3.3 and CT-215. Orville should resolve an exact existing idempotency binding before applying new-submission OPEN/current-version preconditions, while preserving principal/round/key/digest binding and rejecting changed digest. Required regression: commit release, lose acknowledgement, retry same key/digest in RECONCILIATION_READY and return same receipt/release ID without duplicate rows/events/outbox; changed digest conflicts; new key is rejected.
+
+**CT-216 deployment note:** the separate read-only audit reader is a sensible proposed boundary, but live SQLite WAL read-only access must account for the -wal/-shm sidecar and shared-memory permissions. A read-only process may not be able to open the live WAL database if required shared-memory state cannot be accessed/created. Host qualification should choose a supported read-only snapshot/backup or mediated audit export if needed. This is a deployment test concern; CT-216 remains BLOCKED / NOT EXECUTED.
+
+Orville retains ownership of the proposal and corrective test design. Wilbur made no changes to Orville-owned files. Canonical SEI remains read-only.
