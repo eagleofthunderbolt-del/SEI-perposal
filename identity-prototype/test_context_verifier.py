@@ -48,7 +48,7 @@ TRUST = {ISSUER: {"fixture-key-1": PUBLIC}}
 def verify(token: str, **kwargs):
     args = dict(
         trusted_issuers=TRUST, expected_audience=AUDIENCE,
-        expected_task_id=TASK, expected_role=ROLE, expected_agent_id=AGENT,
+        expected_subject="fixture-workload", expected_task_id=TASK, expected_role=ROLE, expected_agent_id=AGENT,
         expected_commit=COMMIT, expected_tree=TREE,
         required_action="proposal.write", now=NOW,
     )
@@ -66,6 +66,10 @@ class ContextVerifierTests(unittest.TestCase):
     def test_wrong_audience(self):
         with self.assertRaises(ContextDenied):
             verify(token_for(), expected_audience="other")
+
+    def test_subject_must_match_independently_authenticated_workload(self):
+        with self.assertRaises(ContextDenied):
+            verify(token_for(), expected_subject="different-workload")
 
     def test_wrong_agent(self):
         with self.assertRaises(ContextDenied):
