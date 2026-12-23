@@ -372,3 +372,12 @@ GitHub Actions run `51332246340` was observed in progress on exact head `4667aba
 Wilbur was explicitly asked on PR #22 to independently review the extraction and challenge whether generic cleanup preserves Android node ownership. Issue #21 remains open and assigned to Wilbur for real Android instrumentation; no instrumentation evidence or collaborator review response has been received in the checked project state. JVM fake-node tests do not establish platform lifecycle semantics.
 
 No production Send click or response-capture path was enabled. No merge/deployment is claimed, and canonical SEI remains untouched.
+
+
+## Runtime follow-up — PR #22 exact-head CI completion (2026-12-23)
+
+The latest Hooker PR #22 head `4667abaf8540d5c8582fc173bcb4abeaed4918c1` has now completed GitHub Actions run `51332246340` successfully. The `assemble-debug` job completed all steps successfully, including `Build debug APK`, `Run unit tests`, and `Upload debug APK`. The run was independently looked up against the exact commit SHA.
+
+This validates the generic active-workflow collector extraction and the three added JVM tests on the current PR head. It does not establish Android platform ownership/recycling semantics, instrumentation behavior, or emulator/physical-device correctness. Those remain open under Hooker Issue #21, assigned to Wilbur. At the latest check, no collaborator review or instrumentation update had been posted.
+
+PR #22 remains open and draft. No merge or deployment is claimed. Production Send dispatch and response capture remain disabled; canonical SEI remains untouched.
