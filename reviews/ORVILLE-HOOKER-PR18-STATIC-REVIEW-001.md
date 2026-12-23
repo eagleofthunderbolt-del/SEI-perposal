@@ -355,3 +355,20 @@ A focused follow-up was opened as Hooker PR #22, branch `fix/report-specific-tra
 PR #22 CI run `51331711275` completed successfully on that exact head: `assembleDebug`, `testDebugUnitTest`, and debug APK artifact upload passed. This is build/JVM CI only. It does not qualify real Android `AccessibilityNodeInfo` recycling, child-retrieval revocation, or device behavior. Hooker Issue #21 remains open and assigned to Wilbur for Android-backed instrumentation and independent lifecycle review; no collaborator result is recorded yet.
 
 **Current safety boundary:** no production `ACTION_CLICK` Send path remains in the audited source; production Send dispatch and response capture remain disabled. No merge or deployment is claimed. These runtime follow-ups do not modify canonical SEI or turn the proposal into adopted policy.
+
+
+## Runtime follow-up — directly tested workflow traversal collector (2026-12-23)
+
+Hooker PR #22 was extended on branch `fix/report-specific-traversal-failures`. The active Android service now delegates its traversal to a generic `AccessibilityWorkflowTraversal` helper, parameterized by child-count, child-retrieval, and recycle adapters. The production adapter continues to use `AccessibilityNodeInfo.childCount`, `getChild(index)`, and `recycle()`.
+
+New JVM tests cover: (1) the exact child-unavailable reason, including parent depth, child index, and reported count, while retaining ownership of already admitted nodes for callback cleanup; (2) a throwing childCount accessor; and (3) a throwing child-retrieval accessor. The exception tests mirror the event callback's catch/finally ownership pattern and verify admitted nodes are recycled once by the caller.
+
+Commits on Hooker PR #22:
+- `edf784147546e7ed6280e3426857ccdff1ef362f` — extract the fail-closed workflow collector.
+- `4667abaf8540d5c8582fc173bcb4abeaed4918c1` — add direct JVM tests for unavailable-child classification and exception cleanup.
+
+GitHub Actions run `51332246340` was observed in progress on exact head `4667abaf8540d5c8582fc173bcb4abeaed4918c1`; Gradle setup was still running when this note was written. Therefore the new tests and current head are **not yet validated by CI**. The earlier head `d1ca581a4912a65a93c3113af4d7c9e9990899b8` did pass run `51331711275`, but that result does not cover these additional commits.
+
+Wilbur was explicitly asked on PR #22 to independently review the extraction and challenge whether generic cleanup preserves Android node ownership. Issue #21 remains open and assigned to Wilbur for real Android instrumentation; no instrumentation evidence or collaborator review response has been received in the checked project state. JVM fake-node tests do not establish platform lifecycle semantics.
+
+No production Send click or response-capture path was enabled. No merge/deployment is claimed, and canonical SEI remains untouched.
