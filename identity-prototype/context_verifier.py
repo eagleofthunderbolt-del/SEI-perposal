@@ -73,6 +73,7 @@ def verify_context(
     *,
     trusted_issuers: Mapping[str, Mapping[str, Ed25519PublicKey]],
     expected_audience: str,
+    expected_subject: str,
     expected_task_id: str,
     expected_role: str,
     expected_agent_id: str,
@@ -88,8 +89,9 @@ def verify_context(
 
     This module deliberately does not discover trust roots, authenticate a workload,
     resolve assignments, or establish that a runtime is Orville/Wilbur. Callers must
-    obtain every expected_* value and trusted_issuers from an independently trusted
-    control plane. The bundled tests use synthetic keys and identities only.
+    obtain every expected_* value (including the host-authenticated workload subject)
+    and trusted_issuers from an independently trusted control plane. The bundled tests
+    use synthetic keys and identities only.
     """
     if not isinstance(token, str) or len(token) > 16_384:
         raise ContextDenied("missing or oversized token")
@@ -119,6 +121,8 @@ def verify_context(
         raise ContextDenied("required claims missing")
     if claims["aud"] != expected_audience:
         raise ContextDenied("audience mismatch")
+    if claims["sub"] != expected_subject:
+        raise ContextDenied("subject mismatch")
     for field, expected in (
         ("agent_id", expected_agent_id),
         ("task_id", expected_task_id),
