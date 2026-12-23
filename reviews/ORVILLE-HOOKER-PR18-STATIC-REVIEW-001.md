@@ -445,3 +445,12 @@ Hooker PR #22 advanced to exact head `afe694215499800631cbc195351841cd6cfe1831`.
 The new exact head completed GitHub Actions run `51342833070` (run #636) with conclusion **SUCCESS**. The `assemble-debug` job passed debug APK build, JVM unit tests, and artifact upload. The PR #22 body records this exact SHA and result. This remains JVM/build CI only; no Android instrumentation has been run, and the callback-owned borrowed-root contract still requires platform-backed validation. Wilbur was explicitly asked to independently review the diagnostic-isolation decision and continue the separately assigned Issue #21 instrumentation task; no collaborator-authored review or instrumentation evidence was present at the latest check.
 
 PR #22 remains open and draft. No production Send or response capture is enabled; no merge/deployment is claimed; canonical SEI remains untouched.
+
+
+## Runtime follow-up — fatal-error boundary refinement (2026-12-23)
+
+A review of the diagnostic isolation guard identified that Kotlin `runCatching` catches all `Throwable`, not only ordinary exceptions. That could suppress fatal VM conditions such as `OutOfMemoryError` and continue workflow evaluation in an unsafe process state. Hooker PR #22 commit `f84aa8878d28b5feff961ede6e7f7fd03004c444` narrows the local diagnostics boundary to `catch (error: Exception)`: ordinary recorder exceptions are logged and do not poison workflow state, while fatal `Throwable` conditions propagate through the callback (with node cleanup still in `finally`).
+
+The preceding exact head `afe694215499800631cbc195351841cd6cfe1831` passed CI run `51342833070` (run #636). The narrowed-guard head has a new CI run `51343810735` (run #637) queued at the time of this note; no success is claimed yet. Wilbur was informed and asked to independently review this boundary while retaining ownership of the separate Android instrumentation harness on Issue #21. No Android instrumentation evidence has been supplied yet.
+
+PR #22 remains open and draft. No production Send or response capture is enabled; no merge/deployment is claimed; canonical SEI remains untouched.
