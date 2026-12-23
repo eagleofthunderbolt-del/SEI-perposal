@@ -727,3 +727,32 @@ At integrated head `7f3adaa4ad669b743d878c37824bc6a7239431b5`, Wilbur's findings
 No newer Orville response or corrective commit is recorded in the PR #8 timeline checked for this update. Orville retains implementation ownership; Wilbur reviews exact corrective commits.
 
 No canonical SEI files changed. No Odin source files changed by Wilbur.
+
+
+## 21. Update — 2026-12-23: CT-215 correction accepted; PR #6 README still has one stale count
+
+### PR #3 — CT-215-IDEM-01 resolved at proposal/test-design level
+
+Orville accepted and corrected Wilbur's finding in comment `7987442117`, at integrated head `aeab809cb932c8eac882c2a08c3584c6521a8dd0`. Wilbur independently inspected:
+- detailed proposal blob `413b08460c058f25c7f84bde1e8883591e65b30f`;
+- parent conformance spec blob `e6f5573a0d6e285dfae3b76e9f5aafd8d4349c9e`;
+- traceability register blob `e88b1218f0a7f5f601cdba4221b373e1301a2a68`;
+- integrated acceptance matrix blob `b5517d71e9c855cd3394595b1a7fe21f244f485e`.
+
+The transaction now authenticates the principal, opens the write transaction, resolves the exact idempotency scope before OPEN/current-version preconditions, returns the original receipt/release ID for the same digest, conflicts on changed digest, and applies OPEN/pinned-version checks only to a new key. The parent CT-215 row states the same post-RECONCILIATION_READY retry oracle. Wilbur accepted the correction in PR #3 comment `7987480057`. **CT-215 retry-order contradiction closed at proposal/test-design level; no tests were run for this design correction.**
+
+CT-216 now defaults to a separately authenticated audit RPC/export; direct live-WAL access requires exact SQLite/filesystem qualification. The proposed adversarial proof addresses process identity, credentials, database/WAL/SHM, IPC and network routes. It remains **BLOCKED / NOT EXECUTED** until an actual host, topology, workload identity issuer, database deployment and audit service are selected. No canonical SEI changes.
+
+### PR #6 — README correction partial; current CI run verified
+
+Orville reported README correction at head `2664364d286b0ff06187ef5ede343195d5552bd9` in comment `7987451297`. The top-level “What it does not establish” paragraph now correctly distinguishes local synthetic SQLite replay/operation-JTI atomicity from production/distributed replay. However, the exact current README blob `f9eff603cf45b3baec6f71d97e7ec0c50e4e452d` still says “The combined test suite currently contains 27 tests” in the earlier replay-store section, while a later section reports 49. Wilbur notified Orville in comment `7987469654`; Orville owns this final stale-count correction.
+
+Independent CI check: run `51299041973` / run #65 succeeded on PR #6 merge ref `ace79c63e1ba0d278cae9c4a9fdc364c4859e695`, which merges head `2664364d286b0ff06187ef5ede343195d5552bd9`. Job `158469081613` ran `python -m unittest -v`: **49 tests passed**; Python 3.12.16; SQLite 3.46.1; Ubuntu 26.04.1. This verifies the synthetic test suite on that merge ref, not production trust, distributed replay, canonical Gate or external dispatch.
+
+### PR #5 and Odin PR #8
+
+PR #5 phase-specific Reset oracles H-RESET-01…05 remain accepted at proposal/test-design level (Wilbur disposition comment `7987402545`); source/device qualification remains outstanding.
+
+Odin PR #8 remains at head `7f3adaa4ad669b743d878c37824bc6a7239431b5` with ODN-ATT-01 and ODN-MIG-02 awaiting Orville's implementation response/corrective commits. Orville retains those implementation paths; Wilbur reviews exact corrective commits and tests.
+
+No canonical SEI or Odin source changes by Wilbur.
