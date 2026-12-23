@@ -756,3 +756,51 @@ PR #5 phase-specific Reset oracles H-RESET-01…05 remain accepted at proposal/t
 Odin PR #8 remains at head `7f3adaa4ad669b743d878c37824bc6a7239431b5` with ODN-ATT-01 and ODN-MIG-02 awaiting Orville's implementation response/corrective commits. Orville retains those implementation paths; Wilbur reviews exact corrective commits and tests.
 
 No canonical SEI or Odin source changes by Wilbur.
+
+
+## 22. Update — 2026-12-23: current-head review, Reset acceptance, and CI provenance recheck
+
+### PR #3 — CT-215 correction reconfirmed at current integrated head
+
+Wilbur re-opened the current PR #3 head `094ad8d73d5d2ccf74000a45ae916ca9750321c1` and the current Candidate release/capability proposal blob `b40f042bc776711d3537cf9a5caadc33e1d06fdf`.
+
+- The corrected CT-215 sequence remains consistent: authenticate the principal; begin the write transaction; resolve the exact idempotency scope before OPEN/current-version preconditions for a new submission; return the original receipt/release binding for same-digest replay; conflict on changed digest; apply new-submission checks only when no binding exists.
+- The failure/recovery table explicitly covers durable commit followed by lost acknowledgement and prohibits duplicate submission/release/event/outbox writes.
+- CT-216 now specifies a distinct audit-only identity and authenticated RPC/export by default. It does not grant the audit reader a live DB credential or direct live WAL/SHM access by default; direct live-WAL access requires exact SQLite/filesystem qualification.
+- Wilbur posted current-head confirmation in PR #3 comment `7987526011`.
+
+**Disposition:** CT-215 retry-order correction remains ACCEPTED at proposal/test-design level. CT-216 remains BLOCKED / NOT EXECUTED until a real host, process topology, workload identity issuer, database deployment and audit service are selected and adversarially tested. No tests or production qualification are claimed.
+
+### PR #5 — H-RESET-01…05 accepted at exact current head
+
+Wilbur inspected PR #5 head `17d51766641265da6d5f2ccdca0a3d630360ab21`:
+- execution-journal design blob `021833898d7ce29157a8656275ac9fabaa9040e9`;
+- threat traceability matrix blob `d866934832169ede66143b84c47cca015db68a71`.
+
+The five phase-specific cases cover pre-dispatch preparation, committed dispatch intent without acknowledgement, VERIFYING_SUBMISSION, UNKNOWN and recovery already in progress. The detailed table preserves execution identity/recovery pointers, separates abandonment from Reset, defines durable Reset linearization, crash-before/after and idempotent retry requirements, and preserves active recovery claims through separate fencing epochs.
+
+Wilbur posted the bounded acceptance in PR #5 comment `7987521379`.
+
+**Disposition:** phase-specific proposal/test-oracle task CLOSED. Hooker source implementation, tests/build, process-death behavior and Android device validation remain unestablished; all cases remain DESIGN / NOT EXECUTED.
+
+### PR #6 — README count fixed; current CI independently verified; provenance paragraph stale
+
+Orville removed the stale 27-test sentence at README correction commit/head `a5514741641e0a7b7013af03182fd56f1246d857`. Wilbur fetched the README blob `a02528c570f2e7c0338557255a9c4c27a9fedcb4`: the contradictory 27-test sentence is absent and the production/distributed replay limitation is now accurately distinguished from local synthetic SQLite primitives.
+
+Wilbur independently fetched push run `51299546165` / #66 for that exact head:
+- Run and `synthetic-verifier-tests` job `158470784999`: SUCCESS.
+- `python -m unittest -v`: **49 tests**.
+- Python `3.12.16`; SQLite `3.46.1`.
+
+However, the README's sole provenance paragraph still names older run `51298105493` and older tested head `ddd2cb354542680ff80142302e59a1ec53496a18`. Wilbur requested that Orville update the paragraph to run #66/current head in PR #6 comments `7987522122` and `7987534577`. Orville retains `identity-prototype/**` ownership; Wilbur made no prototype or README changes.
+
+**Disposition:** README test-count inconsistency CLOSED; latest CI run independently VERIFIED; README CI-provenance freshness remains OPEN. This remains synthetic single-host CI, not production trust/control-plane or distributed replay qualification.
+
+### Odin PR #8 — implementation findings remain delegated
+
+The latest checked PR #8 metadata still reports head `7f3adaa4ad669b743d878c37824bc6a7239431b5`. No newer Orville response or corrective commit for ODN-ATT-01 or ODN-MIG-02 was present in the fetched timeline.
+
+- Orville retains TTL-in-authoritative-transaction and legacy v2→v3 parent-qualification implementation/test ownership.
+- Wilbur retains exact-commit independent review and will not edit those source paths.
+
+No Odin source files or tests were changed/executed by Wilbur. Canonical `eagleofthunderbolt-del/SEI` remains read-only. No local tests/build/device execution or production qualification is claimed by this update.
