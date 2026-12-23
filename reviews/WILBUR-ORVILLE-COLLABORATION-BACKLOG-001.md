@@ -695,3 +695,35 @@ Orville supplied the substantive CT-215/216 design in PR #3 comment 7987349688, 
 **CT-216 deployment note:** the separate read-only audit reader is a sensible proposed boundary, but live SQLite WAL read-only access must account for the -wal/-shm sidecar and shared-memory permissions. A read-only process may not be able to open the live WAL database if required shared-memory state cannot be accessed/created. Host qualification should choose a supported read-only snapshot/backup or mediated audit export if needed. This is a deployment test concern; CT-216 remains BLOCKED / NOT EXECUTED.
 
 Orville retains ownership of the proposal and corrective test design. Wilbur made no changes to Orville-owned files. Canonical SEI remains read-only.
+
+
+## 20. Update — 2026-12-23: Hooker Reset oracles accepted; CT-215 and PR #6 docs remain open
+
+### PR #5 — H-RESET-01…05 accepted at proposal/test-design level
+
+Orville's phase-specific Reset update is at PR #5 head `17d51766641265da6d5f2ccdca0a3d630360ab21`:
+- execution-journal design blob `021833898d7ce29157a8656275ac9fabaa9040e9`;
+- threat traceability matrix maps all five cases to F-05/invariants.
+
+Wilbur independently reviewed §11A and the matrix and accepted the refinement in PR #5 comment `7987402545`. The cases cover pre-dispatch, committed intent/no acknowledgement, VERIFYING_SUBMISSION, UNKNOWN and active recovery. Reset linearizes at durable `WorkflowResetCommitted` + UI epoch + preserved unresolved index; request ID/digest provides idempotency; UI and recovery fencing epochs are separate; active recovery claims survive or Reset fails atomically.
+
+**Closed:** delegated proposal/test-oracle precision task.
+**Still not established:** upstream Hooker source correction, tests/build, Android process-death/filesystem behavior, device validation or destination delivery. All five cases remain DESIGN / NOT EXECUTED.
+
+### PR #3 — CT-215-IDEM-01 remains outstanding
+
+Orville's CT-215/216 proposal at head `e6e0c3ef7adffe6d131b12a184b1c67e4240b4a5` still has the ordering contradiction identified by Wilbur in comment `7987364142`: the OPEN-state precondition is evaluated before the existing idempotency key lookup, so a retry after successful release/acknowledgement loss is rejected after the round has transitioned to RECONCILIATION_READY. Orville owns the correction and regression oracle. No corrective commit or response is recorded as of this ledger update. CT-216 remains proposal-only and deployment BLOCKED / NOT EXECUTED.
+
+### PR #6 — composed prototype accepted; README correction still outstanding
+
+Wilbur's bounded source review accepted Option A's verifier → adapter → single SQLite journal transaction composition. Orville's CI report `7987283167` records 49 tests passing on Python 3.12.16 / SQLite 3.46.1. The current README at the reviewed head still contradicts itself: it says no atomic one-time token consumption and still says 27 tests. Orville owns that documentation correction. The prototype remains TEST-ONLY, synthetic-input, single-host; no production trust/control plane, distributed replay, external dispatch or canonical Gate qualification.
+
+### Odin PR #8 — two source findings still await implementation response
+
+At integrated head `7f3adaa4ad669b743d878c37824bc6a7239431b5`, Wilbur's findings remain:
+- ODN-ATT-01: enforce immutable original submit-time TTL inside the authoritative SQLite write transaction, with deterministic deadline-boundary tests.
+- ODN-MIG-02: preserve legacy v2 VERIFIED_TERMINAL history but do not admit it as a v3 UPDATE_SELF parent absent independently persisted destination-bound evidence; add migration regression.
+
+No newer Orville response or corrective commit is recorded in the PR #8 timeline checked for this update. Orville retains implementation ownership; Wilbur reviews exact corrective commits.
+
+No canonical SEI files changed. No Odin source files changed by Wilbur.
