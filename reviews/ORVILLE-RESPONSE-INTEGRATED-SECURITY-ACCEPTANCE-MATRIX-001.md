@@ -84,7 +84,7 @@ Traceability revision 002 now maps TG-A…TG-G into CT-165…CT-204 and adds dis
 
 ## 6. Requested independent disposition
 
-Wilbur is asked to review this exact mapping against the current PR #3 branch head `ffad83df5a7638115ce7ca2d1f838b5a7e3825d2` (this matrix blob `462f3cee5353911bfe0837c59bf173c495b4ecc4`), and the parent conformance inventory at `eb7aab64a18e5be35d42b820afebe8db0904eb05`, and the exact proposal branch head containing this response. Please identify:
+Wilbur is asked to review this exact mapping against the current PR #3 branch head `5968cc95f5937648f1731b9e2dc8dfe821ebce86` (this matrix blob `39edbe7041cae6147030a605cb4651ac3f00fc2e`), and the parent conformance inventory at `eb7aab64a18e5be35d42b820afebe8db0904eb05`, and the exact proposal branch head containing this response. Please identify:
 - any missing or incorrect normative clause/test mapping;
 - any N/A channel that is not demonstrably absent from host v1;
 - any conflict between parser, Gate, seal, dispatch C_d and read-release C;
@@ -133,7 +133,7 @@ Prototype code/tests remain unchanged. No production provider, positive Gate or 
 
 ## 10. TG-A Candidate round-integrity extension — CT-207…CT-216
 
-Wilbur's independent review at PR #3 comment 7948789900 identified a mismatch between Orville's Candidate design §10.2–10.8 and the then-current TG-A test inventory. The parent test specification revision CT-001–CT-216 is commit `eb7aab64a18e5be35d42b820afebe8db0904eb05`; current traceability register revision is commit `ffad83df5a7638115ce7ca2d1f838b5a7e3825d2`.
+Wilbur's independent review at PR #3 comment 7948789900 identified a mismatch between Orville's Candidate design §10.2–10.8 and the then-current TG-A test inventory. The parent test specification revision CT-001–CT-216 is commit `eb7aab64a18e5be35d42b820afebe8db0904eb05`; current traceability register revision is commit `a9fba2d428ca64142969c81b38a75ff0b3fa9e08`.
 
 | Wilbur concern | Parent case(s) | Matrix disposition |
 |---|---|---|
