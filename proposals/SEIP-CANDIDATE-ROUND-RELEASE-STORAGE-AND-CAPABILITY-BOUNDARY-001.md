@@ -51,15 +51,15 @@ A release record is not inferred from a count at read time. A round is released 
 
 The Candidate service performs the following under one SQLite write transaction:
 
-1. Open a connection with the required durability settings and execute `BEGIN IMMEDIATE`.
-2. Read the current round and authoritative Candidate/pair/phase version rows while holding the write reservation.
-3. Verify that the round is OPEN and that its pinned Candidate revision, evidence-manifest digest, phase, objective version, pair epoch and pair principals still match authoritative current values.
-4. Resolve the idempotency key:
-   - same round, assessor, key and canonical request digest: return the previously committed receipt after ending the read/transaction path;
-   - same key with a different digest: conflict;
-   - no matching key: continue.
-5. Insert the idempotency record and the assessor submission. The `UNIQUE(round_id, assessor_id)` constraint rejects a second distinct vote by the same assessor, including a request using a new idempotency key.
-6. Re-read the two same-round submission identities under the transaction. If both configured principals have one valid submission, insert the unique `candidate_round_releases` record, conditionally update the round from OPEN to RECONCILIATION_READY with its release ID, and insert the unique release event and optional minimal outbox row.
+1. Authenticate the caller and resolve the exact assessor principal, round ID, idempotency key and canonical request digest from the trusted request context. Do not accept the assessor identity from request JSON.
+2. Open a connection with the required durability settings and execute `BEGIN IMMEDIATE`.
+3. **Look up the exact idempotency scope `(round_id, assessor_id, idempotency_key)` before checking whether the round is OPEN or whether its pinned versions are still current.**
+   - Existing key + same canonical digest: verify that the authenticated caller is the same assessor and that the stored receipt may still be returned under the current receipt-projection policy; return the original receipt ID and stored release ID (if this submission completed the round). Do not insert or transition anything.
+   - Existing key + different digest: conflict, regardless of current round state.
+   - No existing key: continue as a new submission.
+4. For a new key only, read the current round and authoritative Candidate/pair/phase version rows while holding the write reservation. Require OPEN and exact equality of the pinned Candidate revision, evidence-manifest digest, phase, objective version, pair epoch and pair principals.
+5. Insert the idempotency record and assessor submission. The `UNIQUE(round_id, assessor_id)` constraint rejects a second distinct vote by the same assessor, including a request using a new idempotency key.
+6. Re-read the two same-round submission identities under the transaction. If both configured principals have one valid submission, insert the unique `candidate_round_releases` record, conditionally update the round from OPEN to RECONCILIATION_READY with its release ID, update the completing submission's idempotency row with that release ID, and insert the unique release event and optional minimal outbox row.
 7. Commit once. If any insert, conditional update, constraint, or commit fails, roll back the entire transaction and return no success receipt.
 
 The first submission may have committed in an earlier transaction and remain hidden according to the adopted projection policy. The second submission, release record, round transition, release event and outbox record are one atomic unit.
@@ -138,11 +138,11 @@ For the SQLite reference model:
 - The database file and WAL/SHM files are owned by the Candidate persistence service identity and are not mounted into the agent runtime container or exposed through a shared writable volume.
 - OS permissions deny the agent identity read/write access to the database directory and sidecar files.
 - The Candidate service exposes only the typed actor-scoped API. No raw aggregate getter or unrestricted journal lookup is registered on the agent-facing route.
-- The audit reader runs under a distinct OS identity with read-only filesystem access and opens the database read-only. Its credentials and process handles are unavailable to the agent runtime.
-- If the service is remote, mTLS/workload authentication is required on the Candidate API. The database has no route from the agent network segment. Firewall/security-group rules permit storage access only from the Candidate service and the separately authorized audit reader.
+- The audit reader runs under a distinct service identity and accesses full audit history through a dedicated audit-only RPC/export capability authenticated separately from ordinary agent requests. The audit reader does not directly open the live WAL database or its WAL/SHM sidecars by default. If direct read-only access to a live WAL database is proposed, the deployment must prove the exact SQLite version's WAL/SHM permissions and locking behavior; otherwise use a consistent SQLite online-backup snapshot or a separately mediated append-only audit export. Audit credentials and process handles are unavailable to the agent runtime.
+- If the service is remote, mTLS/workload authentication is required on the Candidate API. The database has no route from the agent network segment. Firewall/security-group rules permit storage access only from the Candidate service. If a separate audit data service is selected, it has its own explicit access path and identity; do not assume direct live-WAL file access is safe.
 - Environment variables, secret mounts, service locators, dependency-injection containers, IPC sockets, shared memory, inherited file descriptors and debug/administrative endpoints must be inspected for alternate access paths.
 
-SQLite has file-level access control, not per-table database roles. The separation therefore depends on OS/process/container permissions and the service boundary. If the deployment cannot reliably isolate the database file and sidecars from agent runtime, select a database with enforceable separate service credentials/roles or mark CT-216 BLOCKED. Do not describe a Python facade as a security boundary by itself.
+SQLite has file-level access control, not per-table database roles. The separation therefore depends on OS/process/container permissions and the service boundary. A separate audit service should consume a consistent, access-controlled snapshot/export or a dedicated authenticated audit RPC rather than assuming it can open live WAL/SHM files read-only. If the deployment cannot reliably isolate the database file and sidecars from agent runtime, select a database with enforceable separate service credentials/roles or mark CT-216 BLOCKED. Do not describe a Python facade as a security boundary by itself.
 
 ### 5.3 CT-216 adversarial proof
 
