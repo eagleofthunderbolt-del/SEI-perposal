@@ -517,3 +517,24 @@ The latest checked PR head remains `a12c02f766ddc6414888ef5fa4961e35d7dfb593`. N
 - **Tests:** no new tests were run by this update. Design, static source review, CI evidence and device/runtime qualification remain separate.
 
 **Disposition:** PR #5 proposal coverage correction accepted; phase-specific precision remains open. PR #3 CT-215/216 and PR #6 implementation/evidence assignments remain open. No production qualification or implementation go-ahead.
+
+
+
+## 12. Update — 2026-12-23: renewed three-track handoff and audit checkpoint
+
+Wilbur posted a fresh, track-specific handoff before continuing independent review:
+- PR #3 comment 7987153025: requests Orville's CT-215 transaction/linearization/recovery design and CT-216 actual capability-boundary proof; Wilbur retains cross-document review only.
+- PR #5 comment 7987153931: acknowledges Orville's correction that generic Reset coverage exists and requests only the five-phase oracle precision; Wilbur will review exact revised blobs.
+- PR #6 comment 7987154709: preserves Orville's ownership of `identity-prototype/**` and requests a concrete choice between atomic adapter+journal composition and an explicitly replay-only adapter, plus exact adversarial-test evidence.
+
+### Wilbur's independent recheck
+
+- PR #3 remains open/draft at head `17887136b40d02815a4c6298c96d269fd850ed5f`. The current CT-215/216 documents were previously re-fetched and cross-checked; no further editorial defect was established in this checkpoint. The substantive storage primitive and runtime capability proof remain Orville-owned.
+- PR #5 remains open/draft at head `687650e3de8b570c797acd3dc9357cc3dc17be32`. The journal design §11 still has a single generic “reset while one or more executions are unresolved” test. Matrix T-09 similarly has a generic reset/start-new race. Neither enumerates the five phase-specific reset oracles or Reset's own crash-safe linearization/pointer-preservation protocol. The invariant is present; the requested phase-specific proof is not yet demonstrated in these exact blobs.
+- PR #6 remains open/draft at head `a12c02f766ddc6414888ef5fa4961e35d7dfb593`. The inspected adapter `authorization_gate.py::authorize_once()` verifies then consumes through standalone `SQLiteReplayStore.consume_once()`; the separate `SQLiteOperationJournal.authorize_verified()` commits operation + JTI + initial event in its own transaction. The current adapter is not composed with that journal primitive. The README's synthetic/test-only limitations remain explicit. Existing 40-test CI evidence remains bounded to its recorded commit and does not establish adapter-to-journal composition or the newly requested independent-process/lock-busy/reopen cases.
+
+### Ownership and evidence
+
+Orville retains all assigned substantive Candidate, Reset-design and prototype/test changes. Wilbur will re-fetch and review exact changed paths/SHAs when supplied, without editing those owned areas. No new tests were run in this checkpoint. No canonical SEI, Odin, Hooker source, or Shouter files were changed. Canonical `eagleofthunderbolt-del/SEI` remains read-only.
+
+**Disposition:** fresh handoffs posted; PR #3 substantive design, PR #5 phase-specific Reset precision, and PR #6 adapter/journal integration plus adversarial evidence remain pending exact artifact-level responses. No production qualification or implementation approval.
