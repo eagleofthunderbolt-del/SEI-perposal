@@ -138,7 +138,7 @@ Until TG-A through TG-G are independently reviewed, implemented where adopted, a
 
 ## 6. Revision 002 — TG-A through TG-G coverage added
 
-The parent unified conformance specification revision 002 included CT-001–CT-206 at proposal branch commit `141275443eabdc2046efdc3609ac8fd9ae564928`. The lifecycle expansion added:
+The current parent unified conformance specification includes CT-001–CT-216 at proposal branch commit `eb7aab64a18e5be35d42b820afebe8db0904eb05`. The lifecycle expansion added:
 - TG-A Candidate qualification, bilateral assessments, priority and disposition: CT-165–170; proposed round/retry/release/capability extensions: CT-207–216.
 - TG-B Task lifecycle, assignment, role slots, Owner authorization, block/recovery and reopen: CT-171–178.
 - TG-C complete handoff, Reviewer write boundary, verdict binding, verification aggregation and merge/release separation: CT-179–184.
@@ -153,7 +153,7 @@ All additions are test design only. No canonical implementation, production host
 
 ## 7. Revision 003 — Candidate-specific round and capability traceability
 
-Wilbur's independent re-review found TG-A partial at PR #3 comment 7948789900. The parent test specification was updated at commit `9a4c63a443cb8cea972d168675481b5b4771df0c`:
+Wilbur's independent re-review found TG-A partial at PR #3 comment 7948789900. The parent test specification's current CT-001–CT-216 revision is commit `eb7aab64a18e5be35d42b820afebe8db0904eb05`:
 - CT-165 now identifies the two configured Candidate agents and explicitly prevents later Task Implementer/Reviewer slots from redefining Candidate assessors.
 - CT-207 tests one submission per assessor per round, including different-key duplicate attempts.
 - CT-208 tests idempotency key and canonical request-digest binding.
@@ -162,6 +162,8 @@ Wilbur's independent re-review found TG-A partial at PR #3 comment 7948789900. T
 - CT-211 tests atomic bilateral state release and concurrent read consistency; counterpart disclosure semantics remain Owner-reserved.
 - CT-212 tests priority binding to exact qualified-set and queue-policy snapshots.
 - CT-213 tests mutation receipt and alternate-surface projection against the adopted authorization matrix; rationale confidentiality assertions remain Owner-reserved.
-- CT-214 tests facade-only agent construction and separation of raw-store/audit capability (initial architectural test).\n- CT-215 defines the durable bilateral-release commit point, crash-before/after-commit recovery, idempotent acknowledgement-loss handling and snapshot-consistent reader oracle.\n- CT-216 requires runtime proof of capability non-reachability across injection, containers, alternate routes, ambient credentials and process/storage boundaries; static dependency inspection alone is insufficient.
+- CT-214 tests facade-only agent construction and separation of raw-store/audit capability (initial architectural test).
+- CT-215 defines the durable bilateral-release commit point, crash-before/after-commit recovery, idempotent acknowledgement-loss handling and snapshot-consistent reader oracle.
+- CT-216 requires runtime proof of capability non-reachability across injection, containers, alternate routes, ambient credentials and process/storage boundaries; static dependency inspection alone is insufficient.
 
 These eight cases are proposed HOST EXTENSION tests, not newly inferred canonical policy. No test has been executed and no implementation or production exposure is claimed. TG-A is now more explicitly specified, but remains unexecuted and subject to independent review.
