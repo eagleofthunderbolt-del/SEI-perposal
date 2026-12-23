@@ -3,7 +3,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from authorization_gate import ReplayDenied, authorize_once
+from authorization_gate import (
+    ReplayDenied, authorize_protected_operation, consume_verified_assertion,
+)
+from operation_journal import OperationConflict, SQLiteOperationJournal
 from replay_store import SQLiteReplayStore
 from test_context_verifier import (
     AGENT, AUDIENCE, COMMIT, ISSUER, NOW, PUBLIC, ROLE, TASK, TREE, TRUST, token_for
@@ -30,7 +33,7 @@ class AuthorizationGateTests(unittest.TestCase):
         self.tempdir.cleanup()
 
     def authorize(self, token):
-        return authorize_once(
+        return consume_verified_assertion(
             token, replay_store=self.store, verifier_kwargs=self.kwargs, now=NOW
         )
 
@@ -52,6 +55,70 @@ class AuthorizationGateTests(unittest.TestCase):
         valid = token_for()
         self.assertEqual(self.authorize(valid).agent_id, AGENT)
 
+    def authorize_operation(self, journal, token=None, operation_id="op-fixture-1"):
+        return authorize_protected_operation(
+            token or token_for(),
+            journal=journal,
+            operation_id=operation_id,
+            task_version="7",
+            policy_version="policy-3",
+            resource="proposal/decision.md",
+            payload_digest="sha256:payload-fixture",
+            verifier_kwargs=self.kwargs,
+            now=NOW,
+        )
+
+    def test_verified_context_and_jti_commit_in_one_operation_journal(self):
+        journal = SQLiteOperationJournal(str(Path(self.tempdir.name) / "operations.sqlite3"))
+        context, outcome = self.authorize_operation(journal)
+        self.assertEqual(outcome, "AUTHORIZED")
+        self.assertEqual(context.agent_id, AGENT)
+        operation = journal.get_operation("op-fixture-1")
+        self.assertEqual(operation["state"], "AUTHORIZED")
+        self.assertEqual(operation["binding"]["agent_id"], AGENT)
+        self.assertEqual(operation["binding"]["subject"], "fixture-workload")
+        self.assertEqual(operation["binding"]["actions"], ["proposal.write", "proposal.test"])
+        self.assertEqual(operation["binding"]["expires_at"], NOW + 120)
+
+    def test_identical_integrated_retry_is_existing_not_new_authorization(self):
+        journal = SQLiteOperationJournal(str(Path(self.tempdir.name) / "operations.sqlite3"))
+        self.assertEqual(self.authorize_operation(journal)[1], "AUTHORIZED")
+        self.assertEqual(self.authorize_operation(journal)[1], "EXISTING")
+
+    def test_journal_failure_does_not_return_authorized_context_or_consume_separate_jti(self):
+        import sqlite3
+        path = str(Path(self.tempdir.name) / "operations.sqlite3")
+        journal = SQLiteOperationJournal(path)
+        connection = sqlite3.connect(path)
+        connection.execute("""
+            CREATE TRIGGER fail_protected_operation
+            BEFORE INSERT ON protected_operations
+            BEGIN SELECT RAISE(ABORT, 'injected operation commit failure'); END;
+        """)
+        connection.commit()
+        connection.close()
+
+        with self.assertRaises(OperationConflict):
+            self.authorize_operation(journal)
+        self.assertIsNone(journal.get_operation("op-fixture-1"))
+
+        connection = sqlite3.connect(path)
+        consumed = connection.execute(
+            "SELECT COUNT(*) FROM operation_jti WHERE issuer=? AND token_id=?",
+            (ISSUER, "fixture-token-001"),
+        ).fetchone()[0]
+        self.assertEqual(consumed, 0)
+        connection.execute("DROP TRIGGER fail_protected_operation")
+        connection.commit()
+        connection.close()
+
+        self.assertEqual(self.authorize_operation(journal)[1], "AUTHORIZED")
+
+    def test_invalid_context_never_reaches_operation_journal(self):
+        journal = SQLiteOperationJournal(str(Path(self.tempdir.name) / "operations.sqlite3"))
+        with self.assertRaises(ValueError):
+            self.authorize_operation(journal, token_for(agent_id="other-agent"))
+        self.assertIsNone(journal.get_operation("op-fixture-1"))
     def test_unavailable_replay_store_never_returns_context(self):
         bad_store = SQLiteReplayStore(str(Path(self.tempdir.name) / "ok.sqlite3"))
         bad_store.path = str(Path(self.tempdir.name) / "missing" / "bad.sqlite3")
