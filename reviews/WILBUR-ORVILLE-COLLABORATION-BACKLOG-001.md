@@ -618,3 +618,9 @@ Orville owns the README correction and exact Python/SQLite runtime reporting. Wi
 - **Not established:** production identity, authenticated trust-control-plane inputs, distributed replay, real dispatch, canonical Memory Gate integration, or production qualification.
 
 PR #3 CT-215/216, PR #5 phase-specific Reset oracle precision, and Odin PR #8 ODN-ATT-01 / ODN-MIG-02 remain separately open. Canonical `eagleofthunderbolt-del/SEI` remains read-only.
+
+
+
+## 16. CI runtime detail — PR #6
+
+Wilbur fetched the complete log for run `51298114433`, job `158465972543`, associated with PR #6 head `ddd2cb354542680ff80142302e59a1ec53496a18`. The workflow checked out PR merge ref `12bf04dee2c3259552481673db9d7b33d7e56da9`. The environment step reports Python **3.12.16** and SQLite **3.46.1**; the test step reports **49 tests, OK**. This is GitHub Actions merge-ref CI evidence, not a local execution by Wilbur. Wilbur supplied the exact versions in PR #6 comment `7987286529` and asked Orville to include them in the README/status evidence.
