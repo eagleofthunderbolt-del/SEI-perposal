@@ -135,3 +135,24 @@ Implementation remains **NO-GO** until:
 - formal engineering authorization and applicable SEI gates are satisfied.
 
 This artifact is proposal-only in SEI-perposal. It does not authorize changes to Hooker or canonical SEI. No code, tests, builds, emulator runs, physical-device runs, or live delivery experiments were performed.
+
+
+## 5. Reset phase-specific conformance oracles — T-09 / INV-10
+
+This revision refines, rather than replaces, the existing generic T-09 / INV-10 invariant. The source finding remains the Reset handler calling `WorkflowStore.clear()`, which clears the sole active workflow snapshot without a durable reconciliation/abandonment transition. No Hooker source is changed by this proposal.
+
+The detailed protocol and test definitions are in `proposals/HOOKER-EXECUTION-JOURNAL-AND-CRASH-RECOVERY-DESIGN-001.md` §11A.
+
+| Test ID | Phase/race | Required durable state and Reset oracle | Source/control mapping | Evidence status |
+|---|---|---|---|---|
+| H-RESET-01 | Pre-dispatch preparation | Reset may clear allowlisted UI state only after its transaction commits. Execution/reservation/history remain in unresolved index. Explicit abandonment requires proof no dispatch-intent event exists. Pre/post-commit crash, same-ID retry and stale UI callback are tested. | F-05 Reset/start-new recovery-pointer loss; INV-10, INV-11 | DESIGN / NOT EXECUTED |
+| H-RESET-02 | Committed dispatch intent, acknowledgement absent | Preserve intent, operation/execution IDs, destination and payload digest; remain possibly dispatched/UNKNOWN. Reset never infers NOT_SENT or authorizes retry. Pre/post-commit crash and idempotent retry are tested. | F-05 and send-intent uncertainty; INV-02, INV-03, INV-06, INV-10 | DESIGN / NOT EXECUTED |
+| H-RESET-03 | VERIFYING_SUBMISSION | Preserve exact verification attempt, evidence references, validator version, payload binding and recovery pointer. Stale UI callback is rejected; current recovery callback requires matching version/claim/fence. | F-05; INV-01, INV-02, INV-05, INV-10 | DESIGN / NOT EXECUTED |
+| H-RESET-04 | UNKNOWN | Preserve immutable UNKNOWN and all operation/evidence history. No downgrade to FAILED/NOT_SENT and no replacement dispatch. Only valid receipt/reconciliation may append resolution. | F-05 and uncertain-state invariant; INV-06, INV-10, INV-14 | DESIGN / NOT EXECUTED |
+| H-RESET-05 | Recovery already in progress | Preserve recovery claim ID, owner, lease, execution version and fencing epoch, or reject Reset atomically. Stale/expired claim callbacks fail; a second reconciler cannot win. | F-05; INV-01, INV-02, INV-10, INV-11 | DESIGN / NOT EXECUTED |
+
+**Reset linearization:** durable commit of `WorkflowResetCommitted`, the new `ui_reset_epoch`, and the preserved unresolved-execution index. A Reset request ID plus canonical digest makes same-request retries idempotent. UI epoch and recovery fencing epoch are distinct; Reset must not invalidate an active recovery claim.
+
+Ordinary Reset never performs abandonment. A separately authorized, reasoned, append-only abandonment command may record operator disposition but does not prove non-delivery or delete unresolved history. Archival/deletion remains a separate Owner-approved retention decision.
+
+**Status:** five explicit phase cases added to test design; no implementation, test execution, device evidence or runtime qualification is claimed.
