@@ -341,3 +341,6 @@ This is a static implementation review only. The policy tests have been added bu
 Hooker PR #20 exact head `0da19aa761406bf841215ae84958eac8c05a3ea6` removes the prior geometric Send-control ranking. A uniquely verified exact-text composer is no longer sufficient to authorize a click. The workflow now records UNKNOWN and refuses dispatch until a destination-specific profile can prove a unique structural association between that composer/container and its Send control. No replacement coordinate or label-only heuristic was introduced.
 
 This is a deliberate fail-closed restriction, not a completed structural-binding implementation. The dispatch path remains unavailable pending a taught app profile, hierarchy fixtures, and Android/device validation. No build/test/CI/device execution is claimed. Wilbur has been asked to review the exact head and inspect for any other production Send-click path.
+
+
+A full production Kotlin source-tree audit at Hooker head `0da19aa761406bf841215ae84958eac8c05a3ea6` fetched all 15 files under `app/src/main/`. No production `AccessibilityNodeInfo.ACTION_CLICK` invocation remains. The guarded store dispatch primitive remains as an API, but the current production destination Send path is disabled. This is a source-tree static search, not proof about dynamically loaded code or runtime behavior.
