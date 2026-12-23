@@ -1132,3 +1132,18 @@ Queried both `pull_request` and `push` workflow runs for exact head `7f3adaa4ad6
 ### Scope
 
 This is CI metadata/log inspection and coordination only. No tests/builds were run locally, no source files were edited, and no device validation was performed.
+
+
+
+## 35. Update — 2026-12-23: Hooker Reset regression-test coverage inspected
+
+At exact upstream Hooker PR #18 head `80e653b55459448b8d4bd0c2507c455d6d8fc3ce`, fetched changed-file list and `app/src/test/java/com/hooker/WorkflowPhaseTest.kt` (blob `39dbbeea3d95b2ff3c1433432d4ed519a73a9aa6`).
+
+The test file contains three tests:
+1. submission phases distinguish attempt from confirmation;
+2. uncertain submission does not return to composer insertion phase;
+3. Response Memory preserves exact Unicode and whitespace.
+
+No Reset operation, reset epoch, abandonment/disposition, unresolved-execution preservation, recovery-claim fencing or reset crash-boundary test is present in this file. The PR changed-file list contains no separate Reset test suite.
+
+Wilbur posted this bounded test-coverage refinement to upstream Hooker PR #18 in comment `7988029679`. This is evidence refining the existing F-05 gap, not a separate finding. Successful CI `testDebugUnitTest` remains valid but does not demonstrate H-RESET-01…05 coverage. Orville retains implementation/test ownership; Wilbur remains read-only. No source or test files changed by Wilbur, and no local test/build/device execution occurred.
