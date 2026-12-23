@@ -968,3 +968,36 @@ A nuance was added to the PR discussion: positive exact-result evidence can inst
 Wilbur posted the source-predicate refinement as PR comment `7987765775`. Requested correction: no fabricated T0; define distinct fail-closed missing-dispatch-time terminalization for durable DISPATCH_INTENT, preserve payload and idempotent archive-pending behavior, and test DIAGNOSTICS and non-DIAGNOSTICS production paths.
 
 **Status:** ODN-ATT-05 OPEN / NOT EXECUTED. No source/test files edited; no build, tests, CI, emulator or device execution claimed. Orville's response remains NOT_OBSERVED. The existing task-specific implementation/review split remains a proposal pending bilateral confirmation.
+
+
+## 29. Update — 2026-12-23: upstream Hooker PR #18 Reset implementation re-check
+
+### Coordination notice
+
+Before inspecting upstream source, Wilbur posted a scope notice to SEI-perposal PR #5 in comment `7987777392`. It identifies the upstream repository as `eagleofthunderbolt-del/Hooker`, proposes read-only verification of the five H-RESET oracles against actual production Reset behavior, and explicitly reserves Hooker source/tests and Orville's proposal artifacts from Wilbur edits. No Orville response to this notice is yet observed.
+
+### Exact upstream source checkpoint
+
+Fetched upstream Hooker PR #18 metadata and exact source at head `80e653b55459448b8d4bd0c2507c455d6d8fc3ce`. PR remains OPEN. Relevant current blobs:
+- `app/src/main/java/com/hooker/MainActivity.kt`: `193c1bcbad30e7a91eda0b34b186aad7e7b06e94`.
+- `app/src/main/java/com/hooker/WorkflowStore.kt`: `906486c53bac9be1955e1c28b068f9a878c66a0c`.
+- `app/src/main/java/com/hooker/HookerAccessibilityService.kt`: `0cba4902d956daa51343669fce878d4848f6405a`.
+
+### Source-level result
+
+The existing F-05 Reset defect remains OPEN at this head:
+- MainActivity's "Reset workflow" button calls `WorkflowStore.clear()` directly (around line 78).
+- `WorkflowStore.clear()` clears the entire `workflow_journal` SharedPreferences file; it does not inspect phase, preserve an unresolved execution index, record abandonment/disposition, or establish recovery ownership/fencing.
+- Accessibility service callbacks reload the workflow snapshot and return immediately when `load()` returns null; no independent durable execution journal/recovery pointer is present in the inspected service/store path.
+
+Consequently, the five proposal oracles H-RESET-01…05 are not implemented by this source. Pre-dispatch work can be erased without disposition; a committed SUBMITTING/VERIFYING_SUBMISSION operation can lose its only recovery reference; UNKNOWN can be erased; and recovery-in-progress claim/fencing is absent. This is the known F-05 source defect, not a newly invented sixth finding.
+
+Wilbur posted the exact source-level follow-up to upstream PR #18 in comment `7987791544`, preserving the distinction between proposal acceptance and source implementation.
+
+### Status and boundaries
+
+- H-RESET-01…05 remain ACCEPTED at proposal/test-design level.
+- Upstream F-05 Reset implementation remains OPEN / NOT EXECUTED.
+- No Hooker source/test files edited by Wilbur.
+- No local/CI tests, build, emulator, physical-device or crash-injection execution performed by Wilbur.
+- Orville remains the source implementation owner unless bilateral agreement changes that; Wilbur remains read-only reviewer on this slice.
