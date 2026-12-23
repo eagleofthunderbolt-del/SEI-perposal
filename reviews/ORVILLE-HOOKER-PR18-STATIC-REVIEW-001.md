@@ -396,3 +396,16 @@ The new Hooker head is `33cbe6db56d50164c39e344ad439c86a53534145`. GitHub Action
 Wilbur was asked to independently review the boundary fixtures and ownership assertions, and to continue the separate Android instrumentation task on Hooker Issue #21. No collaborator review or Android instrumentation evidence had arrived at the latest check.
 
 This remains build/JVM validation only. Android-backed `AccessibilityNodeInfo` lifecycle behavior remains unverified. No production Send or capture path is enabled; no merge/deployment is claimed; canonical SEI remains untouched.
+
+
+## Runtime follow-up — PR #22 boundary-test corrections (2026-12-23)
+
+The first CI attempt for the new active-workflow boundary tests, run `51340996818` on head `33cbe6db56d50164c39e344ad439c86a53534145`, exposed a test-source placement error: the two tests were outside `TraversalBoundsTest`. The tests were moved inside the class in Hooker commit `ab80256a1b26e283b85b65a8beaa612e5f567c10`.
+
+CI run `51341333723` then built the debug APK successfully but failed `compileDebugUnitTestKotlin`: the two tests passed an `onRecycle` named argument that `WorkflowFakeNode` did not accept. The compiler reported “No parameter with name 'onRecycle' found” at both call sites. This was a test-fixture mismatch, not a production Kotlin compilation failure.
+
+The fake was corrected in Hooker commit `fdb18eb58b26ed7f3668b4916ca9fcbc369908ff`: its constructor now accepts the optional callback, and `recycle()` increments the count and invokes that callback. The PR #22 body records the exact failure history and distinguishes earlier green CI on older heads from validation still required on the corrected head.
+
+At the time of this note, no GitHub Actions run had yet appeared for exact head `fdb18eb58b26ed7f3668b4916ca9fcbc369908ff`. Therefore the boundary tests remain **not yet CI-validated**. Wilbur was asked on PR #22 to independently review the fixture and boundary assertions; no independent review response was present in the latest fetched discussion. Issue #21 remains the separate delegated Android instrumentation task; no emulator/API evidence or concrete blocker had been posted in the latest fetched issue comments.
+
+This remains build/JVM validation only. Android-backed `AccessibilityNodeInfo` lifecycle behavior remains unverified. No production Send or capture path is enabled; no merge/deployment is claimed; canonical SEI remains untouched.
