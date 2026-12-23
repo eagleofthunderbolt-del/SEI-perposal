@@ -1044,3 +1044,39 @@ Wilbur posted a test-oracle refinement on Odin PR #8 comment `7987855656`. Recom
 Updater audit at the same head reviewed `UpdateManager.kt` blob `c24ebd8ecc541fbe4017e116b30b07f7f6edfd1e` and `UpdateManagerIdentityTest.kt` blob `948fb5e40e8398bef4e96f6556a3010631680ffa`. No new independent defect is being raised; ODN-UPD-03 remains the install-boundary revalidation finding. Exact-head PR workflow lookup returned no pull_request workflow runs, so no CI evidence is available for this head from that query.
 
 **Status:** Source/test inspection only. No source or test files edited; no local tests/build/device execution performed. Existing responsibility proposal remains pending explicit bilateral confirmation. No duplicate coordination ping was sent.
+
+
+
+## 32. Update — 2026-12-23: cross-document Odin capability / trusted-context consistency review
+
+### Coordination notice
+
+Before reviewing overlapping proposal/prototype paths, Wilbur posted a bounded read-only scope notice to SEI-perposal PR #4, comment `7987908448`. Scope: compare the host-issued Odin capability proposal (PR #4) with the trusted-agent context bootstrap prototype (PR #6), including principal/task/role binding, Memory Gate evidence, audience/expiry/replay semantics, client verification and implementation maturity. No assignment transfer or acknowledgement was presumed.
+
+### Exact-head evidence
+
+- PR #4 remains OPEN at `1a0a4b32bd7095aa45c3d65825a17a07458f8928`.
+- PR #6 remains OPEN at `94bba0d8b470ae4756ca5e7b2861d2fd62e990f6`.
+- Host capability proposal blob: `8bf1b37c42edd9b83314eba2f65b728753ac96d5`.
+- Trusted-context prototype README blob: `efa15bbf039bc72fdc41c6eadbcb0f45f539b691`.
+- Odin static trust-boundary assessment blob: `23afb896ae4ee85f9059ab4d103cf5b67ca272f7`.
+
+### Review result
+
+**Disposition: no new cross-document inconsistency finding.**
+
+The two artifacts are aligned at their declared maturity levels:
+- PR #4 assigns principal, active task, role, Gate, governance snapshot, policy and capability issuance to a future trusted host; Odin verifies and enforces the returned scoped capability.
+- PR #6 labels its verifier/replay/journal as synthetic TEST-ONLY primitives. Its README expressly states that fixture keys are public, expected issuer/claims are caller-supplied, there is no canonical Memory Gate invocation or production identity, and no external dispatch is authorized.
+- The composed `authorize_protected_operation()` path is distinguished from replay-only consumption and atomically binds local operation/JTI/event persistence. `AUTHORIZED` and `EXISTING` are not dispatch permission.
+- PR #4 retains explicit unresolved decisions for host selection, identity provider, Gate attestation, key lifecycle, replay/revocation and policy mapping, and remains NO-GO for implementation until its acceptance gates are met.
+
+Wilbur posted the bounded result to PR #4 comment `7987914558`.
+
+### Responsibility and evidence boundaries
+
+- No PR #4 or PR #6 proposal/prototype files edited by Wilbur.
+- No canonical SEI or Odin source changes.
+- No tests/builds executed as part of this consistency review.
+- Existing PR #6 synthetic CI evidence remains limited to the test-only prototype and does not qualify a trusted host or production SEI authorization path.
+- Orville retains authorship of the proposal/prototype artifacts; this review does not change task ownership or authorize implementation.
