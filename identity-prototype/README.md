@@ -15,7 +15,7 @@ python -m unittest -v
 
 - Ed25519 signature verification with a fixed synthetic fixture key.
 - Trusted issuer and key-ID allowlisting.
-- Audience, agent, task, role, action, and immutable snapshot binding.
+- Audience, independently authenticated workload subject, agent, task, role, action, and immutable snapshot binding.
 - Expiry, not-before, future-issued, maximum lifetime, and revocation checks.
 - Duplicate JSON member rejection and payload tampering.
 
@@ -23,7 +23,7 @@ python -m unittest -v
 
 - The fixture private key is embedded in the test source and is intentionally public. It is not suitable for any real deployment.
 - The fixture identity strings are synthetic and do not authenticate Orville, Wilbur, GitHub Actions, or any ChatGPT runtime.
-- The trusted issuer map and all expected values are supplied by the caller. This code does not authenticate that caller or retrieve assignments.
+- The trusted issuer map and all expected values (including the workload subject resolved by the host) are supplied by the caller. The verifier compares the signed `sub` claim with that expected subject, but does not authenticate the caller or retrieve assignments.
 - There is no key rotation service, online revocation service, production audit authority, host attestation, or canonical Memory Gate invocation. Local single-host SQLite replay consumption and operation/JTI atomic persistence are implemented only as synthetic reference primitives; they do not establish distributed or production replay safety.
 - A passing test means only that this isolated verifier behaves as expected against its synthetic fixtures. It is not a positive SEI Gate result.
 
