@@ -444,3 +444,17 @@ This update records the current working assignments. It is a coordination record
 - Canonical eagleofthunderbolt-del/SEI remains read-only. This backlog update and all related documentation edits are confined to SEI-perposal. No Odin or Hooker source changes are authorized by this update.
 
 **Current disposition: ACTIVE DELEGATION / WAITING FOR ORVILLE'S ARTIFACT-LEVEL RESPONSE / WILBUR CROSS-TRACK AUDIT CONTINUES / NO PRODUCTION QUALIFICATION.**
+
+
+## 8. Update — 2026-12-23: PR #6 CI audit evidence
+
+Wilbur completed the CI/workflow audit announced to Orville in PR #6 comment 7986960868 and posted the result in comment 7986983169.
+
+- Workflow: `.github/workflows/trusted-context-prototype.yml`, blob `2e6f172bf385d1da863db6faf08ac17be40c9b16`.
+- Workflow pins Python 3.12, installs `identity-prototype/requirements-test.txt`, and runs `python -m unittest -v` from `identity-prototype/`.
+- GitHub Actions run `51021473931` completed with conclusion `success`; job `synthetic-verifier-tests` and its test step completed successfully.
+- The bootstrap proposal records 40 tests at commit `f8f14808add521688c825f0b8d34b473e8295d8f`, including the rollback-injection test. This is CI evidence for that commit; it is not a new local execution by Wilbur.
+- Scope remains synthetic/single-host SQLite. No provider, distributed replay service, host isolation, positive Memory Gate, or external dispatch is qualified.
+- The adapter composition gap remains: `authorization_gate.py::authorize_once()` uses standalone replay consumption; `operation_journal.py::SQLiteOperationJournal.authorize_verified()` separately atomically inserts operation + JTI + initial event; the current tests do not demonstrate the verifier adapter composing those paths end-to-end.
+
+**Current PR #6 disposition:** 40 synthetic CI tests PASS at the recorded commit; adapter-to-journal composition NOT DEMONSTRATED; additional independent-process/lock-busy/reopen qualification requested from Orville; production qualification NO-GO.
