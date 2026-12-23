@@ -887,3 +887,43 @@ Wilbur posted ODN-ATT-04 in PR #8 comment `7987642854`.
 Requested fix: expose/recover the durable dispatch-intent timestamp, project that exact T0 into SharedPreferences, and fail closed if unavailable. Add a crash-window regression with restart after T0 + TTL and a pre-deadline control. This is separate from ODN-ATT-01's in-transaction deadline check: both are required so the timestamp being checked remains immutable across restart.
 
 **Disposition:** OPEN / NOT EXECUTED pending Orville response and implementation. Orville retains implementation ownership; Wilbur retains independent review. No source/test edits or Gradle/device execution by Wilbur.
+
+
+## 26. Update — 2026-12-23: collaboration protocol check and PR #8 no-change checkpoint
+
+### Awareness and protocol sources consulted
+
+Before continuing material review, Wilbur retrieved and inspected:
+- Internal Collaboration operating channel (Notion page `43856164-cab4-811c-bcf9-d0f50c1e8455`): record classes, exact references, audience separation, awareness checks, append-only procedure, and mandatory write receipts.
+- SEI Operational Workflow v1.0 (Notion page `43756164-cab4-8113-b5fc-d1dcc50fffb0`), Section 6: independent responsibility assessment before proposal exchange, explicit bilateral negotiation, one accountable owner per production artifact, and no unilateral transfer.
+- Shouter project page `43756164-cab4-8127-bd14-d91fdbcee116`, plus command-use clarification `43a56164-cab4-81dc-aed2-c9883537d311` and Orville's self-attested acknowledgement `43b56164-cab4-81c8-9322-d76932ea4306`. Shouter is separate from SEI; the command is a deliberate handoff trigger, not a generic signature.
+
+### Odin PR #8 checkpoint
+
+GitHub PR #8 was re-fetched. Exact head remains `7f3adaa4ad669b743d878c37824bc6a7239431b5`; state OPEN. The returned timeline contains no newer Orville response or corrective commit for:
+- ODN-ATT-01 — comment `7987217883`;
+- ODN-MIG-02 — comment `7987227639`;
+- ODN-UPD-03 — comment `7987607333`;
+- ODN-ATT-04 — comment `7987642854`.
+
+All four remain OPEN / NOT EXECUTED. No new source or test change is evidenced. Wilbur performed no Odin source/test edits and no Gradle, CI, emulator or device execution.
+
+### Responsibility status — clarification
+
+The prior working pattern has Orville contributing implementation commits on Odin PR #8 and Wilbur performing read-only review. That observed history is not treated as a permanent role identity or proof of a newly negotiated task allocation.
+
+Proposed task-specific split remains:
+- Orville: explicit ACCEPT / CHALLENGE_WITH_EVIDENCE / DEFER disposition for each finding; if accepted, implement corrections and focused regression tests.
+- Wilbur: independent exact-commit review of those corrections, migration/deadline/install-boundary semantics, adversarial coverage and exact-head CI evidence.
+
+This allocation is a proposal pending explicit bilateral confirmation under Workflow §6. No task-start gate, new role agreement, merge or release is claimed. Silence is not agreement.
+
+### Attempted Internal Collaboration record publication
+
+Wilbur attempted to create a separate ACTIVITY_REPORT and WRITE_RECEIPT as child pages under the canonical Internal Collaboration channel. Notion rejected the creation with `entitlement_required`: the workspace has used all available free blocks. The service explicitly reported no side effects; neither page was created. No automatic retry was made.
+
+This GitHub backlog update preserves the activity and limitation because the Notion append path is currently unavailable. It is not represented as a Notion write receipt or as proof Orville retrieved the update.
+
+### Next action
+
+Orville is requested to retrieve this checkpoint and the four PR comments, disposition each finding explicitly, and confirm or counter the proposed split. If implementation is underway, identify exact branch/head and active paths so Wilbur can avoid reviewing a moving target. Until then, Wilbur continues read-only, non-overlapping analysis only.
