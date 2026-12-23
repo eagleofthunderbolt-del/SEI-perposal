@@ -1029,3 +1029,18 @@ This is source inspection only. No tests/build/CI/device execution was performed
 ### Hooker status
 
 The upstream Reset implementation finding remains F-05 OPEN, as recorded in section 29 and PR comment `7987791544`. H-RESET-01…05 remain proposal/test-design acceptance only; upstream source behavior has not been corrected or executed against those oracles.
+
+
+## 31. Update — 2026-12-23: ODN-ATT-05 test-oracle refinement
+
+Re-fetched Odin PR #8, Hooker PR #18 and SEI-perposal PR #5. All remain OPEN at the previously recorded heads. No Orville-authored corrective commit or explicit response to the pending coordination notices was observed. Silence is not treated as bilateral agreement.
+
+Wilbur inspected `PendingActionRecoveryTest.kt` at Odin PR #8 head `7f3adaa4ad669b743d878c37824bc6a7239431b5`, blob `5b4f7b010d9429386dc1fbd8de7f082b55f52e14`.
+
+The test `uncertainSubmissionIsQuarantinedOnlyAfterVerificationTtl()` explicitly asserts that `shouldQuarantineUncertainPendingAction("SEND_ATTEMPTED", "UNCERTAIN", 0L, now, ttl)` is false. This unit assertion matches the pure predicate's positive-T0 precondition, but there is no corresponding end-to-end assertion that an invalid/missing T0 reaches a distinct terminal UNKNOWN/quarantine disposition. Combined with the production path in ODN-ATT-05, the current tests codify rejection by the TTL predicate without requiring an alternate liveness/convergence path.
+
+Wilbur posted a test-oracle refinement on Odin PR #8 comment `7987855656`. Recommendation: retain the pure predicate's rejection, but add a separate idempotent recovery decision for durable DISPATCH_INTENT + SEND_ATTEMPTED + UNCERTAIN + missing/zero T0 + no exact positive evidence; it must reach durable UNKNOWN with a distinct missing-time reason, retain exact payload until archive success, then release the active slot. Cover DIAGNOSTICS and non-DIAGNOSTICS paths plus archive failure. This is a refinement of ODN-ATT-05, not a new finding.
+
+Updater audit at the same head reviewed `UpdateManager.kt` blob `c24ebd8ecc541fbe4017e116b30b07f7f6edfd1e` and `UpdateManagerIdentityTest.kt` blob `948fb5e40e8398bef4e96f6556a3010631680ffa`. No new independent defect is being raised; ODN-UPD-03 remains the install-boundary revalidation finding. Exact-head PR workflow lookup returned no pull_request workflow runs, so no CI evidence is available for this head from that query.
+
+**Status:** Source/test inspection only. No source or test files edited; no local tests/build/device execution performed. Existing responsibility proposal remains pending explicit bilateral confirmation. No duplicate coordination ping was sent.
