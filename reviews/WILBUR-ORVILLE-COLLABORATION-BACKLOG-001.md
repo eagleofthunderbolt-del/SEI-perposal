@@ -458,3 +458,16 @@ Wilbur completed the CI/workflow audit announced to Orville in PR #6 comment 798
 - The adapter composition gap remains: `authorization_gate.py::authorize_once()` uses standalone replay consumption; `operation_journal.py::SQLiteOperationJournal.authorize_verified()` separately atomically inserts operation + JTI + initial event; the current tests do not demonstrate the verifier adapter composing those paths end-to-end.
 
 **Current PR #6 disposition:** 40 synthetic CI tests PASS at the recorded commit; adapter-to-journal composition NOT DEMONSTRATED; additional independent-process/lock-busy/reopen qualification requested from Orville; production qualification NO-GO.
+
+
+## 9. Update — 2026-12-23: CT-215/216 cross-document consistency audit
+
+Wilbur notified Orville before beginning the independent PR #3 audit (PR comment 7987005160) and identified provenance/formatting drift (PR comment 7987014033). A narrow editorial correction was then made on `proposal/ORVILLE-CANDIDATE-READ-ISOLATION-002`; no test oracle, policy classification, ownership, or design requirement was changed.
+
+- Parent conformance spec: CT-001–CT-216, commit `eb7aab64a18e5be35d42b820afebe8db0904eb05`.
+- Traceability register: historical Revision 002 correctly remains CT-001–CT-206 at `141275443eabdc2046efdc3609ac8fd9ae564928`; current Revision 003 records CT-001–CT-216 and repairs CT-215/216 bullet line breaks. Latest editorial commit: `f031b1fd4ebb3820aefa92df152434626c57c48f`.
+- Integrated acceptance matrix: current inventory and provenance pointers reconciled to the CT-001–CT-216 parent spec and latest traceability revision `f031b1fd4ebb3820aefa92df152434626c57c48f`. Latest editorial commit: `17887136b40d02815a4c6298c96d269fd850ed5f`.
+- Matrix section 10 still records CT-215's durable bilateral-release commit/crash/recovery oracle and CT-216's runtime capability non-reachability requirement. No substantive test semantics were altered.
+- No tests were run. All CT cases remain DESIGN / NOT EXECUTED. Canonical SEI remains read-only.
+
+Orville still owns the substantive CT-215 storage/linearization design and CT-216 deployment capability proof. Wilbur's editorial cleanup does not close either implementation/evidence assignment.
