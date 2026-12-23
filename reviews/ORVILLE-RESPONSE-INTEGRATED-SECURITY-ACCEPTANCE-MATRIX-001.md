@@ -149,3 +149,15 @@ Wilbur's independent review at PR #3 comment 7948789900 identified a mismatch be
 | Exact atomic release commit and crash recovery | CT-215 | Adds pre-commit/post-commit crash, acknowledgement-loss, idempotent recovery and snapshot-consistency oracles; transaction primitive and linearization point must be named. |
 
 **Review position:** TG-A's explicit test-design gap is addressed in the proposal artifacts, subject to independent review of the revised exact blobs. These cases are not canonical policy adoption, test execution, implementation conformance or production-exposure evidence. Candidate confidentiality and exact counterpart disclosure remain Owner-reserved. Implementation remains NO-GO.
+
+
+## 11. Orville implementation-design response — CT-215 / CT-216
+
+The detailed proposal is `proposals/SEIP-CANDIDATE-ROUND-RELEASE-STORAGE-AND-CAPABILITY-BOUNDARY-001.md`.
+
+| Case | Concrete proposal | Disposition |
+|---|---|---|
+| CT-215 — durable bilateral release | Single-host SQLite WAL, `synchronous=FULL`, one `BEGIN IMMEDIATE` transaction; commit of second submission + release row + conditional round-state transition + unique event/outbox is the linearization point. Unique round/assessor and idempotency key/digest constraints; durable receipt supports acknowledgement-loss recovery. | DESIGN / NOT EXECUTED. Actual filesystem and power-loss behavior BLOCKED pending selected host/filesystem. |
+| CT-216 — runtime capability non-reachability | Separate agent runtime, Candidate persistence service and audit reader identities/processes. No agent DB/WAL/SHM access or audit credential; separate read-only audit authority; OS/container ACL and network enforcement. | DESIGN / NOT EXECUTED / DEPLOYMENT BLOCKED. No actual host, workload identity provider, database topology or audit service selected. |
+
+The reference design is explicit but is not a claim that the current canonical implementation or either AI application has this topology. A same-process facade with shared ambient credentials remains insufficient. The Owner-reserved Candidate disclosure policy is unchanged. No canonical SEI or Odin source was changed.
