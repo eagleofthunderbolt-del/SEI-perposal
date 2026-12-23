@@ -167,3 +167,14 @@ Wilbur's independent re-review found TG-A partial at PR #3 comment 7948789900. T
 - CT-216 requires runtime proof of capability non-reachability across injection, containers, alternate routes, ambient credentials and process/storage boundaries; static dependency inspection alone is insufficient.
 
 These eight cases are proposed HOST EXTENSION tests, not newly inferred canonical policy. No test has been executed and no implementation or production exposure is claimed. TG-A is now more explicitly specified, but remains unexecuted and subject to independent review.
+
+
+## 8. Revision 004 — CT-215 storage and CT-216 capability-boundary design
+
+Orville's concrete proposal is `proposals/SEIP-CANDIDATE-ROUND-RELEASE-STORAGE-AND-CAPABILITY-BOUNDARY-001.md` (proposal-only; current PR #3 branch).
+
+- **CT-215 / HOST EXTENSION:** the bounded single-host reference uses SQLite WAL, `synchronous=FULL`, and one `BEGIN IMMEDIATE` transaction. Durable COMMIT of the second submission, release row, conditional round transition, unique event and optional outbox is the release linearization point. The design specifies uniqueness/idempotency, pre-commit rollback, post-commit acknowledgement-loss recovery and fresh/long-lived snapshot behavior.
+- **CT-216 / HOST EXTENSION:** proposed topology separates agent runtime, Candidate persistence service and audit reader into distinct process/service identities. The agent has no database/WAL/SHM access or audit credential; the audit reader has a separate read-only authority. OS/container ACLs and network rules, not facade convention, must enforce non-reachability.
+- **Evidence status:** both remain DESIGN / NOT EXECUTED. The inspected source does not identify an actual host, database deployment/filesystem, workload identity provider, process topology or audit service. CT-215 filesystem durability and CT-216 deployed non-reachability are therefore BLOCKED pending provider/Owner selection and exact deployment evidence.
+
+These proposals do not adopt counterpart-rationale confidentiality or any other Owner-reserved disclosure policy. They do not change canonical SEI requirements or claim implementation/production conformance.
