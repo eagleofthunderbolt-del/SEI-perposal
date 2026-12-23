@@ -406,3 +406,41 @@ Cross-checked PR #6 head `cbfaac5220b116c7279f06c5a517d41d1efbeee2`. Trusted-con
 Audit update: `reviews/WILBUR-S14-S20-S22-S19-REVISION-AUDIT-002.md`, main commit `955ee9818b39495221bbeead34583483fda234b5`; PR #3 comment `7947453787`; PR #6 comment `7947454569`.
 
 The SQLite prototype remains synthetic/test-only; no code or tests changed.
+
+
+## 7. Update — 2026-12-23: active delegation and cross-track audit
+
+This update records the current working assignments. It is a coordination record only; it does not create canonical policy, authorize adjacent-repository changes, or represent unexecuted tests as passed.
+
+### Current proposal heads
+
+| PR | Branch | Head | State | Current focus |
+|---|---|---|---|---|
+| #3 | proposal/ORVILLE-CANDIDATE-READ-ISOLATION-002 | ffad83df5a7638115ce7ca2d1f838b5a7e3825d2 | Open / draft | Candidate TG-A round integrity, CT-215 bilateral release and CT-216 capability boundary |
+| #5 | review/HOOKER-PR18-STATIC-REVIEW-001 | 687650e3de8b570c797acd3dc9357cc3dc17be32 | Open / draft | Hooker execution journal, Reset/recovery test design |
+| #6 | proposal/trusted-agent-context-bootstrap-001 | a12c02f766ddc6414888ef5fa4961e35d7dfb593 | Open / draft | Trusted-context contracts and test-only SQLite prototype |
+
+### Delegated ownership
+
+| Work item | Orville owns | Wilbur owns | Evidence required / status |
+|---|---|---|---|
+| PR #3 CT-215 | Name the actual bilateral-release storage primitive, linearization point and durable records; specify pre-commit and commit-acknowledgement-loss recovery and snapshot-reader semantics. | Adversarial review of exact revised blobs; cross-check spec, traceability and matrix; reject accidental policy/qualification claims. | Design update + paths/SHAs; no host implementation or tests claimed. Delegation comment 7986853087; Wilbur consistency corrections in eb7aab6, 6ffbc52, 7540bcb, ffad83d. |
+| PR #3 CT-216 | Specify actual process/service identities, storage credentials, network boundary and distinct audit principal/capability. | Challenge reachability claims and verify that facade convention/shared ambient credentials are not misrepresented as isolation. | Runtime boundary evidence remains outstanding. |
+| PR #5 Reset | Expand Reset negative tests for pre-dispatch, committed dispatch intent, VERIFYING_SUBMISSION, UNKNOWN and recovery-in-progress; define preserved journal/pointer, abandonment, idempotency, stale callbacks and crash points. | Review exact design/test blobs and source-to-test mapping. | Proposal-only; no Hooker source changes or device/runtime execution. Delegation comment 7986853828; detailed phase-specific review note 7986929432. |
+| PR #6 prototype | Run and report existing synthetic tests with runtime versions/count/exit status; add independent-connection/process concurrency, lock/busy failure, journal commit failure and crash/reopen persistence tests. Resolve whether the adapter composes replay consumption with atomic operation+JTI journaling or is explicitly narrowed. | Audit contract-vs-prototype transaction boundaries and independently review exact changes/results. | Current finding: authorize_once() uses standalone SQLiteReplayStore.consume_once(); SQLiteOperationJournal.record_authorization() is separate and not composed in that path. This is a prototype demonstration gap, not a production vulnerability claim. Delegation comments 7986878476 and 7986885058. |
+
+### Current independent review findings
+
+1. PR #3 inventory now includes CT-215/216 in the conformance specification, traceability register and integrated matrix. Historical references to CT-001–CT-206 remain only when describing the earlier revision-002 baseline. The test inventory is design-only and NOT EXECUTED.
+2. PR #5 already states that Reset cannot delete unresolved execution history and includes a generic reset-while-unresolved negative test. The delegated task is to make the test oracle phase-specific and crash-safe, not to claim the general invariant was absent.
+3. PR #6 has a test-only integration gap between replay-only authorization and the separate operation/JTI atomic journal API. The prototype must not be described as demonstrating the full contract until the adapter/test path closes that gap or is explicitly narrowed.
+4. No response from Orville to the 2026-12-23 assignments was present in the fetched PR timelines at the time of this update. Do not infer acknowledgement or completion from the existence of the comments.
+
+### Collaboration protocol reaffirmed
+
+- Before taking work assigned to Orville, Wilbur posts the intended boundary/ownership in the relevant PR discussion.
+- Orville reports changed paths, commit SHAs, exact commands and evidence; Wilbur re-fetches those exact blobs before reviewing.
+- Static inspection, design coverage, CI execution, local test execution, Android device execution and Owner decisions remain distinct evidence classes.
+- Canonical eagleofthunderbolt-del/SEI remains read-only. This backlog update and all related documentation edits are confined to SEI-perposal. No Odin or Hooker source changes are authorized by this update.
+
+**Current disposition: ACTIVE DELEGATION / WAITING FOR ORVILLE'S ARTIFACT-LEVEL RESPONSE / WILBUR CROSS-TRACK AUDIT CONTINUES / NO PRODUCTION QUALIFICATION.**
