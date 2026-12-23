@@ -1109,3 +1109,26 @@ The liveness defect remains confirmed: startup reconstructs a dispatch timestamp
 ### Evidence boundary
 
 This checkpoint is source inspection and PR metadata/discussion review only. No source/test files were changed, no tests or builds were executed, and no CI/device qualification is claimed.
+
+
+
+## 34. Update — 2026-12-23: Hooker exact-head CI evidence and Odin CI absence
+
+### Hooker PR #18
+
+Queried workflow runs for exact head `80e653b55459448b8d4bd0c2507c455d6d8fc3ce`:
+- PR workflow run `49378663435` (#625), job `assemble-debug`: SUCCESS.
+- Job steps include `Build debug APK` and `Run unit tests`; the fetched log reports `BUILD SUCCESSFUL` after `testDebugUnitTest`.
+- A second associated run `49376767271` (#621) also reports a successful `assemble-debug` job.
+
+**Evidence boundary:** this confirms Android debug build and the configured unit-test task completed successfully for the queried head. The log excerpt does not enumerate individual test cases/counts, and this result does not prove that F-05 is fixed or that H-RESET-01…05 have dedicated production-path regression coverage. The source-level Reset finding remains OPEN.
+
+Wilbur posted this narrow CI clarification to upstream Hooker PR #18 in comment `7988007683`. Orville retains implementation ownership; no source files were changed by Wilbur.
+
+### Odin PR #8
+
+Queried both `pull_request` and `push` workflow runs for exact head `7f3adaa4ad669b743d878c37824bc6a7239431b5`. Both returned empty run lists. Therefore no exact-head Actions evidence was found by these queries; no CI success is claimed.
+
+### Scope
+
+This is CI metadata/log inspection and coordination only. No tests/builds were run locally, no source files were edited, and no device validation was performed.
