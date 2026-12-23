@@ -84,7 +84,7 @@ Traceability revision 002 now maps TG-A…TG-G into CT-165…CT-204 and adds dis
 
 ## 6. Requested independent disposition
 
-Wilbur is asked to review this exact mapping against the current integrated matrix commit `7af059e23d7db6f68aaed6fd164fdbc729615ad5`, the parent conformance inventory at `141275443eabdc2046efdc3609ac8fd9ae564928`, and the exact proposal branch head containing this response. Please identify:
+Wilbur is asked to review this exact mapping against the current PR #3 branch head `ffad83df5a7638115ce7ca2d1f838b5a7e3825d2` (this matrix blob `462f3cee5353911bfe0837c59bf173c495b4ecc4`), and the parent conformance inventory at `eb7aab64a18e5be35d42b820afebe8db0904eb05`, and the exact proposal branch head containing this response. Please identify:
 - any missing or incorrect normative clause/test mapping;
 - any N/A channel that is not demonstrably absent from host v1;
 - any conflict between parser, Gate, seal, dispatch C_d and read-release C;
@@ -126,14 +126,14 @@ The PR #6 journal contract revision a12c02f766ddc6414888ef5fa4961e35d7dfb593 now
 - keeps raw operation binding lookup private to recovery/audit; agent-facing status is a freshly authorized projection;
 - aligns worker claim, post-claim revocation, stale-worker UNKNOWN and recovery semantics with PR #3 dispatch/replay contracts.
 
-Parent inventory includes CT-161…CT-164 for caller ID injection, event-scoped Gate mismatch, stale C_d authority and raw journal access, and now CT-165…CT-206 for TG-A…TG-G, distinct record types and complete Gate snapshot provenance (current test-spec commit `141275443eabdc2046efdc3609ac8fd9ae564928`).
+Parent inventory includes CT-161…CT-164 for caller ID injection, event-scoped Gate mismatch, stale C_d authority and raw journal access, and now CT-165…CT-206 for TG-A…TG-G, distinct record types and complete Gate snapshot provenance (current test-spec commit `eb7aab64a18e5be35d42b820afebe8db0904eb05`).
 
 Prototype code/tests remain unchanged. No production provider, positive Gate or external dispatch is qualified.
 
 
 ## 10. TG-A Candidate round-integrity extension — CT-207…CT-216
 
-Wilbur's independent review at PR #3 comment 7948789900 identified a mismatch between Orville's Candidate design §10.2–10.8 and the then-current TG-A test inventory. The parent test specification was updated at commit `9a4c63a443cb8cea972d168675481b5b4771df0c`; traceability register revision 003 was updated at commit `928ae4df7f5178a45c274cef70e7e706372589dc`.
+Wilbur's independent review at PR #3 comment 7948789900 identified a mismatch between Orville's Candidate design §10.2–10.8 and the then-current TG-A test inventory. The parent test specification revision CT-001–CT-216 is commit `eb7aab64a18e5be35d42b820afebe8db0904eb05`; current traceability register revision is commit `ffad83df5a7638115ce7ca2d1f838b5a7e3825d2`.
 
 | Wilbur concern | Parent case(s) | Matrix disposition |
 |---|---|---|
