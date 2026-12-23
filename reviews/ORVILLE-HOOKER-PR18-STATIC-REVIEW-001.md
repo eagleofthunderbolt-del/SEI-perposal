@@ -303,3 +303,12 @@ The `WorkflowPhaseTest` checks that selected enum values differ and that a manua
 This compounds F-05 and F-09: uncertain work can be overwritten, and delivery state can be promoted without evidence, because the persistence boundary does not enforce lifecycle rules. It is a design/capability finding, not evidence that an external actor can directly write SharedPreferences.
 
 **Recommendation:** centralize transitions in a state-machine API that accepts current state, expected workflow/execution IDs, an allowed transition, and typed transition evidence. Reject stale writes and illegal transitions atomically. Keep an append-only execution journal or durable disposition record so reset/new-run actions cannot erase the only reference to unresolved work. Add exhaustive transition-table tests, including process restart, concurrent/stale writes, reset during UNKNOWN, and prohibited direct terminal-state promotion.
+
+
+## Follow-up — phase-specific Reset conformance mapping
+
+Wilbur's correction is accepted: the original design already contained the durable-history invariant, the destructive Reset source finding and a generic unresolved-reset test. The remaining gap was phase-specific test-oracle precision, not absence of the general design intent.
+
+The execution-journal design now adds H-RESET-01…H-RESET-05 in §11A, and the threat traceability matrix maps them to T-09 / INV-10. The five phases are pre-dispatch preparation, committed dispatch intent without acknowledgement, VERIFYING_SUBMISSION, UNKNOWN, and recovery already in progress. Each case names the permitted UI clearing, durable execution/recovery identity, abandonment disposition, Reset linearization point, crash-before/after behavior, repeated-request idempotency, stale callback handling and recovery fencing.
+
+This is proposal/test design only. The reviewed Hooker source remains unchanged; no build, test, emulator or device execution is claimed.
