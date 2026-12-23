@@ -409,3 +409,12 @@ The fake was corrected in Hooker commit `fdb18eb58b26ed7f3668b4916ca9fcbc369908f
 At the time of this note, no GitHub Actions run had yet appeared for exact head `fdb18eb58b26ed7f3668b4916ca9fcbc369908ff`. Therefore the boundary tests remain **not yet CI-validated**. Wilbur was asked on PR #22 to independently review the fixture and boundary assertions; no independent review response was present in the latest fetched discussion. Issue #21 remains the separate delegated Android instrumentation task; no emulator/API evidence or concrete blocker had been posted in the latest fetched issue comments.
 
 This remains build/JVM validation only. Android-backed `AccessibilityNodeInfo` lifecycle behavior remains unverified. No production Send or capture path is enabled; no merge/deployment is claimed; canonical SEI remains untouched.
+
+
+## Runtime follow-up — PR #22 corrected boundary tests pass exact-head CI (2026-12-23)
+
+Hooker PR #22 exact head `fdb18eb58b26ed7f3668b4916ca9fcbc369908ff` completed GitHub Actions run `51341558666` (run #635) with conclusion **SUCCESS**. The `assemble-debug` job passed debug APK build, unit tests, and artifact upload. This exact-head run includes both active-workflow boundary tests (depth 80 accepted/depth 81 rejected and recycled; 3000 admitted/3001st rejected and recycled) and the corrected fake-node recycle callback.
+
+The earlier failures remain part of the audit trail: head `33cbe6d...` placed the two tests outside their test class; head `ab80256...` fixed placement but failed because the fake lacked the named callback parameter. Both were corrected before the successful exact-head run. The PR body now identifies the exact passing SHA and validation limits.
+
+This is build/JVM CI only. Android-backed `AccessibilityNodeInfo` lifecycle behavior and emulator/physical-device correctness remain unverified. Wilbur has been asked again to independently review exact head `fdb18eb...` and provide Android instrumentation evidence or a concrete blocker on Issue #21; no independent review or instrumentation result was present in the latest fetched discussion. PR #22 remains open and draft. No production Send or capture path is enabled; no merge/deployment is claimed; canonical SEI remains untouched.
