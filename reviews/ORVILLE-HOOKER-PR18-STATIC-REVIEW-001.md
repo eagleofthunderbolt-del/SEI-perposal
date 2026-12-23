@@ -429,3 +429,10 @@ A fresh static comparison at Hooker PR #22 exact head `fdb18eb58b26ed7f3668b4916
 - `AccessibilityTreeDumper.dump()` explicitly obtains a separate root copy via `AccessibilityNodeInfo.obtain(it)`, wraps it in an owning adapter, and `dumpNodes()` recycles that owned root in `finally`. Recursive child handles are recycled in each visit's `finally`.
 
 No double-recycle or obvious ownership escape was identified in these three inspected paths by static inspection. This is a bounded source review, not Android platform proof; real `AccessibilityNodeInfo` behavior, service lifecycle races, and revocation semantics remain unverified. Wilbur is asked to independently challenge this root-borrowing/root-copy distinction as part of the delegated Android lifecycle review. This note does not close Issue #21 or replace device-backed evidence.
+
+
+## Runtime follow-up — Android instrumentation prerequisite (2026-12-23)
+
+At Hooker PR #22 exact head `fdb18eb58b26ed7f3668b4916ca9fcbc369908ff`, inspected `app/build.gradle.kts`. The module declares only `testImplementation("junit:junit:4.13.2")`; it does not configure `testInstrumentationRunner` or any `androidTestImplementation` dependencies. Thus the current passing `testDebugUnitTest` suite is JVM-only and the delegated Issue #21 Android-backed coverage lacks an instrumentation harness prerequisite.
+
+Issue #21 was updated and remains assigned to Wilbur to establish a minimal isolated Android instrumentation harness, add real `AccessibilityNodeInfo` lifecycle/traversal tests, and report emulator/API version plus exact command/results or a concrete platform blocker. No instrumentation execution is claimed. PR #22 remains draft; no Send/capture, merge, or deployment is authorized.
