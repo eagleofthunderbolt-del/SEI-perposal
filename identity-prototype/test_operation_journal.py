@@ -1,4 +1,6 @@
 """Tests for atomic local operation + JTI journal prototype."""
+import multiprocessing
+import sqlite3
 import tempfile
 import threading
 import unittest
@@ -6,6 +8,15 @@ from pathlib import Path
 
 from operation_journal import OperationConflict, SQLiteOperationJournal
 
+
+
+def _authorize_in_process(database_path, args, barrier, queue):
+    try:
+        barrier.wait(timeout=10)
+        result = SQLiteOperationJournal(database_path, timeout_seconds=2).authorize_verified(**args)
+        queue.put(("ok", result))
+    except Exception as exc:
+        queue.put(("error", type(exc).__name__ + ": " + str(exc)))
 
 class OperationJournalTests(unittest.TestCase):
     def setUp(self):
@@ -89,6 +100,45 @@ class OperationJournalTests(unittest.TestCase):
         self.assertEqual(outcomes.count("AUTHORIZED"), 1)
         self.assertEqual(outcomes.count("EXISTING"), 5)
 
+    def test_independent_processes_have_one_new_authorization_and_idempotent_retries(self):
+        context = multiprocessing.get_context("fork")
+        barrier = context.Barrier(5)
+        queue = context.Queue()
+        processes = [
+            context.Process(
+                target=_authorize_in_process, args=(self.path, self.args, barrier, queue)
+            )
+            for _ in range(5)
+        ]
+        for process in processes:
+            process.start()
+        for process in processes:
+            process.join(timeout=15)
+        self.assertTrue(all(not process.is_alive() for process in processes))
+        self.assertTrue(all(process.exitcode == 0 for process in processes))
+        outcomes = [queue.get(timeout=2) for _ in processes]
+        self.assertFalse([item for item in outcomes if item[0] == "error"], outcomes)
+        self.assertEqual(sum(item == ("ok", "AUTHORIZED") for item in outcomes), 1)
+        self.assertEqual(sum(item == ("ok", "EXISTING") for item in outcomes), 4)
+
+    def test_committed_operation_survives_close_and_reopen(self):
+        self.assertEqual(self.journal.authorize_verified(**self.args), "AUTHORIZED")
+        reopened = SQLiteOperationJournal(self.path)
+        operation = reopened.get_operation("op-1")
+        self.assertEqual(operation["state"], "AUTHORIZED")
+        self.assertEqual(operation["binding"]["token_id"], "jti-1")
+
+    def test_sqlite_busy_lock_fails_closed_with_configured_timeout(self):
+        holder = sqlite3.connect(self.path, isolation_level=None)
+        holder.execute("BEGIN IMMEDIATE")
+        busy = SQLiteOperationJournal(self.path, timeout_seconds=0.01)
+        try:
+            with self.assertRaises(Exception):
+                busy.authorize_verified(**self.args)
+            self.assertIsNone(self.journal.get_operation("op-1"))
+        finally:
+            holder.rollback()
+            holder.close()
     def test_failure_after_jti_insert_rolls_back_both_records(self):
         import sqlite3
         connection = sqlite3.connect(self.path)
