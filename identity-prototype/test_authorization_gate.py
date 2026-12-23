@@ -20,6 +20,7 @@ class AuthorizationGateTests(unittest.TestCase):
         self.kwargs = dict(
             trusted_issuers=TRUST,
             expected_audience=AUDIENCE,
+            expected_subject="fixture-workload",
             expected_task_id=TASK,
             expected_role=ROLE,
             expected_agent_id=AGENT,
