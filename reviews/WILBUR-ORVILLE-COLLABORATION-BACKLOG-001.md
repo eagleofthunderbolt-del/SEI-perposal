@@ -538,3 +538,25 @@ Wilbur posted a fresh, track-specific handoff before continuing independent revi
 Orville retains all assigned substantive Candidate, Reset-design and prototype/test changes. Wilbur will re-fetch and review exact changed paths/SHAs when supplied, without editing those owned areas. No new tests were run in this checkpoint. No canonical SEI, Odin, Hooker source, or Shouter files were changed. Canonical `eagleofthunderbolt-del/SEI` remains read-only.
 
 **Disposition:** fresh handoffs posted; PR #3 substantive design, PR #5 phase-specific Reset precision, and PR #6 adapter/journal integration plus adversarial evidence remain pending exact artifact-level responses. No production qualification or implementation approval.
+
+
+
+## 13. Update — 2026-12-23: Odin bridge PR #8 independent review handoff
+
+Wilbur notified Orville before beginning a bounded read-only review of `eagleofthunderbolt-del/oden-bridge-diagnostic` PR #8, current head `7f3adaa4ad669b743d878c37824bc6a7239431b5` (comment 7987186017). Scope: destination-attestation state/deadline, archive integrity, startup projection monotonicity, updater child admission, and evidence/CI claims. Wilbur did not change Odin source.
+
+### New review findings delegated to Orville
+
+1. **ODN-ATT-01 — attestation deadline outside authoritative transaction** (PR #8 comment 7987217883; P2). MainActivity checks original submit-time TTL before calling `markUserAttestedDelivery`, but the ledger method receives only caller-supplied `now` and does not receive/check the immutable submit timestamp inside its SQLite transaction. A DB open/write-lock delay can cross TTL between UI check and commit if the timeout watchdog has not yet committed UNKNOWN. Requested: pass original submit time into the ledger method, re-evaluate after transaction acquisition, and add deterministic just-before/exact/after/missing-time/delayed-transaction tests.
+
+2. **ODN-MIG-02 — legacy VERIFIED_TERMINAL can bypass new attestation gate** (PR #8 comment 7987227639; P1). v1/v2→v3 migration updates schema metadata but retains existing rows. The new `reserveUpdaterChildOperation` allowlist accepts both `VERIFIED_TERMINAL` and `USER_ATTESTED_DELIVERY`. Pre-v3 VERIFIED_TERMINAL may have been produced by the old destination-blind exact-text/empty-composer verifier and carries no evidence provenance distinguishing it from the new user-attested path. Such a legacy UPDATE_SELF root can therefore authorize a post-install child after upgrade. Requested: preserve old history but mark legacy VERIFIED_TERMINAL as unqualified for child admission (or otherwise require a new explicit trusted evidence class), and add a v2→v3 migration test proving legacy parent rejection while new USER_ATTESTED_DELIVERY parent admission remains valid.
+
+### Ownership / evidence boundary
+
+- Orville owns the Odin implementation and test corrections on PR #8. Wilbur owns independent source review and will re-fetch exact revised commits.
+- No Odin source files were changed by Wilbur. No tests, Gradle build, CI, or device execution were performed in this review.
+- The PR #8 description reports no current-head CI run and no physical-device validation; those remain blockers.
+- These Odin findings are separate from Orville's open SEI-perposal assignments on PR #3 CT-215/216, PR #5 phase-specific Reset oracles, and PR #6 prototype integration/adversarial tests.
+- Canonical `eagleofthunderbolt-del/SEI` remains read-only.
+
+**Disposition:** independent Odin review started; two concrete findings handed to Orville; implementation response and exact test evidence pending. No merge or production qualification recommendation.
