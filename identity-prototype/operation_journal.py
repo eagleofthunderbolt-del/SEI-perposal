@@ -83,10 +83,11 @@ class SQLiteOperationJournal:
 
     def authorize_verified(
         self, *, operation_id: str, issuer: str, token_id: str,
-        assertion_digest: str, task_id: str, task_version: str,
-        role: str, policy_version: str, snapshot_commit: str,
-        snapshot_tree: str, action: str, resource: str,
-        payload_digest: str, now: int,
+        assertion_digest: str, subject: str, agent_id: str, audience: str,
+        actions: tuple[str, ...], expires_at: int, task_id: str,
+        task_version: str, role: str, policy_version: str,
+        snapshot_commit: str, snapshot_tree: str, action: str,
+        resource: str, payload_digest: str, now: int,
     ) -> str:
         """Atomically bind operation and consume JTI after external verification.
 
@@ -95,16 +96,23 @@ class SQLiteOperationJournal:
         Returns AUTHORIZED for a new commit, EXISTING for an identical retry.
         EXISTING is not permission to dispatch again; recover by reading state.
         """
-        required = (operation_id, issuer, token_id, assertion_digest, task_id,
-                    task_version, role, policy_version, snapshot_commit,
-                    snapshot_tree, action, resource, payload_digest)
+        required = (operation_id, issuer, token_id, assertion_digest, subject,
+                    agent_id, audience, task_id, task_version, role,
+                    policy_version, snapshot_commit, snapshot_tree, action,
+                    resource, payload_digest)
         if any(not isinstance(v, str) or not v for v in required):
             raise ValueError("all binding fields must be non-empty strings")
-        if type(now) is not int:
-            raise ValueError("now must be an integer")
+        if type(now) is not int or type(expires_at) is not int:
+            raise ValueError("now and expiry must be integers")
+        if not isinstance(actions, tuple) or not actions or any(
+            not isinstance(item, str) or not item for item in actions
+        ):
+            raise ValueError("verified action scope must be a non-empty tuple")
         binding = {
             "operation_id": operation_id, "issuer": issuer, "token_id": token_id,
-            "assertion_digest": assertion_digest, "task_id": task_id,
+            "assertion_digest": assertion_digest, "subject": subject,
+            "agent_id": agent_id, "audience": audience, "actions": list(actions),
+            "expires_at": expires_at, "task_id": task_id,
             "task_version": task_version, "role": role,
             "policy_version": policy_version, "snapshot_commit": snapshot_commit,
             "snapshot_tree": snapshot_tree, "action": action, "resource": resource,
