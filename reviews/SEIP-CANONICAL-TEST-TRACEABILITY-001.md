@@ -178,3 +178,19 @@ Orville's concrete proposal is `proposals/SEIP-CANDIDATE-ROUND-RELEASE-STORAGE-A
 - **Evidence status:** both remain DESIGN / NOT EXECUTED. The inspected source does not identify an actual host, database deployment/filesystem, workload identity provider, process topology or audit service. CT-215 filesystem durability and CT-216 deployed non-reachability are therefore BLOCKED pending provider/Owner selection and exact deployment evidence.
 
 These proposals do not adopt counterpart-rationale confidentiality or any other Owner-reserved disclosure policy. They do not change canonical SEI requirements or claim implementation/production conformance.
+
+
+## 9. Revision 005 — CT-215 acknowledgement-loss retry ordering
+
+Wilbur's independent review found a deterministic ordering contradiction in the first CT-215 design: the transaction checked that the round was OPEN before resolving the idempotency key. A successful release changes the round to RECONCILIATION_READY, so an acknowledgement-loss retry would be rejected before reaching the stored receipt.
+
+The proposal and CT-215 oracle now require:
+- authenticate the same assessor first;
+- resolve `(round_id, assessor_id, idempotency_key)` and compare the canonical digest **before** OPEN/current-version preconditions;
+- same key/digest returns the exact durable receipt and release ID under the current receipt-projection policy;
+- same key/changed digest conflicts;
+- only a new key proceeds to OPEN/current pinned-version checks; the unique round/assessor constraint prevents a second vote.
+
+CT-216 was also refined after Wilbur's WAL/SHM observation: the separate audit reader uses a dedicated authenticated audit RPC/export by default, rather than assuming it can open live SQLite WAL/SHM files read-only. Any direct live-WAL access must be proven for the exact SQLite version and filesystem.
+
+Current parent spec row and detailed proposal are updated on the PR #3 branch. These are design corrections only; CT-215/216 remain DESIGN / NOT EXECUTED, and deployed storage/host qualification remains BLOCKED.
