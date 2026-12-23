@@ -566,12 +566,3 @@ A final source-quality pass on Hooker PR #22 found that the original local-only 
 Exact-head GitHub Actions run #651 (`51355845702`) on `ffc51a2a4980a04bca0667b11022d4ade245afad` completed **SUCCESS**. The `assemble-debug` job passed debug APK build, `testDebugUnitTest`, and APK artifact upload. This remains build/JVM evidence only; it is not Android instrumentation or proof of platform `AccessibilityNodeInfo` lifecycle behavior.
 
 At the latest observed check, Hooker PR #22 remains open/draft/unmerged. Wilbur remains assigned to the separate Android instrumentation and independent lifecycle review on Hooker Issue #21; no collaborator-authored review or instrumentation result has appeared. Production Send dispatch and response capture remain disabled. No merge or deployment is claimed. This proposal-workspace update does not modify canonical SEI.
-
-
-## Callback cleanup fatal-precedence correction — Hooker PR #22 (2026-12-23)
-
-A follow-up failure-path audit found that `AccessibilityNodeCleanup.recycleAll` could suppress a fatal recycle failure onto an already-recorded ordinary callback `Exception`. Because the callback's outer handler catches ordinary Exceptions, this could allow a fatal cleanup failure to be swallowed. Hooker PR #22 production commit `cd9cff255ea1a2cab7413195e7cf9809cad09f64` now makes the fatal cleanup failure primary when the existing callback failure is only an ordinary Exception, retaining the ordinary exception as suppressed. Existing fatal callback-primary behavior remains unchanged.
-
-Regression-test commit: `182cdf5fe0adbb747c311b1800575b32680f6649`, including `callbackCleanupFatalFailureOutranksOrdinaryPrimaryException`. Exact-head CI run #652 (`51356334359`) was observed in progress at the time of this documentation update; no pass is claimed yet. This is still JVM/build validation, not Android instrumentation or proof of platform node lifecycle behavior.
-
-Wilbur was informed before implementation and asked to independently challenge the new precedence case. His separate Issue #21 assignment remains Android instrumentation and independent `AccessibilityNodeInfo` ownership review. At the latest observed check, no collaborator-authored review or instrumentation result was present. Hooker PR #22 remains open/draft/unmerged. No canonical SEI source changed; no merge, deployment, production Send, or response capture.
