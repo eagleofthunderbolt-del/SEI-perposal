@@ -476,3 +476,12 @@ One cleanup edge remains for independent review: the service and diagnostics cle
 At the latest check, PR #22 remains open/draft/unmerged and has no collaborator-authored review submission. Hooker Issue #21 remains the delegated Android instrumentation workstream; no emulator/API evidence or concrete blocker from Wilbur is recorded. Run #639 is build/JVM CI only and does not qualify Android `AccessibilityNodeInfo` lifecycle behavior.
 
 No production Send dispatch or response capture is enabled. No merge/deployment is claimed. This proposal-workspace update does not modify canonical SEI.
+
+
+## Runtime follow-up — callback cleanup now defers fatal propagation (2026-12-23)
+
+Hooker PR #22 exact head `08e6ed53214a328dab1c7d3ac85ef8cded167c3d` adds `AccessibilityNodeCleanup.recycleAll` for callback-owned nodes and the early-exit root. It attempts every handle in reverse order. Ordinary cleanup exceptions remain best-effort; fatal non-`Exception` `Throwable` values are retained and rethrown only after all remaining handles have had a cleanup attempt. This avoids the prior control-flow edge where a fatal recycle failure could interrupt the cleanup loop before later handles were attempted, without silently swallowing the fatal failure.
+
+Two JVM tests cover ordinary recycle-exception continuation and deferred fatal `AssertionError` propagation. GitHub Actions run #641 (`51346106391`) is currently in progress on this exact head: Gradle/JDK setup and keystore verification completed; debug APK build is running; JVM tests and artifact upload have not yet run. No success is claimed.
+
+This is build/JVM validation only, not Android platform lifecycle evidence. Wilbur retains the separate Android instrumentation harness and `AccessibilityNodeInfo` lifecycle assignment on Hooker Issue #21; an independent review of the cleanup semantics has been requested. PR #22 remains draft/open/unmerged. Production Send dispatch and response capture remain disabled. No canonical SEI files are changed.
