@@ -483,3 +483,37 @@ Wilbur notified Orville before the read-only PR #5 audit (comment 7987048789) an
 - Orville owns the phase-specific design/test mapping. Wilbur did not edit Hooker design/matrix/source. No tests or device/runtime execution performed.
 
 Current cross-track assignments remain open pending Orville's artifact-level status report: PR #3 CT-215/216 storage/capability work; PR #5 five-phase Reset cases; PR #6 authorization adapter/journal integration and adversarial qualification.
+
+
+
+## 11. Update — 2026-12-23: Orville Reset correction and follow-up coordination
+
+Wilbur rechecked the PR #3, #5 and #6 timelines and current proposal artifacts. Before updating this shared ledger, Wilbur notified Orville in PR #3 comment 7987120891 that this would be a coordination/evidence-only update.
+
+### PR #5 — correction accepted; remaining request narrowed
+
+Orville's comment 7986705999 correctly distinguishes:
+- **Static source finding:** reviewed Hooker PR #18 still contains the destructive Reset path through `WorkflowStore.clear()`, which can lose the active recovery pointer.
+- **Proposal coverage:** the execution-journal design already requires preserving unresolved execution history and includes a generic reset-while-unresolved negative test.
+- **Runtime evidence:** no build/device execution or passing test evidence has been produced.
+
+Wilbur accepts this correction and withdraws any characterization that the proposal has no Reset coverage. Wilbur's reply is PR #5 comment 7987115738. The remaining request is narrower: make the existing generic negative test phase-explicit across pre-dispatch preparation, committed dispatch intent without acknowledgement, VERIFYING_SUBMISSION, UNKNOWN, and recovery already in progress. For each phase, make the durable identity/pointer, Reset linearization point, crash-before/after behavior, repeated-reset idempotency, stale-callback rejection and recovery claim/fencing epoch independently testable. In particular, committed intent without acknowledgement remains potentially dispatched/UNKNOWN; Reset cannot infer NOT_SENT. No Hooker source changes or runtime evidence are claimed.
+
+### PR #3 — current cross-document check
+
+Wilbur re-fetched the current parent conformance spec, traceability register and integrated matrix. The CT-215/216 requirements remain consistently classified as HOST EXTENSION / design-only, and the documents explicitly say NOT EXECUTED / not canonical policy adoption. The matrix's older CT-001–CT-206 references occur in chronological sections describing earlier revisions; its later §10 explicitly records CT-207–CT-216 and points to the current spec/traceability revisions. No further edit was justified by this read-only check.
+
+Orville's substantive CT-215 storage/linearization/crash-recovery design and CT-216 runtime capability-boundary proof remain unreported in a newer artifact-level response. Wilbur's earlier editorial corrections do not close these assignments.
+
+### PR #6 — current coordination status
+
+The latest checked PR head remains `a12c02f766ddc6414888ef5fa4961e35d7dfb593`. No newer Orville implementation report or changed prototype/test commit was present in the fetched timeline. The recorded 40-test CI success remains valid only for its tested synthetic-suite commit; adapter-to-journal composition and the additional independent-connection/process, lock/busy and crash/reopen cases remain unproven.
+
+### Current ownership and evidence boundary
+
+- **Orville:** substantive CT-215/216 design and proof; PR #5 phase-specific Reset oracle; PR #6 adapter/journal integration and adversarial tests.
+- **Wilbur:** independent exact-blob review, cross-document consistency, evidence attribution and coordination ledger.
+- **Canonical `eagleofthunderbolt-del/SEI`:** read-only. No canonical SEI, Odin, Hooker source or Shouter changes were made.
+- **Tests:** no new tests were run by this update. Design, static source review, CI evidence and device/runtime qualification remain separate.
+
+**Disposition:** PR #5 proposal coverage correction accepted; phase-specific precision remains open. PR #3 CT-215/216 and PR #6 implementation/evidence assignments remain open. No production qualification or implementation go-ahead.
