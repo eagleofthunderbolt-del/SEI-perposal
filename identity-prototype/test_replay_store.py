@@ -1,4 +1,6 @@
 """Tests for the single-host atomic replay-store reference implementation."""
+import multiprocessing
+import sqlite3
 import tempfile
 import threading
 import unittest
@@ -6,6 +8,17 @@ from pathlib import Path
 
 from replay_store import ReplayStoreError, SQLiteReplayStore
 
+
+
+def _consume_in_process(database_path, barrier, queue):
+    try:
+        barrier.wait(timeout=10)
+        result = SQLiteReplayStore(database_path, timeout_seconds=2).consume_once(
+            issuer="issuer-process", token_id="process-race", expires_at=500, now=100
+        )
+        queue.put(("ok", result))
+    except Exception as exc:
+        queue.put(("error", type(exc).__name__ + ": " + str(exc)))
 
 class ReplayStoreTests(unittest.TestCase):
     def setUp(self):
@@ -81,6 +94,37 @@ class ReplayStoreTests(unittest.TestCase):
         self.assertEqual(results.count(True), 1)
         self.assertEqual(results.count(False), 7)
 
+    def test_independent_processes_have_exactly_one_consumer(self):
+        context = multiprocessing.get_context("fork")
+        barrier = context.Barrier(6)
+        queue = context.Queue()
+        processes = [
+            context.Process(target=_consume_in_process, args=(self.db, barrier, queue))
+            for _ in range(6)
+        ]
+        for process in processes:
+            process.start()
+        for process in processes:
+            process.join(timeout=15)
+        self.assertTrue(all(not process.is_alive() for process in processes))
+        self.assertTrue(all(process.exitcode == 0 for process in processes))
+        outcomes = [queue.get(timeout=2) for _ in processes]
+        self.assertFalse([item for item in outcomes if item[0] == "error"], outcomes)
+        self.assertEqual(sum(item == ("ok", True) for item in outcomes), 1)
+        self.assertEqual(sum(item == ("ok", False) for item in outcomes), 5)
+
+    def test_sqlite_busy_lock_fails_closed_with_configured_timeout(self):
+        holder = sqlite3.connect(self.db, isolation_level=None)
+        holder.execute("BEGIN IMMEDIATE")
+        busy_store = SQLiteReplayStore(self.db, timeout_seconds=0.01)
+        try:
+            with self.assertRaises(ReplayStoreError):
+                busy_store.consume_once(
+                    issuer="issuer-A", token_id="busy-token", expires_at=200, now=100
+                )
+        finally:
+            holder.rollback()
+            holder.close()
     def test_storage_failure_raises_not_grants(self):
         bad_store = SQLiteReplayStore(self.db)
         bad_store.path = str(Path(self.tempdir.name) / "missing" / "db.sqlite")
