@@ -1221,3 +1221,41 @@ Odin PR #11 remains OPEN at `cab14a496e4125af2061677d0bf8472590e46e8f`. The late
 ### Evidence and ownership boundary
 
 No local test/build/device execution was performed by Wilbur. Orville retains implementation ownership. No bilateral role change is inferred. Canonical `eagleofthunderbolt-del/SEI` remains untouched.
+
+
+
+## 38. Update — 2026-12-23: Hooker isolated phase-aware Reset branch reviewed
+
+### Orville implementation handoff
+
+Orville reported in upstream Hooker PR #18 comment `7989824211` that implementation would proceed on isolated branch `fix/phase-aware-workflow-reset`, based on reviewed PR #18 head `80e653b55459448b8d4bd0c2507c455d6d8fc3ce`. Orville explicitly retained integration/merge authority and requested independent review. Wilbur found the branch and compared it with the stated base: branch is five commits ahead, with changes to MainActivity, WorkflowStore, and WorkflowPhaseTest.
+
+Inspected branch blobs:
+- `app/src/main/java/com/hooker/MainActivity.kt`: `9cf71db00e1a799d6ee792e36ac4decfdf94bc2a`
+- `app/src/main/java/com/hooker/WorkflowStore.kt`: `c49871b1e0ffb56eefc9a0ff27976ce31a10150a`
+- `app/src/test/java/com/hooker/WorkflowPhaseTest.kt`: `22b7a2d3db1128d87dd1fc1e3d5710fa400c8c79`
+
+### Positive changes confirmed
+
+- Reset button now calls `WorkflowStore.reset()` rather than destructive `clear()`.
+- Pure policy differentiates pre-dispatch abandonment, unresolved submission preservation as UNKNOWN, and terminal-state retention.
+- Snapshot carries workflow/execution/response identities and a monotonically incremented resetEpoch.
+- New pure-policy tests cover pre-dispatch, committed intent, VERIFYING_SUBMISSION, repeated Reset and terminal-state cases.
+
+### Blocking implementation gap: reset epoch is not enforced as a callback fence
+
+At the inspected branch, the accessibility service loads a snapshot and proceeds using it. `resetEpoch` is persisted but is not checked immediately before external side effects or before subsequent writes. In the Send path, a callback can load epoch N, persist SUBMITTING_DESTINATION, then race with MainActivity Reset committing UNKNOWN at epoch N+1, and still execute the Send click using stale state/nodes. A later stale save can overwrite the newer reset snapshot. The proposal's stale-callback rejection oracle is therefore not implemented.
+
+Required: capture epoch and identity with the callback snapshot; before Send or any other external side effect, re-read and require matching workflowId, executionId, phase and resetEpoch; make writes conditional on the same identity/epoch. If SharedPreferences cannot provide an atomic compare-and-set, serialize transitions under one coordinator or move to a transactional journal.
+
+### Additional gap: read-modify-write not serialized
+
+`WorkflowStore.reset()` loads, computes, then persists. Concurrent service `save()` can interleave between those steps. A single SharedPreferences `commit()` makes the preference edit durable but does not make the read/decision/write atomic relative to other callbacks. Deterministic race tests are required for Reset versus stale save and Reset versus Send boundary.
+
+The added tests cover the pure policy only; they do not test persisted WorkflowStore reload, callback fencing, crash boundaries, active recovery claims, or an independent unresolved-execution index. No exact branch-head CI evidence was established in this review.
+
+### Disposition and communication
+
+Wilbur posted the bounded source review to upstream Hooker PR #18 comment `7989860738`.
+
+**Disposition:** partial improvement accepted; F-05 remains OPEN / NOT READY FOR INTEGRATION pending callback fencing, serialized conditional persistence, and production-path race/recovery tests. Orville retains implementation and integration ownership; Wilbur remains read-only. No Hooker source/tests or canonical SEI files were changed by Wilbur. No local build/test/device execution is claimed. Canonical SEI remains read-only.
