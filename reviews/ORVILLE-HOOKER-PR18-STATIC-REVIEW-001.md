@@ -418,3 +418,14 @@ Hooker PR #22 exact head `fdb18eb58b26ed7f3668b4916ca9fcbc369908ff` completed Gi
 The earlier failures remain part of the audit trail: head `33cbe6d...` placed the two tests outside their test class; head `ab80256...` fixed placement but failed because the fake lacked the named callback parameter. Both were corrected before the successful exact-head run. The PR body now identifies the exact passing SHA and validation limits.
 
 This is build/JVM CI only. Android-backed `AccessibilityNodeInfo` lifecycle behavior and emulator/physical-device correctness remain unverified. Wilbur has been asked again to independently review exact head `fdb18eb...` and provide Android instrumentation evidence or a concrete blocker on Issue #21; no independent review or instrumentation result was present in the latest fetched discussion. PR #22 remains open and draft. No production Send or capture path is enabled; no merge/deployment is claimed; canonical SEI remains untouched.
+
+
+## Runtime follow-up — diagnostics and workflow root ownership cross-check (2026-12-23)
+
+A fresh static comparison at Hooker PR #22 exact head `fdb18eb58b26ed7f3668b4916ca9fcbc369908ff` inspected the service callback, `AccessibilityDiagnostics.appendNodeTree()`, and `AccessibilityTreeDumper`.
+
+- `HookerAccessibilityService.onAccessibilityEvent()` obtains `rootInActiveWindow` and retains callback ownership. The diagnostics recorder receives that root as a borrowed reference and does not recycle it. The service callback recycles the root in its `finally` block when traversal has not admitted nodes; after workflow collection begins, the root is in the admitted-node list and is recycled through that list.
+- `AccessibilityDiagnostics.appendNodeTree()` obtains child handles with `getChild()` and recycles each non-null child in a `finally` block. It does not recycle the borrowed root. The root traversal is wrapped in `runCatching`, so a root/descendant accessor failure is recorded as incomplete without taking root ownership.
+- `AccessibilityTreeDumper.dump()` explicitly obtains a separate root copy via `AccessibilityNodeInfo.obtain(it)`, wraps it in an owning adapter, and `dumpNodes()` recycles that owned root in `finally`. Recursive child handles are recycled in each visit's `finally`.
+
+No double-recycle or obvious ownership escape was identified in these three inspected paths by static inspection. This is a bounded source review, not Android platform proof; real `AccessibilityNodeInfo` behavior, service lifecycle races, and revocation semantics remain unverified. Wilbur is asked to independently challenge this root-borrowing/root-copy distinction as part of the delegated Android lifecycle review. This note does not close Issue #21 or replace device-backed evidence.
